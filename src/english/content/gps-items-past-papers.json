@@ -4440,14 +4440,14 @@
       "options": [
         "We will be planting seeds, making a pond and looking for snails.",
         "We will be planting seeds making a pond and looking for snails.",
-        "We will be planting seeds, making a pond, and looking for snails."
+        "We will be planting, seeds making a pond and looking, for snails."
       ],
       "pick": 1
     },
     "answer": [
       0
     ],
-    "explain": "Commas separate the items in a list, but no comma is needed before **and**.",
+    "explain": "A comma goes between the items in a list, and the last two are joined by **and**.",
     "source": {
       "paper": "KS2 GPS Paper 1",
       "year": 2023,
@@ -8148,14 +8148,14 @@
       "kind": "choice",
       "options": [
         "She wore a dark red skirt, a woollen jumper, a scarf with matching hat, thick socks and black boots.",
-        "She wore a dark red skirt, a woollen jumper, a scarf with matching hat, thick socks, and black boots."
+        "She wore a dark red skirt a woollen jumper, a scarf with matching hat, thick socks and black boots.", "She wore, a dark red skirt, a woollen jumper, a scarf with matching hat thick socks and black boots."
       ],
       "pick": 1
     },
     "answer": [
       0
     ],
-    "explain": "In a list, commas separate the items, but no comma is needed before the final **and**.",
+    "explain": "In a list, a comma goes between the items, and the last two are joined by **and**.",
     "source": {
       "paper": "KS2 GPS Paper 1",
       "year": 2019,
@@ -9048,14 +9048,14 @@
       "options": [
         "Ana's favourite things are camping, holidays, cycling and swimming.",
         "Ana's favourite things are camping holidays, cycling and swimming.",
-        "Ana's favourite things are camping, holidays, cycling, and swimming."
+        "Ana's favourite things are camping, holidays cycling and swimming."
       ],
       "pick": 1
     },
     "answer": [
       0
     ],
-    "explain": "Commas separate the four items, with no comma before the final **and**.",
+    "explain": "Commas separate the four items; without the first comma, camping holidays would be one thing.",
     "source": {
       "paper": "KS2 GPS Paper 1",
       "year": 2018,
@@ -10576,7 +10576,7 @@
     "answer": [
       0
     ],
-    "explain": "The brackets go around just the extra information **16 kilometres**, and the full stop goes after them.",
+    "explain": "The brackets go around just the extra information **16 kilometres**. Take it out and the sentence still reads: The town is ten miles away.",
     "source": {
       "paper": "KS2 GPS Paper 1",
       "year": 2017,
