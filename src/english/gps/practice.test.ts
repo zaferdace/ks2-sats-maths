@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SENTENCES } from '../bank';
-import { grammarTopic } from '../topics';
+import { GPS_ITEMS } from '../bank';
+import { GRAMMAR_TOPICS, grammarTopic } from '../topics';
 import { buildGpsPractice } from './paper';
 
 const empty = new Map();
@@ -47,5 +48,32 @@ describe('a grammar topic practice', () => {
     const qs = buildGpsPractice('R1', ['g-tense', 'g-find-word'], 'mixed', empty, 10, 'simple-present');
     const ids = qs.map((q) => q.sourceId);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it.each(GRAMMAR_TOPICS.map((t) => [t.id, t] as const))('%s: ten questions, each of the topic\'s own types and items', (id, topic) => {
+    const items = new Map(GPS_ITEMS.map((it) => [it.id, it]));
+    const seenTypes = new Set<string>();
+    for (let n = 0; n < 12; n++) {
+      for (const level of ['mixed', 1, 3] as const) {
+        const qs = buildGpsPractice(`A${id}${n}`, topic.typeIds, level, empty, 10, id);
+        expect(qs.length, `${id} ${level}`).toBe(10);
+        for (const q of qs) {
+          expect(topic.typeIds).toContain(q.typeId);
+          seenTypes.add(q.typeId);
+          const item = items.get(q.sourceId ?? '');
+          if (item) expect(item.topic, item.id).toBe(id);
+        }
+      }
+    }
+    // Every type the topic lists really turns up.
+    expect([...seenTypes].sort()).toEqual([...topic.typeIds].sort());
+  });
+
+  it('underlines only the topic\'s word classes in word-class questions', () => {
+    for (let n = 0; n < 30; n++) {
+      for (const q of buildGpsPractice(`C${n}`, ['g-word-class'], 'mixed', empty, 10, 'nouns-adjectives')) {
+        expect(['noun', 'adjective']).toContain(q.input.kind === 'choice' ? q.input.options[Number(q.answer)] : '');
+      }
+    }
   });
 });
