@@ -144,13 +144,21 @@ const DERIVE: Record<string, (q: ItemQuestion) => string> = {
     const b = block(q, 'scale');
     const reading = scaleValue(b.labels, b.level);
     const t = textOf(q);
-    if (/How much water is in this measuring jug\?|What temperature does this thermometer show\?/.test(t)) return nums(reading);
+    if (/How much (?:water|milk|juice) is in this measuring jug\?|What temperature does this thermometer show\?/.test(t)) return nums(reading);
     const fill = /up to the \*\*([\d,]+) ml\*\* mark/.exec(t);
     if (fill) return nums(sub(value(fill[1]), reading));
-    const pour = /pours \*\*([\d,]+) ml\*\*/.exec(t);
+    const pour = /pours \*\*([\d,]+) ml\*\* of the water into a glass/.exec(t);
     if (pour) return nums(sub(reading, value(pour[1])));
+    const more = /adds another \*\*([\d,]+) ml\*\* of water to the jug/.exec(t);
+    if (more) return nums(add(reading, value(more[1])));
+    const share = /all of the water equally into \*\*(\d+)\*\* glasses/.exec(t);
+    if (share) return nums(div(reading, value(share[1])));
     const change = /(fallen|risen) by \*\*(\d+)\*\* degrees/.exec(t);
     if (change) return nums(change[1] === 'fallen' ? sub(reading, value(change[2])) : add(reading, value(change[2])));
+    const inside = /Inside the house it is \*\*(\d+)°C\*\*\.\nHow many degrees warmer is it inside than outside\?/.exec(t);
+    if (inside) return nums(sub(value(inside[1]), reading));
+    const freezer = /inside a freezer is \*\*(−\d+)°C\*\*\.\nHow many degrees colder is it inside the freezer than outside\?/.exec(t);
+    if (freezer) return nums(sub(reading, value(freezer[1])));
     throw new Error('unknown scale question');
   },
 
@@ -158,9 +166,17 @@ const DERIVE: Record<string, (q: ItemQuestion) => string> = {
     const b = block(q, 'line');
     const rate = rat(b.values[1], Number(b.labels[1]));
     const target = bolds(q).at(-1)!;
-    const amount = value(target.replace(/[€$]/, '').replace(/ (miles|km|inches|cm)$/, ''));
-    // The x axis is miles, inches or pounds; the y axis kilometres, centimetres, euros or dollars.
-    return nums(/^£|miles$|inches$/.test(target) ? mul(amount, rate) : div(amount, rate));
+    // The sign or unit printed with the amount says which axis it is read from: the title of that axis.
+    const axisOf: Record<string, string> = {
+      '£': 'Pounds (£)', '€': 'Euros (€)', $: 'Dollars ($)', miles: 'Miles', km: 'Kilometres', inches: 'Inches', cm: 'Centimetres',
+      kg: 'Kilograms', lb: 'Pounds (lb)', litres: 'Litres', pints: 'Pints', feet: 'Feet', m: 'Metres', gallons: 'Gallons',
+    };
+    const m = /^([£€$])?([\d,]+)(?: (\w+))?$/.exec(target);
+    if (!m) return `cannot read the amount "${target}"`;
+    const axis = axisOf[m[1] ?? m[3]];
+    if (axis === b.xAxis) return nums(mul(value(m[2]), rate));
+    if (axis === b.axis) return nums(div(value(m[2]), rate));
+    return `"${target}" is on neither axis`;
   },
 
   'r-missing-digits': (q) => {
