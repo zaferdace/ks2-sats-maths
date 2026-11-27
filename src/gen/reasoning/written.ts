@@ -3,7 +3,7 @@ import { rat, type Rational } from '../../math/rational';
 import { carries, exchanges, retry } from '../build';
 import type { Rng } from '../rng';
 import type { Block, ReasoningType } from '../types';
-import { draft, fmt, nums, text } from './helpers';
+import { draft, fmt, nums, steps, text } from './helpers';
 
 type ColumnOp = Extract<Block, { b: 'column' }>['op'];
 
@@ -48,11 +48,94 @@ function hideDigits(rng: Rng, op: ColumnOp, make: () => number[] | undefined, co
     const rows = lines.slice(0, -1);
     const total = lines[lines.length - 1];
     if (columnSolutions(op, rows, total).length !== 1) return undefined;
-    return { block: { b: 'column', op, rows, total } as Block, digits };
+    const gaps: Gap[] = chosen.map((s, k) => ({ row: s.row, place: s.place, letter: 'ABC'[k] }));
+    return { block: { b: 'column', op, rows, total } as Block, digits, numbers, gaps };
   });
 }
 
 const WORD: Record<ColumnOp, string> = { '+': 'addition', '−': 'subtraction', '×': 'multiplication' };
+
+/** A missing digit: its row (0 = top), its column (0 = ones) and the letter in its box. */
+interface Gap {
+  row: number;
+  place: number;
+  letter: string;
+}
+
+const COLUMNS = ['Ones', 'Tens', 'Hundreds', 'Thousands', 'Ten thousands'];
+const digitAt = (v: number, place: number) => Math.floor(v / 10 ** place) % 10;
+const has = (v: number, place: number) => v >= 10 ** place;
+
+/**
+ * One line for a missing digit of the column addition `x + y = sum`: the digits of its column added,
+ * with what was carried in. `where` says which of x, y or the sum holds the gap.
+ */
+function addColumn(x: number, y: number, gap: Gap, where: 'x' | 'y' | 'sum'): string {
+  const p = gap.place;
+  const carried = Math.floor(((x % 10 ** p) + (y % 10 ** p)) / 10 ** p);
+  const [dx, dy] = [digitAt(x, p), digitAt(y, p)];
+  const total = dx + dy + carried;
+  const plus = carried ? ' + 1 carried' : '';
+  const carry = total >= 10 ? ' Carry 1.' : '';
+  const col = COLUMNS[p];
+  if (where === 'sum') {
+    if (!has(x, p) && !has(y, p)) return `${col}: only the 1 that was carried goes here, so ${gap.letter} = **1**.`;
+    const added = [has(x, p) ? dx : null, has(y, p) ? dy : null].filter((v) => v !== null).join(' + ');
+    return `${col}: ${added}${plus} = ${total}, so ${gap.letter} = **${total % 10}**.${carry}`;
+  }
+  const mine = where === 'x' ? dx : dy;
+  const other = where === 'x' ? (has(y, p) ? dy : null) : has(x, p) ? dx : null;
+  const target = digitAt(x + y, p);
+  if (other === null) return `${col}: ${gap.letter}${plus} = ${target}, so ${gap.letter} = **${mine}**.`;
+  const withLetter = where === 'x' ? `${gap.letter} + ${other}` : `${other} + ${gap.letter}`;
+  const worked = where === 'x' ? `${mine} + ${other}` : `${other} + ${mine}`;
+  return `${col}: ${withLetter}${plus} must end in ${target}. ${worked}${plus} = ${total}, so ${gap.letter} = **${mine}**.${carry}`;
+}
+
+/** One line for a missing digit of the short multiplication `a × k = product`. */
+function timesColumn(a: number, k: number, gap: Gap): string {
+  const p = gap.place;
+  const carried = Math.floor(((a % 10 ** p) * k) / 10 ** p);
+  const da = digitAt(a, p);
+  const total = da * k + carried;
+  const plus = carried ? ` + ${carried} carried` : '';
+  const carry = total >= 10 ? ` Carry ${Math.floor(total / 10)}.` : '';
+  const col = COLUMNS[p];
+  if (gap.row === 2) {
+    if (!has(a, p)) return `${col}: only the ${carried} that was carried goes here, so ${gap.letter} = **${carried}**.`;
+    return `${col}: ${da} × ${k}${plus} = ${total}, so ${gap.letter} = **${total % 10}**.${carry}`;
+  }
+  // Other digits that fit this column alone; the rest of the calculation rules them out.
+  const also = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => v !== da && (v * k + carried) % 10 === total % 10);
+  const note = also.length ? ', and what is carried must fit the next column' : '';
+  return `${col}: ${gap.letter} × ${k}${plus} must end in ${total % 10}${note}. ${da} × ${k}${plus} = ${total}, so ${gap.letter} = **${da}**.${carry}`;
+}
+
+/** The worked solution of a missing-digit calculation: one column at a time, from the ones. */
+function columnWorking(op: ColumnOp, numbers: number[], gaps: Gap[]): string {
+  const [a, b, c] = numbers;
+  const ordered = [...gaps].sort((x, y) => x.place - y.place);
+  if (op === '+') {
+    return steps(
+      'Work one column at a time, starting with the ones on the right.',
+      ...ordered.map((g) => addColumn(a, b, g, g.row === 0 ? 'x' : g.row === 1 ? 'y' : 'sum')),
+      `Check: ${fmt(a)} + ${fmt(b)} = ${fmt(c)}.`,
+    );
+  }
+  if (op === '−') {
+    // a − b = c is checked as c + b = a: the answer and the bottom number add up to the top number.
+    return steps(
+      'Use the inverse: the answer + the bottom number = the top number. Add one column at a time, from the ones.',
+      ...ordered.map((g) => addColumn(c, b, g, g.row === 0 ? 'sum' : g.row === 1 ? 'y' : 'x')),
+      `Check: ${fmt(a)} − ${fmt(b)} = ${fmt(c)}.`,
+    );
+  }
+  return steps(
+    `Multiply one column at a time by ${b}, starting with the ones, and add on anything carried.`,
+    ...ordered.map((g) => timesColumn(a, b, g)),
+    `Check: ${fmt(a)} × ${b} = ${fmt(c)}.`,
+  );
+}
 
 export const missingDigits: ReasoningType = {
   id: 'r-missing-digits',
@@ -89,12 +172,13 @@ export const missingDigits: ReasoningType = {
     }
     // The single-digit multiplier stays: a missing digit goes in the number or the answer.
     const hideable = op === '×' ? [true, false, true] : [true, true, true];
-    const { block, digits } = hideDigits(rng, op, make, count, hideable);
+    const { block, digits, numbers, gaps } = hideDigits(rng, op, make, count, hideable);
     const letters = digits.map((_, k) => 'ABC'[k]);
     return draft(
       [text(`Each box is a missing digit. Write the digits that make this **${WORD[op]}** correct.`), block],
       { kind: 'number', layout: 'row', boxes: letters.map((label) => ({ label })) },
       nums(...digits),
+      columnWorking(op, numbers, gaps),
     );
   },
 };
@@ -111,35 +195,47 @@ export const knownFacts: ReasoningType = {
       const c = a * b;
       const tenth = (v: number) => fmt(rat(v, 10));
       const hundredth = (v: number) => fmt(rat(v, 100));
-      const options: [string, Rational][] =
+      const inverseRule = 'Dividing undoes multiplying (they are inverses).';
+      // Each calculation to work out, its answer, and how the fact gives it.
+      const options: [string, Rational, string[]][] =
         d === 1
           ? [
-              [`${fmt(c)} ÷ ${b}`, rat(a)],
-              [`${fmt(c)} ÷ ${a}`, rat(b)],
-              [`${fmt(a * 10)} × ${b}`, rat(c * 10)],
-              [`${a} × ${fmt(b * 10)}`, rat(c * 10)],
+              [`${fmt(c)} ÷ ${b}`, rat(a), [inverseRule, `${a} × ${b} = ${fmt(c)}, so ${fmt(c)} ÷ ${b} = **${a}**.`]],
+              [`${fmt(c)} ÷ ${a}`, rat(b), [inverseRule, `${a} × ${b} = ${fmt(c)}, so ${fmt(c)} ÷ ${a} = **${b}**.`]],
+              [`${fmt(a * 10)} × ${b}`, rat(c * 10), [`${fmt(a * 10)} is 10 times ${a}, so the answer is 10 times bigger than ${fmt(c)}.`, `${fmt(c)} × 10 = **${fmt(c * 10)}**.`]],
+              [`${a} × ${fmt(b * 10)}`, rat(c * 10), [`${fmt(b * 10)} is 10 times ${b}, so the answer is 10 times bigger than ${fmt(c)}.`, `${fmt(c)} × 10 = **${fmt(c * 10)}**.`]],
             ]
           : d === 2
             ? [
-                [`${a} × ${b + 1}`, rat(c + a)],
-                [`${a} × ${b - 1}`, rat(c - a)],
-                [`${a + 1} × ${b}`, rat(c + b)],
-                [`${a - 1} × ${b}`, rat(c - b)],
-                [`${a} × ${2 * b}`, rat(2 * c)],
+                [`${a} × ${b + 1}`, rat(c + a), [`${a} × ${b + 1} is one more lot of ${a} than ${a} × ${b}.`, `${fmt(c)} + ${a} = **${fmt(c + a)}**.`]],
+                [`${a} × ${b - 1}`, rat(c - a), [`${a} × ${b - 1} is one lot of ${a} fewer than ${a} × ${b}.`, `${fmt(c)} − ${a} = **${fmt(c - a)}**.`]],
+                [`${a + 1} × ${b}`, rat(c + b), [`${a + 1} × ${b} is one more lot of ${b} than ${a} × ${b}.`, `${fmt(c)} + ${b} = **${fmt(c + b)}**.`]],
+                [`${a - 1} × ${b}`, rat(c - b), [`${a - 1} × ${b} is one lot of ${b} fewer than ${a} × ${b}.`, `${fmt(c)} − ${b} = **${fmt(c - b)}**.`]],
+                [`${a} × ${2 * b}`, rat(2 * c), [`${2 * b} is double ${b}, so the answer is double ${fmt(c)}.`, `${fmt(c)} × 2 = **${fmt(2 * c)}**.`]],
+                [`${2 * a} × ${b}`, rat(2 * c), [`${2 * a} is double ${a}, so the answer is double ${fmt(c)}.`, `${fmt(c)} × 2 = **${fmt(2 * c)}**.`]],
               ]
             : // Decimals times or divided by a whole number, as in KS2 (never by a decimal).
               [
-                [`${tenth(a)} × ${b}`, rat(c, 10)],
-                [`${a} × ${tenth(b)}`, rat(c, 10)],
-                [`${hundredth(a)} × ${b}`, rat(c, 100)],
-                [`${tenth(c)} ÷ ${b}`, rat(a, 10)],
-                [`${hundredth(c)} ÷ ${a}`, rat(b, 100)],
+                [`${tenth(a)} × ${b}`, rat(c, 10), [`${tenth(a)} is ${a} ÷ 10, so the answer is 10 times smaller than ${fmt(c)}.`, `${fmt(c)} ÷ 10 = **${tenth(c)}**.`]],
+                [`${a} × ${tenth(b)}`, rat(c, 10), [`${tenth(b)} is ${b} ÷ 10, so the answer is 10 times smaller than ${fmt(c)}.`, `${fmt(c)} ÷ 10 = **${tenth(c)}**.`]],
+                [`${hundredth(a)} × ${b}`, rat(c, 100), [`${hundredth(a)} is ${a} ÷ 100, so the answer is 100 times smaller than ${fmt(c)}.`, `${fmt(c)} ÷ 100 = **${hundredth(c)}**.`]],
+                [
+                  `${tenth(c)} ÷ ${b}`,
+                  rat(a, 10),
+                  [`${inverseRule} ${fmt(c)} ÷ ${b} = ${a}.`, `${tenth(c)} is ${fmt(c)} ÷ 10, so the answer is 10 times smaller: ${a} ÷ 10 = **${tenth(a)}**.`],
+                ],
+                [
+                  `${hundredth(c)} ÷ ${a}`,
+                  rat(b, 100),
+                  [`${inverseRule} ${fmt(c)} ÷ ${a} = ${b}.`, `${hundredth(c)} is ${fmt(c)} ÷ 100, so the answer is 100 times smaller: ${b} ÷ 100 = **${hundredth(b)}**.`],
+                ],
               ];
-      const [target, answer] = rng.pick(options);
+      const [target, answer, how] = rng.pick(options);
       return draft(
         [text(`**${a} × ${b} = ${fmt(c)}**\nUse this fact to work out **${target}**.`)],
         { kind: 'number', boxes: [d === 3 ? { decimal: true } : {}] },
         nums(answer),
+        steps(`Use the fact ${a} × ${b} = ${fmt(c)} instead of working it out from the start.`, ...how),
       );
     });
   },
