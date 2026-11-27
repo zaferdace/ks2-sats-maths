@@ -21,6 +21,8 @@ import type { GrammarTopicId } from './english/types';
 import { TestScreen } from './screens/TestScreen';
 import {
   addProfile,
+  removeSchoolTest,
+  saveSchoolTest,
   createAttempt,
   findAttempt,
   openSession,
@@ -203,6 +205,8 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         onBack={goHome}
         onPractise={startPaper}
         onOpenResult={(attemptId, at) => setScreen({ name: 'result', attemptId, at })}
+        onSaveSchoolTest={(test) => update((d) => saveSchoolTest(d, test))}
+        onRemoveSchoolTest={(id) => update((d) => removeSchoolTest(d, id))}
       />
     );
   } else if (screen.name === 'settings') {

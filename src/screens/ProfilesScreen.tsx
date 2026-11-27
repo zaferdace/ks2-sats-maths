@@ -72,7 +72,7 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
                       onBlur={() => value.trim() && value.trim() !== p.name && onRename(p.id, value.trim())}
                     />
                     <span className="muted small">{count === 1 ? '1 paper' : `${count} papers`}</span>
-                    {count === 0 && (
+                    {count === 0 && !(data.schoolTests ?? []).some((t) => t.profileId === p.id) && (
                       <button type="button" className="btn" onClick={() => onRemove(p.id)}>
                         Remove
                       </button>

@@ -3,7 +3,7 @@
 import { isBlank } from '../answer/answer';
 import { PAPER_KINDS } from '../gen/types';
 import { idbGet, idbSet } from './idb';
-import { emptyStore, paperOf, SCHEMA_VERSION, type Attempt, type Profile, type StoreData } from './model';
+import { emptyStore, paperOf, SCHEMA_VERSION, SCHOOL_PAPERS, type Attempt, type Profile, type SchoolPaper, type SchoolTest, type StoreData } from './model';
 
 // The key name predates schema 2; it stays so existing results are found.
 export const STORAGE_KEY = 'ks2-arithmetic/v1';
@@ -108,13 +108,42 @@ export function parseStore(json: unknown): StoreData | null {
     else if (!attempts.has(a.id)) attempts.set(a.id, normalise(a));
   }
   const currentProfileId = typeof json.currentProfileId === 'string' ? json.currentProfileId : null;
+  const schoolTests = Array.isArray(json.schoolTests) ? json.schoolTests.filter(isSchoolTest).map(tidySchoolTest) : [];
   return {
     schemaVersion: SCHEMA_VERSION,
     profiles,
     attempts: [...attempts.values()],
     currentProfileId,
     ...(unreadable.length > 0 && { unreadable }),
+    ...(schoolTests.length > 0 && { schoolTests }),
   };
+}
+
+function isSchoolTest(x: unknown): x is SchoolTest {
+  return (
+    isObject(x) &&
+    typeof x.id === 'string' &&
+    typeof x.profileId === 'string' &&
+    typeof x.date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(x.date) &&
+    isObject(x.marks) &&
+    isObject(x.scaled)
+  );
+}
+
+/** Keeps only marks and scaled scores that are whole numbers in range, so display cannot break. */
+function tidySchoolTest(t: SchoolTest): SchoolTest {
+  const marks: SchoolTest['marks'] = {};
+  for (const p of Object.keys(SCHOOL_PAPERS) as SchoolPaper[]) {
+    const v = (t.marks as Record<string, unknown>)[p];
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= SCHOOL_PAPERS[p].max) marks[p] = v;
+  }
+  const scaled: SchoolTest['scaled'] = {};
+  for (const s of ['maths', 'reading', 'gps'] as const) {
+    const v = (t.scaled as Record<string, unknown>)[s];
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 80 && v <= 120) scaled[s] = v;
+  }
+  return { id: t.id, profileId: t.profileId, date: t.date, ...(typeof t.label === 'string' && t.label.trim() && { label: t.label.trim().slice(0, 40) }), marks, scaled };
 }
 
 /** How far an attempt has got: marked questions, then answered questions, then time spent. */
@@ -142,12 +171,16 @@ export function mergeStores(base: StoreData, incoming: StoreData): StoreData {
   }
   const unreadable = new Map([...(base.unreadable ?? []), ...(incoming.unreadable ?? [])].map((x) => [keyOf(x), x]));
   for (const a of attempts.values()) unreadable.delete(`id:${a.id}`);
+  // School tests: union by id; what is here wins over the backup's copy of the same entry.
+  const schoolTests = new Map((incoming.schoolTests ?? []).map((t) => [t.id, t]));
+  for (const t of base.schoolTests ?? []) schoolTests.set(t.id, t);
   return {
     schemaVersion: SCHEMA_VERSION,
     profiles: [...profiles.values()],
     attempts: [...attempts.values()].sort((x, y) => x.createdAt - y.createdAt),
     currentProfileId: base.currentProfileId ?? incoming.currentProfileId,
     ...(unreadable.size > 0 && { unreadable: [...unreadable.values()] }),
+    ...(schoolTests.size > 0 && { schoolTests: [...schoolTests.values()].sort((a, b) => b.date.localeCompare(a.date)) }),
   };
 }
 

@@ -12,9 +12,10 @@ import type { PaperKind, Subject } from '../gen/types';
 import { LEVELS, levelOf, pctText, type Level } from '../report/levels';
 import { Legend, PositionHeat, SkillMap, WeeklyHeat } from '../report/Heatmaps';
 import { Readiness } from '../report/Readiness';
+import { SchoolTests } from '../report/SchoolTests';
 import { ScoreHistory } from '../report/ScoreHistory';
 import { ScoreRing } from '../report/ScoreRing';
-import { findAttempt, replacedBy, type Profile, type StartRequest, type StoreData } from '../store/model';
+import { findAttempt, replacedBy, type Profile, type SchoolTest, type StartRequest, type StoreData } from '../store/model';
 import {
   byTopic,
   byType,
@@ -38,6 +39,8 @@ interface Props {
   onPractise: (request: StartRequest) => void;
   /** Opens a session's results. */
   onOpenResult: (attemptId: string, at: number) => void;
+  onSaveSchoolTest: (test: SchoolTest) => void;
+  onRemoveSchoolTest: (id: string) => void;
 }
 
 /** Types at this accuracy or above are secure and not suggested for practice. */
@@ -77,7 +80,7 @@ const BAR: Record<Level, string> = {
   none: 'bg-line',
 };
 
-export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult }: Props) {
+export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, onSaveSchoolTest, onRemoveSchoolTest }: Props) {
   const [range, setRange] = useState<RangeId>('all');
   const [confirm, setConfirm] = useState<StartRequest | null>(null);
   const [subject, setSubject] = useState<'all' | Subject>('all');
@@ -131,6 +134,13 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult }
       </header>
 
       <Readiness attempts={data.attempts.filter((a) => a.profileId === profile.id)} />
+
+      <SchoolTests
+        profileId={profile.id}
+        tests={(data.schoolTests ?? []).filter((t) => t.profileId === profile.id)}
+        onSave={onSaveSchoolTest}
+        onRemove={onRemoveSchoolTest}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <Segmented

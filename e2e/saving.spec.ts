@@ -93,3 +93,36 @@ test('backup: restoring in Settings switches to the restored profile and keeps t
   await expect(fresh.getByRole('button', { name: 'Ben', exact: true })).toBeVisible();
   await expect(fresh.getByRole('button', { name: 'Ava', exact: true })).toBeVisible();
 });
+
+test('school tests: marks typed into the report are totalled, compared with the standard and kept', async ({ page }) => {
+  await createProfile(page, 'Ava');
+  await page.getByRole('button', { name: 'Report and heat maps' }).tap();
+  await page.getByRole('button', { name: 'Add a school test' }).tap();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Date').fill('2026-11-20');
+  await form.getByLabel('Name (optional)').fill('Autumn mock');
+  await form.getByLabel('Maths Paper 1: arithmetic (out of 40)').fill('36');
+  await form.getByLabel('Maths Paper 2: reasoning (out of 35)').fill('13');
+  // A mark above the paper's total is refused.
+  await form.getByLabel('Maths Paper 3: reasoning (out of 35)').fill('91');
+  await form.getByRole('button', { name: 'Save' }).tap();
+  await expect(form.getByRole('alert')).toContainText('out of 35');
+  await form.getByLabel('Maths Paper 3: reasoning (out of 35)').fill('19');
+  await form.getByLabel('Maths: scaled score (80 to 120)').fill('102');
+  await form.getByLabel('Reading: scaled score (80 to 120)').fill('95');
+  await form.getByRole('button', { name: 'Save' }).tap();
+  await expect(form).toBeHidden();
+
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'School tests', exact: true }) });
+  await expect(card).toContainText('20 Nov 2026 · Autumn mock');
+  await expect(card).toContainText('68 of 110');
+  await expect(card).toContainText('Above the expected standard (58)');
+  await expect(card).toContainText('Scaled score 102');
+  await expect(card).toContainText('Scaled score 95');
+  await expect(card).toContainText('13/35 · 37%');
+
+  await expect.poll(async () => (await savedData(page))?.schoolTests?.length).toBe(1);
+  await page.reload();
+  await page.getByRole('button', { name: 'Report and heat maps' }).tap();
+  await expect(page.getByText('68 of 110')).toBeVisible();
+});

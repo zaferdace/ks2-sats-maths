@@ -53,6 +53,8 @@ SATs-style practice for Year 6, maths and English, as an offline web app made fo
   practise next and the score per session), topics and skills (accuracy by topic and a heat map of
   every question type) and progress over time (by week and by question number), for maths,
   English or both.
+- **School tests.** A grown-up can type in the marks from a mock test at school (each paper, and the
+  scaled scores); the report shows them beside the practice, against the expected standard.
 - **Private.** Everything happens on the device; results stay in the browser's storage
   (IndexedDB). Settings has backup and restore.
 

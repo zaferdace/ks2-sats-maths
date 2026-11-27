@@ -66,6 +66,50 @@ export interface StoreData {
   currentProfileId: string | null;
   /** Papers this version could not read (e.g. saved by a newer version): kept and saved, never dropped. */
   unreadable?: unknown[];
+  /** Results of tests sat at school (mock SATs), typed in by a grown-up. */
+  schoolTests?: SchoolTest[];
+}
+
+/** The papers of the real tests, with their marks: what a school mock is marked out of. */
+export const SCHOOL_PAPERS = {
+  arithmetic: { label: 'Maths Paper 1: arithmetic', max: 40, subject: 'maths' },
+  reasoning2: { label: 'Maths Paper 2: reasoning', max: 35, subject: 'maths' },
+  reasoning3: { label: 'Maths Paper 3: reasoning', max: 35, subject: 'maths' },
+  reading: { label: 'Reading', max: 50, subject: 'reading' },
+  gps1: { label: 'Grammar and punctuation (Paper 1)', max: 50, subject: 'gps' },
+  spelling: { label: 'Spelling (Paper 2)', max: 20, subject: 'gps' },
+} as const;
+export type SchoolPaper = keyof typeof SCHOOL_PAPERS;
+export type SchoolSubject = 'maths' | 'reading' | 'gps';
+
+/** One test sat at school: raw marks per paper and scaled scores per subject, whichever are known. */
+export interface SchoolTest {
+  id: string;
+  profileId: string;
+  /** The day it was sat, "2026-11-20". */
+  date: string;
+  /** "Autumn mock", "Practice week"... */
+  label?: string;
+  marks: Partial<Record<SchoolPaper, number>>;
+  /** Scaled scores, 80 to 120 (100 is the expected standard). */
+  scaled: Partial<Record<SchoolSubject, number>>;
+}
+
+/** Adds a school test, or replaces the one with the same id. Newest first. */
+export function saveSchoolTest(data: StoreData, test: SchoolTest): StoreData {
+  const others = (data.schoolTests ?? []).filter((t) => t.id !== test.id);
+  return { ...data, schoolTests: [...others, test].sort((a, b) => b.date.localeCompare(a.date)) };
+}
+
+export function removeSchoolTest(data: StoreData, id: string): StoreData {
+  return { ...data, schoolTests: (data.schoolTests ?? []).filter((t) => t.id !== id) };
+}
+
+/** Raw marks for a subject when every one of its papers has a mark, with the marks available. */
+export function schoolSubjectMarks(test: SchoolTest, subject: SchoolSubject): { marks: number; max: number } | null {
+  const papers = (Object.keys(SCHOOL_PAPERS) as SchoolPaper[]).filter((p) => SCHOOL_PAPERS[p].subject === subject);
+  if (papers.some((p) => test.marks[p] === undefined)) return null;
+  return { marks: papers.reduce((s, p) => s + test.marks[p]!, 0), max: papers.reduce((s, p) => s + SCHOOL_PAPERS[p].max, 0) };
 }
 
 /** A contiguous block of questions answered and submitted together. */
@@ -99,7 +143,7 @@ export const renameProfile = (data: StoreData, id: string, name: string): StoreD
 
 /** Removes a profile, but only one with no papers: results are never deleted from here. */
 export function removeProfile(data: StoreData, id: string): StoreData {
-  if (data.attempts.some((a) => a.profileId === id)) return data;
+  if (data.attempts.some((a) => a.profileId === id) || (data.schoolTests ?? []).some((t) => t.profileId === id)) return data;
   return {
     ...data,
     profiles: data.profiles.filter((p) => p.id !== id),
