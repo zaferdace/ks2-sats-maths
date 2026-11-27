@@ -524,7 +524,9 @@ export function HomeScreen(props: Props) {
             </span>
             <div className="min-w-0 flex-1">
               <CardTitle>Grammar topics</CardTitle>
-              <CardDescription className="mt-1">Learn one thing at a time, then practise it: ten questions, with real SATs questions mixed in.</CardDescription>
+              <CardDescription className="mt-1">
+                Grammar, punctuation and vocabulary, one thing at a time: learn it, then practise it with ten questions, real SATs questions among them.
+              </CardDescription>
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">

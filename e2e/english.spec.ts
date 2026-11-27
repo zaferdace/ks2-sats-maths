@@ -126,3 +126,16 @@ test('grammar topics: a topic explains itself, then a practice set asks only abo
   }
   await expect(page.getByText('Practice: Present perfect')).toBeVisible();
 });
+
+test('punctuation topics: a topic that owns a question type practises every kind of that type', async ({ page }) => {
+  await card(page, 'Grammar topics').getByRole('button', { name: 'Commas', exact: true }).tap();
+  await expect(page.getByRole('heading', { level: 1, name: 'Commas', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Worked examples' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Watch out' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Practise this topic' }).first().tap();
+  const paper = await openedPaper(page);
+  expect(paper.topic).toBe('Commas');
+  expect(paper.questions.length).toBe(10);
+  for (const q of paper.questions) expect(q.typeId).toBe('g-commas');
+});
