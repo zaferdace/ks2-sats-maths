@@ -466,14 +466,16 @@ const DERIVE: Record<string, (q: ItemQuestion) => string> = {
 
   'r-lcm': (q) => {
     const t = textOf(q);
-    const every = [...t.matchAll(/every \*\*(\d+) (?:seconds|minutes)\*\*/g)].map((m) => Number(m[1]));
+    // Two things that repeat: "every 6 seconds", "in steps of 6", or sold "in packs of 6".
+    const every = [...t.matchAll(/(?:every|in steps of) \*\*(\d+)(?: (?:seconds|minutes|days))?\*\*/g)].map((m) => Number(m[1]));
     const packs = [...t.matchAll(/packs of \*\*(\d+)\*\*/g)].map((m) => Number(m[1]));
-    if (packs.length === 2) {
+    if (packs.length === 2 && !every.length) {
       const n = lcm(packs[0], packs[1]);
       return nums(n / packs[0], n / packs[1]);
     }
+    if (every.length !== 2) return 'the two intervals are not given';
     const n = lcm(every[0], every[1]);
-    const at = /leaves at \*\*(\d\d):(\d\d)\*\*/.exec(t);
+    const at = /at \*\*(\d\d):(\d\d)\*\*/.exec(t);
     if (!at) return nums(n);
     const next = Number(at[1]) * 60 + Number(at[2]) + n;
     return nums(Math.floor(next / 60), next % 60);
@@ -482,8 +484,9 @@ const DERIVE: Record<string, (q: ItemQuestion) => string> = {
   'r-best-value': (q) => {
     const rows = block(q, 'table').rows;
     const amount = (label: string) => {
-      const m = /^([\d.]+) (kg|g|\w+)/.exec(label)!;
-      return mul(value(m[1]), rat(m[2] === 'kg' ? 1000 : 1));
+      // "6 eggs", "500 g bag", "1.5 kg bag", "750 ml bottle", "2 litre bottle"
+      const m = /^([\d.]+) (kg|g|litre|ml|\w+)/.exec(label)!;
+      return mul(value(m[1]), rat(m[2] === 'kg' || m[2] === 'litre' ? 1000 : 1));
     };
     const each = rows.map(([label, price]) => ({ label, per: div(value(price), amount(label)) }));
     const least = each.reduce((m, x) => (cmp(x.per, m) < 0 ? x.per : m), each[0].per);
