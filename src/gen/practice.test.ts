@@ -47,7 +47,8 @@ describe('maths topic practice', () => {
   it('gives reasoning practice the marks the question has in a paper', () => {
     for (let c = 0; c < 30; c++) {
       for (const q of buildMathsPractice(`MARK${c}`, 'reasoning', ['r-pie-chart', 'r-money', 'r-rounding'])) {
-        if (!isItem(q)) continue;
+        // A real past-paper question keeps the marks it had in its own paper.
+        if (!isItem(q) || q.source) continue;
         const slot = REASONING_BLUEPRINT.find((s) => s.options.some((o) => o.type === q.typeId && o.d.includes(q.difficulty)));
         if (slot) expect(q.marks, `${q.typeId} d${q.difficulty}`).toBe(slot.marks);
       }

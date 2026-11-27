@@ -41,9 +41,9 @@ export function buildMathsPractice(
     const rng = createRng(seed);
     const typeId = rng.pick(typeIds);
     const difficulty = RAMP[Math.floor((out.length * RAMP.length) / count)] ?? 3;
-    if (real.length && rng.chance(REAL_SHARE)) {
-      // The nearest in difficulty of the next few, so the set still runs from easy to hard.
-      const next = real.slice(0, 4).sort((a, b) => Math.abs(a.difficulty - difficulty) - Math.abs(b.difficulty - difficulty))[0];
+    // A real question of this difficulty, so the set still runs from easy to hard.
+    const next = rng.chance(REAL_SHARE) ? real.find((it) => it.difficulty === difficulty) : undefined;
+    if (next) {
       real.splice(real.indexOf(next), 1);
       const item = fromReasoningItem(next);
       seen.add(reasoningKey(item));

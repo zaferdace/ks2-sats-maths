@@ -12,7 +12,9 @@
       "r-negative",
       "r-order-numbers",
       "r-roman",
-      "r-compare-signs"
+      "r-compare-signs",
+      "r-halfway",
+      "r-explain"
     ],
     "inTheTest": "The first questions on a paper are often about place value: 'Which digit is in the hundred thousands place?', 'Round 349,909 to the nearest 10, to the nearest 100, to the nearest 1,000', 'Write these numbers in order. Start with the least.' or 'Match each of these Roman numerals to the correct number.' Negative numbers usually come as temperatures: 'What is the difference between the temperatures in Auckland and Queenstown?'",
     "learn": [
@@ -111,7 +113,8 @@
       "r-inverse",
       "r-estimate",
       "r-known-facts",
-      "r-missing-digits"
+      "r-missing-digits",
+      "r-missing-boxes"
     ],
     "inTheTest": "Every reasoning paper has several word problems, most with a 'Show your method' box and 2 or 3 marks: 'He pays for the book with a £10 note and a £5 note. How much change does he get?', '3 oranges and 2 pineapples cost £4.06 altogether. Oranges cost 36p each. What is the cost of one pineapple?', 'How many boxes are filled in one day?'. Others give a written sum with gaps: 'Write the missing digits to make this subtraction correct.'",
     "learn": [
@@ -199,7 +202,8 @@
     "blurb": "Factors, multiples, prime numbers and common multiples.",
     "typeIds": [
       "r-factors",
-      "r-lcm"
+      "r-lcm",
+      "r-statements"
     ],
     "inTheTest": "'Tick the numbers that are factors of both 54 and 72', 'Circle the two prime numbers that have a difference of 2', or 'Use the cards to make: a prime number, a square number, a multiple of 7'. Harder questions give clues about a number: 'It has two digits. It is a multiple of 7. One of the digits is 8. Write all the possible numbers that the number could be.'",
     "learn": [
@@ -1026,7 +1030,8 @@
       "r-two-unknowns",
       "r-pairs",
       "r-sequence",
-      "r-pattern"
+      "r-pattern",
+      "r-complete-table"
     ],
     "inTheTest": "'Sarah uses this rule to work out how many black beads to use: black = (white × 3) + 4. Sarah uses 25 black beads to make a bracelet. How many white beads does she use?', 'The numbers in this sequence increase by the same amount each time. Write the missing numbers.', 'Write the missing numbers so that 3 × b − a = 2', or 'Complete the table to show how many of each type of coin she could have.'",
     "learn": [

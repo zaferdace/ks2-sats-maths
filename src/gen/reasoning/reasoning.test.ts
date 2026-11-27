@@ -180,6 +180,17 @@ describe('reasoning blueprint', () => {
     ['r-area-squares', 1],
     ['r-area-squares', 2],
     ['r-area-squares', 3],
+    // One judgement, one written reason, or one step per box
+    ['r-statements', 1],
+    ['r-statements', 2],
+    ['r-explain', 1],
+    ['r-explain', 2],
+    ['r-explain', 3],
+    ['r-halfway', 1],
+    ['r-halfway', 2],
+    ['r-halfway', 3],
+    ['r-missing-boxes', 1],
+    ['r-complete-table', 1],
   ] as const;
 
   it('keeps one-step problems out of the two-mark slots', () => {
