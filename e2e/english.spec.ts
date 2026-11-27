@@ -132,6 +132,10 @@ test('punctuation topics: a topic that owns a question type practises every kind
   await expect(page.getByRole('heading', { level: 1, name: 'Commas', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Worked examples' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Watch out' })).toBeVisible();
+  // A worked example keeps its answer back until the pupil asks for it.
+  await expect(page.getByText('Answer:')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show the answer' }).first().tap();
+  await expect(page.getByText('Answer:')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Practise this topic' }).first().tap();
   const paper = await openedPaper(page);

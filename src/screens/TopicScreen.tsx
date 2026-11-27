@@ -1,4 +1,5 @@
-import { ArrowLeft, BookOpenCheck, Lightbulb, PenLine, Play, ScrollText } from 'lucide-react';
+import { ArrowLeft, BookOpenCheck, Eye, Lightbulb, PenLine, Play, ScrollText } from 'lucide-react';
+import { useState } from 'react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
@@ -11,6 +12,28 @@ interface Props {
   topic: TopicView | null;
   onBack: () => void;
   onPractise: (request: StartRequest) => void;
+}
+
+const ANSWER = '\n**Answer:** ';
+
+/** A worked example: the question first, and its answer (with the reason) once the pupil asks for it. */
+function WorkedExample({ text }: { text: string }) {
+  const [shown, setShown] = useState(false);
+  const cut = text.indexOf(ANSWER);
+  if (cut < 0) return <RichText className="m-0" text={text} />;
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <RichText className="m-0" text={text.slice(0, cut)} />
+      {shown ? (
+        <RichText className="m-0 w-full rounded-lg bg-good-soft px-3 py-2 text-good-ink" text={text.slice(cut + 1)} />
+      ) : (
+        <Button size="sm" onClick={() => setShown(true)}>
+          <Eye aria-hidden />
+          Show the answer
+        </Button>
+      )}
+    </div>
+  );
 }
 
 /** One topic: what it is, how to do it, what to watch out for, and a practice set. */
@@ -75,7 +98,7 @@ export function TopicScreen({ topic, onBack, onPractise }: Props) {
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {block.examples.map((ex, k) => (
                   <li key={k} className="rounded-xl bg-page px-4 py-2 text-lg">
-                    <RichText className="m-0" text={ex} />
+                    {block.heading === 'Worked examples' ? <WorkedExample text={ex} /> : <RichText className="m-0" text={ex} />}
                   </li>
                 ))}
               </ul>
