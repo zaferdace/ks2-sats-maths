@@ -3,37 +3,189 @@
     "id": "capital-letters",
     "title": "Capital letters",
     "group": "punctuation",
-    "blurb": "TODO",
+    "blurb": "Sentences, names (Zara, Leeds, Friday, July) and the word I start with a capital letter.",
     "typeIds": [
       "g-capitals"
     ],
     "ownTypes": [
       "g-capitals"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Which sentence uses capital letters correctly?' (tick one) or 'Insert full stops and capital letters in the passage below so it is punctuated correctly.' Whenever you write or rewrite a whole sentence in the test, a missing or misplaced capital letter loses the mark.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **capital letter** is the large (upper-case) form of a letter: A, B, C. It has three main jobs. It starts every **sentence**. It starts every **proper noun**: the name of one particular person, place or thing. And the word **I** is always a capital. Every other word starts with a small (lower-case) letter.",
+        "examples": [
+          "**M**y friend **Z**ara lives in **L**eeds.",
+          "**O**n **F**riday, **I** played football with my cousin.",
+          "**W**e visited **C**ardiff in **J**uly."
+        ]
+      },
+      {
+        "heading": "Starting a sentence",
+        "text": "The first word of a sentence has a capital. So does the first word after a full stop, a question mark or an exclamation mark. In the test you may get a passage with the full stops and capitals missing. Read it through and find each place where one complete idea ends and a new one begins. Put a full stop there and make the next letter a capital. A comma is not the end of a sentence, so no capital follows it (unless the next word is a name or I).",
+        "examples": [
+          "it was raining we stayed inside → **I**t was raining**.** **W**e stayed inside**.**",
+          "This year, we have been on a number of school trips**.** **M**y favourite was to the Science Museum.",
+          "**A**lthough some camels have one hump, others have two. (no capital after the comma)"
+        ]
+      },
+      {
+        "heading": "People, places and times",
+        "text": "Proper nouns have a capital wherever they come in a sentence.\n**People and pets**: Gareth, Kajal, Max.\n**Places**: Newcastle, Wales, Spain, Africa.\n**Days, months and festivals**: Tuesday, July, Diwali.\n**Languages and nationalities**: French, Spanish.\nIf a name has more than one word, each main word has a capital: the River Thames, the Indian Ocean, the English Channel, the Olympic Games, Hill Top Academy.",
+        "examples": [
+          "We went to **M**anchester for **K**ajal and **J**amal's party.",
+          "My cousin lives in **S**pain and speaks **S**panish.",
+          "We sailed along the **R**iver **T**hames to **L**ondon.",
+          "We celebrate **D**iwali in **O**ctober or **N**ovember."
+        ]
+      },
+      {
+        "heading": "Titles and family words",
+        "text": "A title or a family word has a capital when it is **part of a name**: Mr Khan, Mrs Evans, Miss Hill, Doctor Singh, Aunt Lara, Uncle Omar. Mum and Dad have a capital when you use them as a name: I asked **Mum**. The same words are ordinary nouns, with no capital, when a word such as my, her, a or the comes first: my aunt, her mum, a doctor, the teacher.",
+        "examples": [
+          "I travelled by train with **Aunt** Lara. · My **aunt** is called Lara.",
+          "On Tuesday, **Doctor** Singh visited our school. · My brother wants to be a **doctor**.",
+          "**Mum** decided not to water the garden. · Salma cooked dinner while her **mum** had a rest."
+        ]
+      },
+      {
+        "heading": "Capitals in speech",
+        "text": "The first spoken word inside inverted commas starts with a capital, even in the middle of a sentence. The words that tell you who spoke (the reporting clause) do **not** start with a capital when they come after the speech, even after a question mark or an exclamation mark. If one spoken sentence is split in two, the second part carries on with a small letter.",
+        "examples": [
+          "Amir said, “**W**e need more paint.”",
+          "“Can we go to the park?” **a**sked Ravi.",
+          "“I think,” said Ella, “**t**hat we should go home.”",
+          "“I found it,” said Lily. “**I**t was under my bed.”"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "For every word, ask: is it the start of a sentence, a name, or the word I?",
+        "examples": [
+          "**Question:** Which sentence uses capital letters correctly? Tick one.\nIn July, I will visit my grandparents in newcastle.\nIn July, I will visit my Grandparents in Newcastle.\nIn July, I will visit my grandparents in Newcastle.\nIn july, I will visit my grandparents in Newcastle. (2024 test)\n**Answer:** The third sentence. July (a month) and Newcastle (a place) are names, so they need capitals. Grandparents is an ordinary noun, so it does not.",
+          "**Question:** Insert capital letters and full stops in the correct places in the passage below.\ncamels live in the desert they can survive extremes of temperature and manage without food for a long time although some camels have one hump, others have two (2026 test)\n**Answer:** **C**amels live in the desert**.** **T**hey can survive extremes of temperature and manage without food for a long time**.** **A**lthough some camels have one hump, others have two**.**\nThere are three complete sentences, so three full stops and three capitals. The comma after hump is in the middle of a sentence, so no capital follows it.",
+          "**Question:** Circle the two words that should not start with a capital letter.\nOn Sunday, my Uncle took us to a Castle near Cardiff.\n**Answer:** Uncle and Castle. Here uncle is not part of a name (my comes before it) and castle is an ordinary noun. Sunday and Cardiff are names, so they keep their capitals.",
+          "**Question:** Circle the two words that should start with a capital letter.\n“where is the glue?” asked ravi.\n**Answer:** where and ravi: “**W**here is the glue?” asked **R**avi. Where is the first spoken word and Ravi is a name. Asked stays in lower case because the sentence carries on after the speech."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Do not give a word a capital just because it seems important. Teacher, doctor, museum, hospital, island, party and gold medal are ordinary nouns. The seasons (spring, summer, autumn, winter) have no capital. Nor do school subjects (maths, history), unless they are languages (French, English). When you write an answer, make each capital clearly taller than the small letters, and never write a whole word in capitals: the marker has to be sure which letters are capitals.",
+        "examples": [
+          "There is a new **d**octor at the local **h**ospital. (not Doctor or Hospital)",
+          "The athlete won four **g**old **m**edals at the **O**lympic **G**ames in **L**ondon.",
+          "My **t**eacher is called **M**iss **H**ill."
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): punctuation, noun (common and proper), sentence",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 1, 2 and 4",
+      "Oak National Academy: Speech first: inverted commas and punctuation rules (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G5.1, G5.2",
+      "KS2 English GPS Paper 1, 2016 to 2026, and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "commas",
     "title": "Commas",
     "group": "punctuation",
-    "blurb": "TODO",
+    "blurb": "Where commas go: in lists, after fronted adverbials, around extra information and to make meaning clear.",
     "typeIds": [
       "g-commas"
     ],
     "ownTypes": [
       "g-commas"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Insert two commas in the correct places in the sentence below', 'Which sentence uses a comma correctly after a fronted adverbial?' (tick one) and 'Explain how the comma changes the meaning of the second sentence' (1. Did you call Raheem? 2. Did you call, Raheem?). For the 'explain' question, say what each sentence means; spelling is not marked there.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **comma** (,) separates parts of a sentence so the reader can see which words belong together. It is not just a place to take a breath. At KS2 it has a few clear jobs: between the items in a **list**, after a **fronted adverbial**, around **extra information**, after a **subordinate clause** that comes first, and to make the **meaning** clear. (Commas also help to punctuate direct speech.) If none of these jobs fits, leave the comma out.",
+        "examples": [
+          "We lifted up the log and found worms**,** woodlice**,** snails and slugs. (list)",
+          "Sadly**,** the match had to be cancelled. (fronted adverbial)",
+          "The blackbird**,** which nests in sheltered places**,** lays several eggs at a time. (extra information)"
+        ]
+      },
+      {
+        "heading": "Commas in lists",
+        "text": "Put a comma between the items in a list. The last two items are joined by **and** or **or**, and at KS2 no comma goes before it. So a list of four items has two commas. The test tells you how many to put in ('Insert two commas'), so do not add an extra one before and. The items can be single words, longer phrases, actions or adjectives. No comma goes before the first item or after the last one.",
+        "examples": [
+          "The children could choose to play netball**,** cricket**,** hockey or tennis.",
+          "Joe went upstairs**,** turned on his computer**,** took out his homework and started.",
+          "She wore a dark red skirt**,** a woollen jumper**,** thick socks and black boots.",
+          "Cornwall has a long**,** rugged coastline. (two adjectives)"
+        ]
+      },
+      {
+        "heading": "After a fronted adverbial",
+        "text": "A **fronted adverbial** is a word, phrase or clause at the very front of a sentence that tells you when, where, how or why. Put a comma after the **whole** adverbial, just before the main part of the sentence begins. To find the place, ask: where does the main clause (who did what) start? In 'Luckily for us, the ball rolled slowly past the goal', the comma comes after us, not after Luckily.",
+        "examples": [
+          "**Lately,** the days have been growing noticeably longer and warmer.",
+          "**In 1998,** snowboarding became an official Olympic sport.",
+          "**After three hours of hard work,** the builders managed to dig out the tree.",
+          "**When the waitress came over,** I asked which flavours were the most popular.",
+          "**Grabbing her coat,** Lily raced out of the door."
+        ]
+      },
+      {
+        "heading": "Clauses and extra information",
+        "text": "When a **subordinate clause** comes first (starting with when, if, although, because, as, before, after or while), put a comma at the end of it. When the main clause comes first, you usually need no comma. Writers often put a comma before **but**, **or** and **so** when they join two main clauses. **Extra information** (parenthesis) dropped into the middle of a sentence, such as a relative clause (who, which), has a comma at **each** end. A comma on its own can never join two main clauses.",
+        "examples": [
+          "**Although he was the youngest,** Tom was one of the tallest.",
+          "Tom was one of the tallest although he was the youngest. (main clause first: no comma)",
+          "I send her letters instead**,** but they do not reach her for several days.",
+          "My father**,** who works at the museum**,** gave my class a guided tour."
+        ]
+      },
+      {
+        "heading": "Commas that change meaning",
+        "text": "A comma can change what a sentence means.\n**In a list**, a comma splits one thing into two: 'chicken soup and fresh bread' is two things, but 'chicken, soup and fresh bread' is three.\n**After a clause**, the comma shows where the clause ends: 'After he ate, the lion lay down.' Without it, it sounds as if he ate the lion.\n**Before a name**, a comma shows you are talking **to** that person: 'Did you call Raheem?' asks about Raheem, but 'Did you call, Raheem?' is said to Raheem.",
+        "examples": [
+          "I asked if Jake Thomas and Lily were coming. (two people) · I asked if Jake**,** Thomas and Lily were coming. (three people)",
+          "While Priya was eating**,** the dog barked at the postman.",
+          "Can we draw Noah? (a picture of Noah) · Can we draw**,** Noah? (asking Noah)",
+          "We eat lunch near the pond in the park. (the pond is in the park) · We eat lunch near the pond**,** in the park or under the trees. (three different places)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "For each comma, name its job: list, fronted adverbial, extra information, clause or meaning.",
+        "examples": [
+          "**Question:** Insert two commas in the correct places in the sentence below.\nWe lifted up the log and found worms woodlice snails and slugs. (2025 test)\n**Answer:** We lifted up the log and found worms**,** woodlice**,** snails and slugs. It is a list of four things, so commas go after the first two, and the word and joins the last two.",
+          "**Question:** Which sentence uses a comma correctly after a fronted adverbial? Tick one.\nAccording to the weather forecast, it will be sunny this afternoon.\nWhatever, the cost she was determined that she would own a horse one day.\nUnfortunately he overslept and, missed the school trip to the Science Museum.\nThis is a new game that we learnt, in PE today. (2026 test)\n**Answer:** The first sentence. 'According to the weather forecast' is the whole fronted adverbial, and the comma comes straight after it. In the others, the comma splits up words that belong together.",
+          "**Question:** Explain how the comma changes the meaning of the second sentence.\n1. We have cooked chicken soup and fresh bread.\n2. We have cooked chicken, soup and fresh bread. (2024 test)\n**Answer:** In sentence 1 they cooked two things: chicken soup and bread. In sentence 2 the comma makes the chicken and the soup separate, so they cooked three things. (Always say what the comma does to the meaning.)",
+          "**Question:** Insert a comma to make the meaning of the sentence clear.\nWhile Dad was cooking the cat jumped onto the table.\n**Answer:** While Dad was cooking**,** the cat jumped onto the table. The comma ends the subordinate clause 'While Dad was cooking'. Without it, it sounds as if Dad was cooking the cat.",
+          "**Question:** Which sentence is punctuated correctly? Tick one.\nThe wind was cold, we put on our coats.\nBecause the wind was cold, we put on our coats.\nBecause the wind was cold we, put on our coats.\n**Answer:** The second sentence. The comma comes at the end of the subordinate clause 'Because the wind was cold'. The first sentence is wrong because a comma alone cannot join two main clauses."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Do not put a comma between a subject and its verb, or straight after and. Do not join two sentences with only a comma (a 'comma splice'): use a full stop, a semi-colon or a conjunction. Words such as however, then and therefore are adverbs, so they cannot join two sentences either. Extra information in the middle needs **two** commas, one at each end. And the comma goes after the whole fronted adverbial, not part of the way through it.",
+        "examples": [
+          "Wrong: The children, ran into the hall. Right: The children ran into the hall.",
+          "Wrong: I like cats, dogs, and, hamsters. Right: I like cats, dogs and hamsters.",
+          "Wrong: It was late, we went home. Right: It was late, so we went home.",
+          "Wrong: Before next weekend all our packing, must be finished. Right: Before next weekend, all our packing must be finished."
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): sentence, fronted, adverbial, clause, subordinate clause, relative clause",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 2, 4 and 5",
+      "Oak National Academy: Comma rules in four sentence types (OGL v3.0)",
+      "Oak National Academy: Fronted adverbials: single words, phrases and clauses (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G5.5, G5.6",
+      "KS2 English GPS Paper 1, 2016 to 2026, and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "apostrophes",
     "title": "Apostrophes",
     "group": "punctuation",
-    "blurb": "TODO",
+    "blurb": "Two jobs: to show who owns something (the dog's tail) and to show missing letters (don't).",
     "typeIds": [
       "g-apostrophes",
       "g-contractions"
@@ -42,60 +194,361 @@
       "g-apostrophes",
       "g-contractions"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Which sentence uses an apostrophe correctly?', 'Insert two apostrophes in the correct places in the sentence below', 'Why is there an apostrophe in the sentence below?' and 'Write the contracted form of the underlined words in the boxes below' (does not → doesn't). A contracted form must be spelt correctly, with the apostrophe clearly in the right place, to get the mark.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "An **apostrophe** (') has two completely different jobs. It shows **possession**: that something belongs to someone or something. And it shows where letters are **missing** when two words are squeezed into one **contracted form** (I am → I'm). It is never used just to make a plural: two dogs, three apples.",
+        "examples": [
+          "Hannah**'s** mother went to town in Justin**'s** car. (possession)",
+          "**I'm** going out and I **won't** be long. (missing letters)",
+          "Where is Karen**'s** pen? (possession) · Joshua**'s** hungry. (Joshua is)"
+        ]
+      },
+      {
+        "heading": "Possession: one owner",
+        "text": "For **one** owner (singular possession), add **'s** to the owner: the dog**'s** tail, Amir**'s** coat, the baby**'s** toys. Do the same when a singular noun or a name already ends in s: the bus**'s** engine, the princess**'s** slippers, James**'s** coat (you will also see James**'**). To find the owner, turn the phrase round: the tail **of the dog**, the bike **belonging to Maya**.",
+        "examples": [
+          "The car**'s** horn beeps loudly. (one car)",
+          "the bike belonging to Maya → Maya**'s** bike",
+          "The princess**'s** slippers were made of glass. (one princess)"
+        ]
+      },
+      {
+        "heading": "More than one owner",
+        "text": "When there is more than one owner, it is plural possession. For a **plural that ends in s**, put the apostrophe **after** the s and add nothing else: the boys**'** books, the teachers**'** staffroom, the puppies**'** toys. For a plural that does **not** end in s (children, men, women, people, mice), add **'s**: the children**'s** coats, the men**'s** changing room. Write the owner or owners first (girl or girls?), then add the apostrophe: its position tells the reader how many owners there are.",
+        "examples": [
+          "your brother**'s** toys (one brother) · your brothers**'** toys (more than one brother)",
+          "Pupils**'** coats should be hung on the pegs.",
+          "The children**'s** playground has a new slide.",
+          "The mice**'s** tails were very long."
+        ]
+      },
+      {
+        "heading": "Contracted forms",
+        "text": "In a **contracted form**, the apostrophe goes exactly where the letters have been taken out, not where the two words join: did not → did**n't** (the o has gone), we are → we**'re**, she will → she**'ll**, I have → I**'ve**, let us → let**'s**. Three do not follow the pattern: will not → **won't**, shall not → **shan't**, cannot → **can't**. Other words can be contracted too: nobody is → nobody**'s**, should have → should**'ve**.",
+        "examples": [
+          "She **does not** own a computer. → She **doesn't** own a computer.",
+          "I hope **she will** come and visit us soon. → I hope **she'll** come and visit us soon.",
+          "**It is** cold today. → **It's** cold today.",
+          "We **shall not** do that again! → We **shan't** do that again!"
+        ]
+      },
+      {
+        "heading": "Is, has, had or would?",
+        "text": "**'s** can be short for **is** or **has**, or it can show possession. Read on to find out which. Sam**'s** going to the park (Sam is). Sam**'s** found his keys (Sam has). Sam**'s** bike is red (the bike belongs to Sam). In the same way, **'d** can be **had** or **would**: they**'d** been waiting for hours (they had); they**'d** go outside if the rain stopped (they would). Say the full words in the sentence and see which makes sense.",
+        "examples": [
+          "Who**'s** been eating my ice cream? (who has)",
+          "Tom**'s** one of those boys who**'s** always happy to help. (Tom is, who is)",
+          "The cat**'s** outside. (the cat is) · Please get the dog**'s** dinner. (possession)",
+          "Mia said she**'d** meet us at the gate. (she would)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "First decide which job the apostrophe is doing: possession or missing letters?",
+        "examples": [
+          "**Question:** Which sentence uses an apostrophe correctly? Tick one.\nThe car's horn beeps loudly.\nThe cars' horn beeps loudly.\nThe cars horn beep's loudly.\nThe cars horn beeps' loudly. (2024 test)\n**Answer:** The first sentence. The horn belongs to one car, so it is car + 's. Beeps is a verb, so it never has an apostrophe.",
+          "**Question:** Insert two apostrophes in the correct places in the sentence below.\nToms one of those boys whos always happy to help. (2026 test)\n**Answer:** Tom**'s** one of those boys who**'s** always happy to help. Both are contracted forms: Tom is and who is. Boys is just a plural, so it has no apostrophe.",
+          "**Question:** Write the contracted form of the underlined words.\nIf __nobody is__ home, your parcel __will not__ be delivered. (2024 test)\n**Answer:** nobody's and won't. In nobody's, the apostrophe stands for the missing i of is. Will not has the special form won't, with the apostrophe where the o of not has gone.",
+          "**Question:** Explain how the position of the apostrophe changes the meaning of the second sentence.\n1. The girl's bags were by the door.\n2. The girls' bags were by the door.\n**Answer:** In sentence 1 the bags belong to one girl (girl + 's). In sentence 2 the apostrophe comes after the s, so the bags belong to more than one girl.",
+          "**Question:** Which sentence is punctuated correctly? Tick one.\nThe dog wagged it's tail.\nThe dog wagged its tail.\nThe dog wagged its' tail.\n**Answer:** The second sentence. Its with no apostrophe shows belonging, just as his and her do. It's always means it is or it has, and its' is never right."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**its and it's**: it**'s** always means it is or it has. For belonging, write **its** with no apostrophe.\n**Plurals and verbs** have no apostrophe: three apples, the dogs are barking, the horn beeps.\n**Words that sound the same**: they're (they are), their, there; you're (you are), your; who's (who is, who has), whose.\n**should've** is short for should have: never write 'should of'.\nIf you are not sure about a contracted form, say the two full words: if they fit the sentence, the apostrophe is right.",
+        "examples": [
+          "**It's** time to go home. (it is) · The tree lost all of **its** leaves. (belonging)",
+          "**They're** going to the beach tomorrow. (they are)",
+          "**Who's** coming to the park? (who is) · **Whose** coat is this?",
+          "We **should've** brought our coats. (should have)",
+          "Wrong: We saw two giraffe's at the zoo. Right: We saw two giraffes at the zoo."
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): apostrophe, possessive, word",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 2 and 4",
+      "National Curriculum English Appendix 1: Spelling (OGL v3.0): contractions (Year 2), possessive apostrophe with plural words (Years 3 and 4)",
+      "Oak National Academy: Apostrophes for contraction, singular possession and plural possession (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G5.8",
+      "KS2 English GPS Paper 1, 2016 to 2026, and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "inverted-commas",
     "title": "Inverted commas (speech)",
     "group": "punctuation",
-    "blurb": "TODO",
+    "blurb": "Inverted commas (speech marks) go around the exact words someone says: “Sit down!”",
     "typeIds": [
       "g-speech"
     ],
     "ownTypes": [
       "g-speech"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Insert inverted commas in the correct places in the passage below' or 'Which sentence is punctuated correctly?' (tick one). The inverted commas must go around the spoken words **and** their punctuation: “I can see the bacteria really clearly!” he exclaimed. Double (“ ”) and single (‘ ’) inverted commas are both accepted.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "**Inverted commas** (“ ”), also called speech marks, go around **direct speech**: the exact words that a person says. The rest of the sentence, which tells you who spoke and how, is the **reporting clause** (said Ella, shouted the lifeguard). Only the spoken words and their own punctuation go inside. You can use double (“ ”) or single (‘ ’) inverted commas, as long as you open and close with the same kind.",
+        "examples": [
+          "**“**I love swimming,**”** said Ella.",
+          "The conductor shouted, **“**Sit down!**”**",
+          "**‘**What time does the concert start?**’** whispered Dad as we took our seats."
+        ]
+      },
+      {
+        "heading": "Speech first",
+        "text": "When the spoken words come first:\n1. Open the inverted commas and start the speech with a **capital letter**.\n2. End the speech with a **comma**, a **question mark** or an **exclamation mark** (not a full stop), and put it **inside** the closing inverted commas.\n3. Carry on with the reporting clause in **lower case** (unless its first word is a name), and put the full stop at the very end.",
+        "examples": [
+          "“It is time to go home**,**” said Mrs Patel.",
+          "“May I use the computer**?**” asked Sam.",
+          "“We won the match**!**” cheered the team."
+        ]
+      },
+      {
+        "heading": "Reporting clause first",
+        "text": "When the reporting clause comes first:\n1. Put a **comma** after it, before the inverted commas open.\n2. Start the speech with a **capital letter**, even though it is in the middle of the sentence.\n3. End the speech with a full stop, a question mark or an exclamation mark, **inside** the closing inverted commas. Nothing more goes after them.",
+        "examples": [
+          "Abdul called out**,** “**W**ill you come and help me**?**”",
+          "Our parents always say**,** “**W**ork hard and do your best**.**”",
+          "The captain shouted**,** “**A**bandon ship**!**”"
+        ]
+      },
+      {
+        "heading": "Reporting clause in the middle",
+        "text": "The reporting clause can come in the middle of the speech. Then each part of the speech has its own pair of inverted commas. If **one spoken sentence** is split in two, put a comma inside the first closing inverted commas and another comma after the reporting clause, then carry on with a **small letter**. If the speaker says **two sentences**, put a full stop after the reporting clause and start the second sentence with a **capital**.",
+        "examples": [
+          "“Please take out your books**,**” said the teacher calmly**,** “**a**nd finish your poems.”",
+          "“If we hurry**,**” said Omar**,** “**w**e can catch the bus.”",
+          "“I've finished,” said Priya**.** “**C**an I go outside now?”",
+          "“I think it is over here!” shouted Reena, pointing at the map**.** “**F**ollow me!”"
+        ]
+      },
+      {
+        "heading": "Direct and reported speech",
+        "text": "**Direct speech** gives the exact words, so it needs inverted commas. **Reported speech** tells you what was said without the exact words, often using that or if, so it has **no** inverted commas. To turn reported speech into direct speech, write the words the person actually said: the pronouns and the tense may change, and a question needs a question mark. In a conversation, start a **new line** each time a different person speaks.",
+        "examples": [
+          "Reported: Leo said that he was tired. · Direct: Leo said, “I am tired.”",
+          "Reported: I asked her if she needed any help. · Direct: I asked, “Do you need any help?”",
+          "“Is it my turn yet?” asked Zara.\n“Not yet,” said Finn. (new speaker, new line)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Find the exact spoken words first, then check the comma, the capital letter and the punctuation at the end of the speech.",
+        "examples": [
+          "**Question:** Insert inverted commas in the correct places in the passage below.\nImran looked up from the microscope. I can see the bacteria really clearly! he exclaimed. (2026 test)\n**Answer:** Imran looked up from the microscope. **“**I can see the bacteria really clearly!**”** he exclaimed.\nThe spoken words run from I to clearly, and their exclamation mark stays inside with them. The first sentence is not speech, so it has no inverted commas.",
+          "**Question:** Which sentence is punctuated correctly? Tick one.\n“Please take out your books, said the teacher calmly, and finish your poems.”\n“Please take out your books,” said the teacher calmly, and finish your poems.\n“Please take out your books”, said the teacher calmly, “and finish your poems”.\n“Please take out your books,” said the teacher calmly, “and finish your poems.” (2024 test)\n**Answer:** The last sentence. Each part of the speech has its own pair of inverted commas, and the comma and the full stop are inside them. The word and has a small letter because it carries on the same spoken sentence.",
+          "**Question:** Insert a comma and a question mark in the correct places in the sentence below.\nMum called up the stairs “Have you packed your bag”\n**Answer:** Mum called up the stairs**,** “Have you packed your bag**?**” The comma comes after the reporting clause, before the inverted commas open. The question mark belongs to the spoken question, so it goes inside the closing inverted commas.",
+          "**Question:** Rewrite the sentence below as direct speech. Remember to punctuate your answer correctly.\nThe coach asked us if we were ready.\n**Answer:** For example: The coach asked, “Are you ready?” A comma follows the reporting clause, the speech starts with a capital letter and the question mark is inside the inverted commas. We were changes to you are, because these are the coach's exact words.",
+          "**Question:** Circle the word that should not start with a capital letter.\n“Look at the rainbow!” Shouted Maya.\n**Answer:** Shouted. The reporting clause carries on the same sentence, so it should be shouted with a small letter, even after an exclamation mark."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "The punctuation that ends the speech goes **inside** the closing inverted commas, never after them. If a reporting clause follows the speech, end the speech with a comma, not a full stop. Do not forget the comma after a reporting clause that comes first. Keep the reporting clause outside the inverted commas. And reported speech (Leo said that he was tired) has no inverted commas at all.",
+        "examples": [
+          "Wrong: “May I use the computer”? asked Sam. Right: “May I use the computer?” asked Sam.",
+          "Wrong: “I'm hungry”, moaned Theo. Right: “I'm hungry,” moaned Theo.",
+          "Wrong: “I'm hungry.” moaned Theo. Right: “I'm hungry,” moaned Theo.",
+          "Wrong: “Look at the rainbow! shouted Maya.” Right: “Look at the rainbow!” shouted Maya.",
+          "Wrong: Zara asked “is it my turn yet?” Right: Zara asked, “Is it my turn yet?”"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): punctuation, subordinate clause (direct speech)",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 3 and 4",
+      "Oak National Academy: Speech first: inverted commas and punctuation rules (OGL v3.0)",
+      "Oak National Academy: Speech second: inverted commas and punctuation rules (OGL v3.0)",
+      "Oak National Academy: Speech interrupted: inverted commas and punctuation rules (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G5.7",
+      "KS2 English GPS Paper 1, 2016 to 2026, and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "parenthesis",
     "title": "Brackets, dashes and commas",
     "group": "punctuation",
-    "blurb": "TODO",
+    "blurb": "Extra information dropped into a sentence, with a pair of brackets, dashes or commas around it.",
     "typeIds": [
       "g-parenthesis"
     ],
     "ownTypes": [
       "g-parenthesis"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Insert a pair of brackets in the correct place in the sentence below', 'Insert a pair of commas in the correct place in the sentence below', 'Which sentence is punctuated correctly?' (tick one) and 'What punctuation could be used instead of brackets in the sentence below?' (dashes). Both marks of the pair must be in exactly the right places.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "**Parenthesis** is extra information added into a sentence: a word, a phrase or a clause that tells you a bit more. It is marked off by a **pair** of punctuation marks: **brackets** ( ), **dashes** (– –) or **commas** (, ,). The sentence was already complete without it. So if you take the parenthesis out, what is left still makes sense.",
+        "examples": [
+          "Tokyo **(the capital of Japan)** is one of the largest cities in the world.",
+          "The Caspian Sea **– which is a saltwater lake –** is the largest inland body of water in the world.",
+          "The African elephant**, the largest land mammal in the world,** can weigh up to 6.6 tonnes."
+        ]
+      },
+      {
+        "heading": "The take-it-out test",
+        "text": "To find where the pair goes, look for the words you could **lift out**. Cover them up and read what is left: it must be a complete sentence that makes sense. The first mark goes just before the extra words and the second mark goes just after them. The extra words usually come straight after the noun they tell you more about.",
+        "examples": [
+          "The players **(both former world champions)** waited at the side of the court. → The players waited at the side of the court.",
+          "Pepper **(a black cat from York)** hid in the back of his owner's car. → Pepper hid in the back of his owner's car.",
+          "Wrong: Our class (all thirty of us went) on the trip. → Our class on the trip. (This does not make sense.)"
+        ]
+      },
+      {
+        "heading": "Brackets, dashes or commas?",
+        "text": "All three do the same job, so the test may ask which could be used **instead** of another. **Brackets** often hold a fact, a number or a name. **Dashes** make the extra words stand out, often for a surprise or a strong feeling. **Commas** are the lightest, and are common around a relative clause (who, which) or a noun phrase that says who or what the noun is. Whichever you choose, use the same mark at both ends.",
+        "examples": [
+          "The town is ten miles **(16 kilometres)** away.",
+          "I am excited **– and I mean really excited –** to be going on holiday next week!",
+          "My father**, who works at the museum,** gave my class a guided tour.",
+          "Jenna**, a very gifted singer,** won the talent competition."
+        ]
+      },
+      {
+        "heading": "Parenthesis or not?",
+        "text": "Not every comma shows parenthesis. The comma after a **fronted adverbial** and the commas in a **list** do other jobs. For parenthesis you need a **pair** of commas around words in the **middle** of a sentence that could be taken out. A whole subordinate clause can be parenthesis too. In the same way, a **single** dash between two clauses is not parenthesis, but a pair of dashes is.",
+        "examples": [
+          "Our classroom**, at the end of the corridor,** has a red door. (parenthesis)",
+          "She decided**, although she was feeling tired,** that she would still go to Rita's party. (parenthesis)",
+          "On Tuesday, we will be selling cakes for charity. (fronted adverbial)",
+          "To make space, we moved the chairs, tables and the boxes of games. (fronted adverbial, then a list)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Find the extra words, read the sentence without them, then put one mark at each end.",
+        "examples": [
+          "**Question:** Insert a pair of brackets in the correct place in the sentence below.\nOur class visited a castle the oldest in the country to help us with our history project. (2025 test)\n**Answer:** Our class visited a castle **(the oldest in the country)** to help us with our history project. Those words are extra information about the castle. Without them the sentence still makes sense: Our class visited a castle to help us with our history project.",
+          "**Question:** Insert a pair of commas in the correct place in the sentence below.\nOne of the world's most interesting plants the Venus flytrap catches its prey by snapping its leaves shut. (2024 test)\n**Answer:** One of the world's most interesting plants**,** the Venus flytrap**,** catches its prey by snapping its leaves shut. 'The Venus flytrap' names the plant. It is extra information, so a comma goes on each side of it.",
+          "**Question:** What punctuation could be used instead of brackets in the sentence below? Tick one.\nTokyo (the capital of Japan) is one of the largest cities in the world.\nhyphens\ncolons\nsemi-colons\ndashes (2025 test)\n**Answer:** dashes. A pair of dashes (or a pair of commas) can mark parenthesis just as brackets do. Hyphens only join words together.",
+          "**Question:** Which sentence is punctuated correctly? Tick one.\nFlo – my youngest – sister is in year three.\nFlo – my youngest sister – is in year three.\nFlo my youngest – sister – is in year three.\nFlo my youngest sister – is in year – three. (2026 test)\n**Answer:** The second sentence. Take out 'my youngest sister' and you are left with 'Flo is in year three', which makes sense. In the others, the words left behind do not make a sentence.",
+          "**Question:** One comma is missing from the sentence below. Insert it in the correct place.\nRavi, who had forgotten his coat shivered at the bus stop.\n**Answer:** Ravi, who had forgotten his coat**,** shivered at the bus stop. Parenthesis needs a mark at both ends, so the second comma closes the relative clause 'who had forgotten his coat'."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Parenthesis needs **two** marks: the most common slip is to forget the second comma or dash. Put the marks around **all** of the extra words and nothing else, not too early and not too late. If the sentence does not make sense without the words, they are not parenthesis. A **dash** (–) is longer than a **hyphen** (-) and has a space on each side. At the end of a sentence, the full stop goes after the closing bracket.",
+        "examples": [
+          "Wrong: Charlie's party, which was at the ice rink was really enjoyable. Right: Charlie's party, which was at the ice rink, was really enjoyable.",
+          "Wrong: Add one ounce (around one) tablespoon of yeast. Right: Add one ounce (around one tablespoon) of yeast.",
+          "Wrong: The bus (was late) this morning. ('The bus this morning' does not make sense.)",
+          "We ran all the way home (about two miles)**.**"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): punctuation, relative clause, subordinate clause",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 5",
+      "Oak National Academy: Parenthesis: brackets, dashes and commas (OGL v3.0)",
+      "Oak National Academy: Parenthesis: brackets (OGL v3.0)",
+      "Oak National Academy: Parenthesis: dashes (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G5.9",
+      "KS2 English GPS Paper 1, 2016 to 2026, and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "colons-semicolons",
     "title": "Colons and semi-colons",
     "group": "punctuation",
-    "blurb": "TODO",
+    "blurb": "A colon introduces, a semi-colon joins two main clauses and a single dash adds a comment.",
     "typeIds": [
       "g-colons-semicolons"
     ],
     "ownTypes": [
       "g-colons-semicolons"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Insert a semi-colon in the correct place in the sentence below', 'Insert a colon in the correct place in the sentence below', 'Insert a dash in the correct place in the sentence below' or 'Which sentence uses a colon correctly?' (tick one). The question names the mark; your job is to find the place where one main clause ends and the next part begins.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **colon** (:), a **semi-colon** (;) and a single **dash** (–) can each mark the boundary between two **main clauses**: two parts that could each be a sentence on their own. They are stronger than a comma, and the word after them does not have a capital letter. A colon can also introduce a **list**, and semi-colons can separate the items in a long list.",
+        "examples": [
+          "It's raining**;** I'm fed up.",
+          "Dipti is keen to practise the drums**:** she wants to play in the school band.",
+          "The story was exciting **–** it was full of action and adventure."
+        ]
+      },
+      {
+        "heading": "The colon",
+        "text": "A colon comes after a **complete main clause** and points forward to what comes next.\n**A list**: the clause says a list is coming, and the colon introduces it.\n**An explanation or more detail**: the words after the colon explain the first clause or spell it out.\nTo check, cover everything after the colon: the words before it must make sense on their own.",
+        "examples": [
+          "Plants cannot live without these three things**:** light, water and nutrients.",
+          "There are two places that I have always wanted to visit**:** the Arctic and Antarctica.",
+          "Tom needed to think carefully about his homework**:** it looked very difficult.",
+          "Many fossils are not as big as people think**:** some are so small that you need a microscope to see them."
+        ]
+      },
+      {
+        "heading": "Semi-colons between clauses",
+        "text": "A semi-colon joins **two main clauses** that are closely related in meaning. Each side must make sense as a sentence by itself. It sits where a full stop could go, but it shows that the two ideas belong together, so no capital letter follows it. Never put a semi-colon before a subordinate clause (because, although, when) or in the middle of a clause.",
+        "examples": [
+          "It was raining heavily**;** she had lost her umbrella the week before.",
+          "We have been learning about the Vikings**;** they were a fascinating civilisation.",
+          "The suitcase was heavy**;** the box was lighter but more awkward to carry.",
+          "Wrong: We went outside; although it was cold."
+        ]
+      },
+      {
+        "heading": "Semi-colons in a list",
+        "text": "When the items in a list are long and already have **commas inside them**, commas between the items would be confusing. Use **semi-colons** between the items instead, including before the final and.",
+        "examples": [
+          "We visited Cardiff, in Wales**;** Glasgow, in Scotland**;** and Belfast, in Northern Ireland.",
+          "The winners were Leo, from Year 4**;** Ava, from Year 5**;** and Kai, from Year 6."
+        ]
+      },
+      {
+        "heading": "The single dash",
+        "text": "A **single dash** can separate two main clauses as well. It is a little less formal, and it often adds an explanation, a surprise or a comment. The comment after it does not have to be a full clause. Find the place where the first clause is complete: the dash goes there, with a space on each side. Do not mix it up with the **pair** of dashes used for parenthesis, or with the short hyphen that joins words.",
+        "examples": [
+          "I will not tell you any more about the film **–** you'll have to see it for yourself.",
+          "My fruit salad will include strawberries, blueberries and grapes **–** they're so delicious.",
+          "I find baking tricky **–** there are too many things to go wrong.",
+          "Our class wants to start a vegetable garden **–** the first in our school's history."
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Find where the first main clause ends: that is where the mark goes.",
+        "examples": [
+          "**Question:** Insert a semi-colon in the correct place in the sentence below.\nThe lovely county of Cornwall has a long, rugged coastline its secluded coves provide safe, sheltered harbours. (2026 test)\n**Answer:** The lovely county of Cornwall has a long, rugged coastline**;** its secluded coves provide safe, sheltered harbours. The first main clause ends at coastline and a new one starts at its. The commas only separate adjectives.",
+          "**Question:** Insert a colon in the correct place in the sentence below.\nWe saw various animals on our evening walk badgers, foxes, mice and an owl. (2025 test)\n**Answer:** We saw various animals on our evening walk**:** badgers, foxes, mice and an owl. 'We saw various animals on our evening walk' is a complete main clause, and the colon introduces the list of animals.",
+          "**Question:** Insert a dash in the correct place in the sentence below.\nI must repair my backpack the zip is broken and I need it for our camping trip. (2025 test)\n**Answer:** I must repair my backpack **–** the zip is broken and I need it for our camping trip. 'I must repair my backpack' is complete on its own, and the rest explains why.",
+          "**Question:** Which sentence uses a semi-colon correctly? Tick one.\nKemi smiled; when she saw the cake.\nKemi smiled; the cake was shaped like a dragon.\nKemi; smiled the cake was shaped like a dragon.\n**Answer:** The second sentence. 'Kemi smiled' and 'the cake was shaped like a dragon' are both main clauses. In the first, 'when she saw the cake' is a subordinate clause, so a semi-colon cannot come before it.",
+          "**Question:** Insert two semi-colons in the correct places in the sentence below.\nThe team chose Maya, the fastest runner Ben, the best jumper and Anil, the strongest thrower.\n**Answer:** The team chose Maya, the fastest runner**;** Ben, the best jumper**;** and Anil, the strongest thrower. Each of the three items already has a comma inside it, so semi-colons separate the items."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "A **comma** cannot do this job: two main clauses joined by only a comma is wrong. Do not put a **capital letter** after a colon, a semi-colon or a dash (unless the word is a name or I). The words **before a colon** must be a complete clause. A **semi-colon** between clauses needs a main clause on **both** sides. Often a colon, a semi-colon or a dash would all be correct in the same place, so use the one the question asks for.",
+        "examples": [
+          "Wrong: Last Wednesday we performed a play at school, I invited my parents. Right: Last Wednesday, we performed a play at school; I invited my parents.",
+          "Wrong: Please bring: your packed lunch. Right: Please bring these things: a packed lunch, a drink and a coat.",
+          "Wrong: After tea; we played a board game.",
+          "Zara practised every day**:** she wanted to win. · Zara practised every day**;** she wanted to win. (both correct)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): punctuation, sentence, clause, main clause",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 6",
+      "Oak National Academy: Colons: first function (OGL v3.0)",
+      "Oak National Academy: Colons: second function (OGL v3.0)",
+      "Oak National Academy: Semi-colons: first function (OGL v3.0)",
+      "Oak National Academy: Semi-colons: second function (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G5.10, G5.11, G5.12",
+      "KS2 English GPS Paper 1, 2016 to 2026, and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "hyphens-bullets",
     "title": "Hyphens, bullet points and ellipsis",
     "group": "punctuation",
-    "blurb": "TODO",
+    "blurb": "A hyphen joins words (man-eating shark), bullet points set out a list and an ellipsis is three dots (…).",
     "typeIds": [
       "g-hyphens",
       "g-bullet-points",
@@ -106,8 +559,87 @@
       "g-bullet-points",
       "g-ellipsis"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Insert a hyphen in the correct place in the sentence below' (the old-fashioned costumes, a ready-made pasta sauce, a build-up of litter) or 'Which sentence uses a hyphen correctly?' (tick one). Each of the 2024, 2025 and 2026 papers had one hyphen question and none on bullet points or ellipsis, but both are in the Year 6 curriculum, so they could come up.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "Three different things share this topic. A **hyphen** (-) is a short line that joins words, or parts of words, so that they work as one: well-known, thirty-two, re-cover. **Bullet points** (•) set out the items of a list one under another, so that they are easy to read. An **ellipsis** (…) is three dots that show a pause, or show that words have been left out.",
+        "examples": [
+          "We read a book by a **well-known** author.",
+          "Pack the following items:\n• a torch\n• a map\n• a compass",
+          "The door creaked open**…** and nobody was there."
+        ]
+      },
+      {
+        "heading": "Hyphens that join words",
+        "text": "When two or more words work together as **one adjective before a noun**, join them with a hyphen: an **old-fashioned** costume, a **sugar-free** lolly, a **ten-year-old** boy. Join only the words that make up the adjective, and never hyphenate the adjective to its noun. Some nouns made from two words have a hyphen too (a **build-up**, the **run-up**), and so do the numbers from twenty-one to ninety-nine. To find the place, ask: which words belong together as one idea?",
+        "examples": [
+          "At the museum, we enjoyed dressing up in the **old-fashioned** costumes.",
+          "Erin wanted the most **up-to-date** computer that was available.",
+          "We were very busy in the **run-up** to the school play.",
+          "There were **thirty-two** children on the trip.",
+          "Wrong: Leo is a well-behaved-pupil. Right: Leo is a **well-behaved** pupil."
+        ]
+      },
+      {
+        "heading": "Hyphens that change meaning",
+        "text": "A hyphen can stop a sentence being read in the wrong way. A **man-eating shark** is a shark that eats people, but a **man eating shark** is a man having shark for his dinner. The hyphen shows which words go together. After the prefix **re**, a hyphen can make a different word: to **re-cover** a chair is to cover it again, but to **recover** is to get better. Most words with a prefix need no hyphen (redo, unhappy). Use one only when the meaning or the spelling would be unclear, as in re-enter and co-operate.",
+        "examples": [
+          "a **little-used** path (hardly ever used) · a little used path (a small path that has been used)",
+          "The goalkeeper has **re-signed**. (signed again) · The goalkeeper has **resigned**. (left the job)",
+          "**twenty-odd** people (about twenty) · twenty odd people (twenty strange people)",
+          "The teacher had to **re-mark** our tests. (mark them again) · She **remarked** that it was sunny. (said)"
+        ]
+      },
+      {
+        "heading": "Bullet points",
+        "text": "Bullet points list information clearly, usually after a main clause that ends with a **colon**. The rule is to be **consistent**: punctuate every bullet point in the same way.\nIf the items are words or phrases, start each one with a small letter and use no full stops.\nIf each item is a full sentence, give each one a capital letter and a full stop.\nSome writers end each phrase with a semi-colon and the last one with a full stop. That is fine too, as long as the pattern is the same all the way down.",
+        "examples": [
+          "You will need these things:\n• a pair of scissors\n• some coloured card\n• a glue stick",
+          "Before you go home, please do these jobs:\n• Close the windows.\n• Switch off the lights.\n• Push in your chair.",
+          "Not consistent:\n• pencils\n• Rulers\n• glue sticks."
+        ]
+      },
+      {
+        "heading": "Using an ellipsis",
+        "text": "An **ellipsis** (…) is always three dots. Writers use it:\nto make the reader **pause**, which builds suspense before a surprise;\nto show that a speaker **hesitates**, or **trails off** without finishing;\nto show that **words have been left out** of a quotation.\nIn grammar, ellipsis also means leaving out words that the reader can work out, with no dots at all: I can't come to the party, but my sister can (come to the party).",
+        "examples": [
+          "The cave was silent**…** too silent. (a pause for suspense)",
+          "“Um**…** I think it was me,” said Jay quietly. (hesitating)",
+          "“But I only wanted to**…**” began Asha. (trailing off)",
+          "The review said, “This film **…** is the best of the year.” (words left out of a quotation)",
+          "Frankie waved to Ivana and watched her drive away. (= and **she** watched: a word left out)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Look for the words that work as one (hyphen), the odd one out (bullet points) or the reason for the dots (ellipsis).",
+        "examples": [
+          "**Question:** Insert a hyphen in the correct place in the sentence below.\nAfter the long shopping trip, we did not have a lot of time to cook dinner, so we bought a ready made pasta sauce and garlic bread. (2026 test)\n**Answer:** a **ready-made** pasta sauce. Ready and made work together as one adjective that describes the pasta sauce, so the hyphen joins them.",
+          "**Question:** Insert a hyphen in the correct place in the sentence below.\nThere was a build up of litter around the bins in the school playground. (2024 test)\n**Answer:** a **build-up** of litter. Here build-up is one noun made from two words (it means an amount that has grown), so the hyphen joins them.",
+          "**Question:** Explain how the hyphen changes the meaning of the second sentence.\n1. We saw a man eating shark.\n2. We saw a man-eating shark.\n**Answer:** In sentence 1 a man is eating some shark. In sentence 2 the hyphen joins man and eating into one adjective, so it is the shark that eats people.",
+          "**Question:** Which bullet point is punctuated differently from the others?\nOur club needs these things:\n• a football\n• Six cones.\n• some bibs\n**Answer:** Six cones. The other bullet points start with a small letter and have no full stop, so this one should be 'six cones' to match.",
+          "**Question:** Why has the writer used an ellipsis in the sentence below? Tick one.\nShe reached into the bag and pulled out… a frog!\nto show that words are missing from a quotation\nto make the reader pause before a surprise\nto show who is speaking\n**Answer:** To make the reader pause before a surprise. The three dots hold back the ending and build suspense."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "A **hyphen** (-) is not a **dash** (–). The hyphen is short, has no spaces round it and joins words. The dash is longer, has a space on each side and separates parts of a sentence. Do not hyphenate an adjective to its noun, and do not add a hyphen to every prefix. In bullet points, do not mix styles: choose one and keep to it. An ellipsis has exactly **three** dots, and it loses its effect if you use it too often.",
+        "examples": [
+          "The **sugar-free** lollies are available in three flavours. (hyphen: joins sugar and free)",
+          "The lights went out **–** everyone screamed. (dash: separates two clauses)",
+          "Wrong: The sugar-free-lollies tasted strange. Wrong: Chloe is a fast-runner."
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): punctuation, ellipsis, compound, word",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 6",
+      "National Curriculum English Appendix 1: Spelling (OGL v3.0): use of the hyphen (Years 5 and 6)",
+      "Oak National Academy: Hyphens and ellipsis (OGL v3.0)",
+      "Oak National Academy: Bullet points (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G5.13, G5.14",
+      "KS2 English GPS Paper 1, 2016 to 2026, and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   }
 ]
