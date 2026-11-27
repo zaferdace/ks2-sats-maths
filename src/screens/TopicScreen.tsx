@@ -2,26 +2,19 @@ import { ArrowLeft, BookOpenCheck, Lightbulb, PenLine, Play, ScrollText } from '
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
-import { GPS_ITEMS } from '../english/bank';
-import { grammarTopic, TOPIC_GROUPS } from '../english/topics';
-import type { GrammarTopicId } from '../english/types';
-import { LEVEL_NAME } from '../gen/catalog';
-import type { LevelChoice } from '../gen/types';
+import { cn } from '../lib/utils';
 import type { StartRequest } from '../store/model';
 import { RichText } from '../ui/RichText';
-import { topicPractice } from './practiceRequests';
+import type { TopicView } from './topicViews';
 
 interface Props {
-  topicId: GrammarTopicId;
-  /** The English level chosen on Home. */
-  level: LevelChoice;
+  topic: TopicView | null;
   onBack: () => void;
   onPractise: (request: StartRequest) => void;
 }
 
-/** One grammar topic: what it is, how to form it, what to watch out for, and a practice set. */
-export function TopicScreen({ topicId, level, onBack, onPractise }: Props) {
-  const topic = grammarTopic(topicId);
+/** One topic: what it is, how to do it, what to watch out for, and a practice set. */
+export function TopicScreen({ topic, onBack, onPractise }: Props) {
   if (!topic) {
     return (
       <div className="page">
@@ -30,10 +23,10 @@ export function TopicScreen({ topicId, level, onBack, onPractise }: Props) {
       </div>
     );
   }
-  const items = GPS_ITEMS.filter((it) => it.topic === topic.id);
-  const realPapers = items.filter((it) => it.source?.paper === 'KS2 GPS Paper 1').length;
-  const oak = items.filter((it) => it.source?.paper === 'Oak National Academy').length;
-  const request = topicPractice(topic.id, level);
+  const { realPapers, oak, request } = topic;
+  const english = topic.subject === 'english';
+  const tint = english ? 'bg-english-soft text-english' : 'bg-maths-soft text-maths';
+  const ink = english ? 'text-english' : 'text-maths';
 
   return (
     <div className="page gap-5">
@@ -42,12 +35,12 @@ export function TopicScreen({ topicId, level, onBack, onPractise }: Props) {
           <ArrowLeft aria-hidden />
           Home
         </Button>
-        <Badge tone="english">{TOPIC_GROUPS[topic.group]}</Badge>
+        <Badge tone={english ? 'english' : 'brand'}>{topic.group}</Badge>
       </header>
 
       <Card className="gap-3">
         <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-english-soft text-english">
+          <span className={cn('grid size-12 shrink-0 place-items-center rounded-2xl', tint)}>
             <BookOpenCheck className="size-6" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
@@ -63,7 +56,7 @@ export function TopicScreen({ topicId, level, onBack, onPractise }: Props) {
             </Button>
           )}
           <span className="text-sm text-muted">
-            Ten questions · {LEVEL_NAME[level]}
+            {topic.practiceNote}
             {realPapers > 0 && ` · ${realPapers} from real SATs papers`}
           </span>
         </div>
@@ -74,7 +67,7 @@ export function TopicScreen({ topicId, level, onBack, onPractise }: Props) {
         return (
           <Card key={i} className={watch ? 'border-warn/40 bg-warn-soft/40' : undefined}>
             <CardTitle className="flex items-center gap-2">
-              {watch ? <Lightbulb className="size-5 text-warn-ink" aria-hidden /> : <PenLine className="size-5 text-english" aria-hidden />}
+              {watch ? <Lightbulb className="size-5 text-warn-ink" aria-hidden /> : <PenLine className={cn('size-5', ink)} aria-hidden />}
               {block.heading}
             </CardTitle>
             <RichText className="m-0 text-lg leading-relaxed" text={block.text} />
@@ -91,9 +84,9 @@ export function TopicScreen({ topicId, level, onBack, onPractise }: Props) {
         );
       })}
 
-      <Card className="border-english/20 bg-english-soft/50">
+      <Card className={english ? 'border-english/20 bg-english-soft/50' : 'border-brand/20 bg-brand-soft/60'}>
         <CardTitle className="flex items-center gap-2">
-          <ScrollText className="size-5 text-english" aria-hidden />
+          <ScrollText className={cn('size-5', ink)} aria-hidden />
           In the test
         </CardTitle>
         <RichText className="m-0 text-lg leading-relaxed" text={topic.inTheTest} />

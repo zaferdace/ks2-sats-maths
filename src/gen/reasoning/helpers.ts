@@ -72,7 +72,15 @@ export function ordering(rng: Rng, items: { text: string; value: number }[], fir
   };
 }
 
-export const draft = (body: Block[], input: InputSpec, answer: string): ReasoningDraft => ({ body, input, answer });
+export const draft = (body: Block[], input: InputSpec, answer: string, explain?: string): ReasoningDraft => ({
+  body,
+  input,
+  answer,
+  ...(explain && { explain }),
+});
+
+/** The lines of a worked solution, one step each: steps('4 × 25 = 100 pencils', '100 − 28 = **72** left'). */
+export const steps = (...lines: string[]): string => lines.join('\n');
 
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
   'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];

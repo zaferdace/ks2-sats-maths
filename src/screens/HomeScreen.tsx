@@ -35,6 +35,7 @@ import { GPS_ITEMS, READING_TEXTS, SPELLING_WORDS } from '../english/bank';
 import { ENGLISH_TYPES } from '../english/catalog';
 import { englishHistory } from '../english/history';
 import { GRAMMAR_TOPICS, TOPIC_GROUPS, type TopicGroup } from '../english/topics';
+import { MATHS_TOPIC_GROUPS, MATHS_TOPICS, type MathsTopicGroup } from '../gen/reasoning/topics';
 import { SPELLING_GROUPS, type GrammarTopicId } from '../english/types';
 import { DAYS } from '../gen/blueprint';
 import { daysToSats } from '../gen/exam';
@@ -80,6 +81,8 @@ interface Props {
   onSwitchProfile: () => void;
   /** Opens a grammar topic's explanation and practice (English). */
   onTopic: (id: GrammarTopicId) => void;
+  /** Opens a reasoning topic's explanation and practice (maths). */
+  onMathsTopic: (id: string) => void;
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -479,6 +482,39 @@ export function HomeScreen(props: Props) {
           );
         })}
       </div>
+
+      {subject === 'maths' && (
+        <Card>
+          <div className="flex items-start gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-maths-soft text-maths">
+              <GraduationCap className="size-6" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <CardTitle>Reasoning topics</CardTitle>
+              <CardDescription className="mt-1">Learn how to do one kind of problem, then practise it: ten questions, with real SATs questions mixed in.</CardDescription>
+            </div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {(Object.keys(MATHS_TOPIC_GROUPS) as MathsTopicGroup[]).map((group) => (
+              <section key={group} className="flex flex-col gap-2">
+                <h3 className="m-0 text-sm font-bold text-muted">{MATHS_TOPIC_GROUPS[group]}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {MATHS_TOPICS.filter((t) => t.group === group).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => props.onMathsTopic(t.id)}
+                      className="min-h-11 rounded-full border border-brand/30 bg-card px-4 text-left text-[15px] font-bold text-ink shadow-[0_2px_0_var(--color-line)] active:translate-y-0.5 active:shadow-none"
+                    >
+                      {t.title}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {subject === 'english' && (
         <Card>

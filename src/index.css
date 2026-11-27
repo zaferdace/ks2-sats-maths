@@ -2813,4 +2813,15 @@ svg.flag-mark,
   white-space: nowrap;
 }
 
+.explain .rich {
+  margin: 0;
+}
+
+.explain .explain-title {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
 } /* legacy */

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "place-value",
+    "title": "Place value, rounding and negative numbers",
+    "group": "number",
+    "blurb": "What each digit is worth, rounding, ordering numbers, numbers below zero and Roman numerals.",
+    "typeIds": [
+      "r-digit-value",
+      "r-rounding",
+      "r-round-large",
+      "r-number-line",
+      "r-negative",
+      "r-order-numbers",
+      "r-roman",
+      "r-compare-signs"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "word-problems",
+    "title": "Word problems",
+    "group": "number",
+    "blurb": "Choosing the calculations: one step, two steps, money, remainders and working backwards.",
+    "typeIds": [
+      "r-money",
+      "r-multistep",
+      "r-remainders",
+      "r-inverse",
+      "r-estimate",
+      "r-known-facts",
+      "r-missing-digits"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "factors-multiples",
+    "title": "Factors, multiples and primes",
+    "group": "number",
+    "blurb": "Factors, multiples, prime numbers and common multiples.",
+    "typeIds": [
+      "r-factors",
+      "r-lcm"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "fractions",
+    "title": "Fractions",
+    "group": "fractions-ratio",
+    "blurb": "Fractions of shapes and amounts, comparing fractions, mixed numbers and improper fractions.",
+    "typeIds": [
+      "r-shaded",
+      "r-compare-fractions",
+      "r-mixed-numbers",
+      "r-fraction-context"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "fdp",
+    "title": "Fractions, decimals and percentages",
+    "group": "fractions-ratio",
+    "blurb": "Changing between the three, putting them in order, and percentages of amounts.",
+    "typeIds": [
+      "r-fdp",
+      "r-order-fdp",
+      "r-true-false",
+      "r-decimal-context",
+      "r-percent-context"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "ratio",
+    "title": "Ratio and proportion",
+    "group": "fractions-ratio",
+    "blurb": "Recipes, sharing in a ratio, scale and best value.",
+    "typeIds": [
+      "r-recipe",
+      "r-ratio-share",
+      "r-best-value",
+      "r-scale"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "units-time",
+    "title": "Units, scales and time",
+    "group": "measure-shape",
+    "blurb": "Converting units, reading scales, timetables and time problems.",
+    "typeIds": [
+      "r-convert",
+      "r-time-units",
+      "r-time",
+      "r-scales"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "area-volume",
+    "title": "Perimeter, area and volume",
+    "group": "measure-shape",
+    "blurb": "Perimeter and area of rectangles and other shapes, and the volume of cuboids.",
+    "typeIds": [
+      "r-perimeter-area",
+      "r-area-formula",
+      "r-area-squares",
+      "r-volume",
+      "r-cubes"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "angles",
+    "title": "Angles",
+    "group": "measure-shape",
+    "blurb": "Angles on a line, at a point, in triangles and polygons, and types of angle.",
+    "typeIds": [
+      "r-angles-line",
+      "r-angles-cross",
+      "r-angles-triangle",
+      "r-angles-polygon",
+      "r-regular-polygon",
+      "r-angle-types"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "shapes-position",
+    "title": "Shapes, coordinates and movement",
+    "group": "measure-shape",
+    "blurb": "Properties of shapes, coordinates in four quadrants, translation and reflection.",
+    "typeIds": [
+      "r-shapes",
+      "r-coordinates",
+      "r-transform"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "statistics",
+    "title": "Charts, tables and the mean",
+    "group": "data-algebra",
+    "blurb": "Reading bar charts, line graphs, pie charts and tables, and finding the mean.",
+    "typeIds": [
+      "r-bar-chart",
+      "r-line-graph",
+      "r-conversion-graph",
+      "r-pie-chart",
+      "r-table",
+      "r-mean"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  },
+  {
+    "id": "algebra",
+    "title": "Algebra and sequences",
+    "group": "data-algebra",
+    "blurb": "Formulas, missing numbers, two unknowns, sequences and patterns.",
+    "typeIds": [
+      "r-formula",
+      "r-equation",
+      "r-two-unknowns",
+      "r-pairs",
+      "r-sequence",
+      "r-pattern"
+    ],
+    "inTheTest": "TODO",
+    "learn": []
+  }
+]

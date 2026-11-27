@@ -7,6 +7,7 @@ import { maxMarks } from './answer/answer';
 import { MOCK_MINUTES } from './gen/exam';
 import { generatePaper } from './gen/paper';
 import { buildMathsPractice } from './gen/practice';
+import { seenReasoningItems } from './gen/reasoning/bank';
 import { generateReasoningPaper } from './gen/reasoning/paper';
 import { isItem, SUBJECT_OF, type AnyQuestion } from './gen/types';
 import { newPaperCode } from './gen/rng';
@@ -16,6 +17,7 @@ import { ReportScreen } from './screens/ReportScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TopicScreen } from './screens/TopicScreen';
+import { grammarTopicView, mathsTopicView } from './screens/topicViews';
 import { englishLevel } from './screens/practiceRequests';
 import type { GrammarTopicId } from './english/types';
 import { TestScreen } from './screens/TestScreen';
@@ -52,7 +54,8 @@ type Screen =
   | { name: 'result'; attemptId: string; at: number }
   | { name: 'report' }
   | { name: 'settings' }
-  | { name: 'topic'; id: GrammarTopicId };
+  | { name: 'topic'; id: GrammarTopicId }
+  | { name: 'maths-topic'; id: string };
 
 export default function App() {
   const { data, update, saveFailed } = useStore();
@@ -116,7 +119,10 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         questions = types ? buildMathsPractice(code, 'arithmetic', types) : generatePaper(code, { mock });
         break;
       case 'reasoning':
-        questions = types ? buildMathsPractice(code, 'reasoning', types) : generateReasoningPaper(code);
+        {
+          const seen = seenReasoningItems(data.attempts.filter((a) => a.profileId === profile.id));
+          questions = types ? buildMathsPractice(code, 'reasoning', types, undefined, seen) : generateReasoningPaper(code, { seen });
+        }
         break;
       case 'gps':
         questions = types ? buildGpsPractice(code, types, level, history(), 10, grammarTopic) : buildGpsPaper(code, level, history());
@@ -212,7 +218,9 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   } else if (screen.name === 'settings') {
     body = <SettingsScreen data={data} update={update} onBack={goHome} />;
   } else if (screen.name === 'topic') {
-    body = <TopicScreen topicId={screen.id} level={englishLevel()} onBack={goHome} onPractise={startPaper} />;
+    body = <TopicScreen topic={grammarTopicView(screen.id, englishLevel())} onBack={goHome} onPractise={startPaper} />;
+  } else if (screen.name === 'maths-topic') {
+    body = <TopicScreen topic={mathsTopicView(screen.id)} onBack={goHome} onPractise={startPaper} />;
   } else {
     body = (
       <HomeScreen
@@ -231,6 +239,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
           setScreen({ name: 'profiles' });
         }}
         onTopic={(id) => setScreen({ name: 'topic', id })}
+        onMathsTopic={(id) => setScreen({ name: 'maths-topic', id })}
       />
     );
   }

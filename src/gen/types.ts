@@ -188,6 +188,11 @@ export interface ReasoningDraft {
   body: Block[];
   input: InputSpec;
   answer: string;
+  /**
+   * How to work it out, with this question's own numbers: two to four short lines (\n between
+   * them), each one step, the last one reaching the answer. Shown after marking when it was wrong.
+   */
+  explain?: string;
 }
 
 export interface ReasoningType {

@@ -423,7 +423,8 @@ describe('newer templates: the answer follows from what is printed', () => {
   it('holds in whole papers too', () => {
     for (let i = 0; i < 150; i++) {
       for (const q of generateReasoningPaper(`DERIVE${i}`)) {
-        if (DERIVE[q.typeId]) expect(DERIVE[q.typeId](q), `${q.typeId}: ${textOf(q).slice(0, 80)}`).toBe(q.answer);
+        // A real past-paper question is worded its own way; its answer comes from the mark scheme.
+        if (DERIVE[q.typeId] && !q.source) expect(DERIVE[q.typeId](q), `${q.typeId}: ${textOf(q).slice(0, 80)}`).toBe(q.answer);
       }
     }
   });

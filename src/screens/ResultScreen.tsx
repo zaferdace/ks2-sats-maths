@@ -357,7 +357,12 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
                         {given?.accepted ? 'Undo: mark it wrong again' : 'Grown-up: the meaning is right (a spelling slip), accept it'}
                       </button>
                     )}
-                    {!right && isItem(q) && q.explain && <RichText className="explain" text={q.explain} />}
+                    {!right && isItem(q) && q.explain && (
+                      <div className="explain">
+                        {q.format === 'reasoning' && <strong className="explain-title">How to work it out</strong>}
+                        <RichText text={q.explain} />
+                      </div>
+                    )}
                     <span className="muted small">
                       {typeInfo(q.typeId)?.label}
                       {isItem(q) && q.source && ` · ${q.source}`} · {formatSeconds(attempt.timeMs[i])}
