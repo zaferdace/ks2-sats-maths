@@ -75,7 +75,8 @@ function addColumn(x: number, y: number, gap: Gap, where: 'x' | 'y' | 'sum'): st
   const carried = Math.floor(((x % 10 ** p) + (y % 10 ** p)) / 10 ** p);
   const [dx, dy] = [digitAt(x, p), digitAt(y, p)];
   const total = dx + dy + carried;
-  const plus = carried ? ' + 1 carried' : '';
+  const plus = carried ? ` + 1 carried from the ${COLUMNS[p - 1].toLowerCase()}` : '';
+  const short = carried ? ' + 1' : '';
   const carry = total >= 10 ? ' Carry 1.' : '';
   const col = COLUMNS[p];
   if (where === 'sum') {
@@ -89,7 +90,7 @@ function addColumn(x: number, y: number, gap: Gap, where: 'x' | 'y' | 'sum'): st
   if (other === null) return `${col}: ${gap.letter}${plus} = ${target}, so ${gap.letter} = **${mine}**.`;
   const withLetter = where === 'x' ? `${gap.letter} + ${other}` : `${other} + ${gap.letter}`;
   const worked = where === 'x' ? `${mine} + ${other}` : `${other} + ${mine}`;
-  return `${col}: ${withLetter}${plus} must end in ${target}. ${worked}${plus} = ${total}, so ${gap.letter} = **${mine}**.${carry}`;
+  return `${col}: ${withLetter}${plus} must end in ${target}. ${worked}${short} = ${total}, so ${gap.letter} = **${mine}**.${carry}`;
 }
 
 /** One line for a missing digit of the short multiplication `a × k = product`. */
@@ -98,7 +99,8 @@ function timesColumn(a: number, k: number, gap: Gap): string {
   const carried = Math.floor(((a % 10 ** p) * k) / 10 ** p);
   const da = digitAt(a, p);
   const total = da * k + carried;
-  const plus = carried ? ` + ${carried} carried` : '';
+  const plus = carried ? ` + ${carried} carried from the ${COLUMNS[p - 1].toLowerCase()}` : '';
+  const short = carried ? ` + ${carried}` : '';
   const carry = total >= 10 ? ` Carry ${Math.floor(total / 10)}.` : '';
   const col = COLUMNS[p];
   if (gap.row === 2) {
@@ -108,7 +110,7 @@ function timesColumn(a: number, k: number, gap: Gap): string {
   // Other digits that fit this column alone; the rest of the calculation rules them out.
   const also = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => v !== da && (v * k + carried) % 10 === total % 10);
   const note = also.length ? ', and what is carried must fit the next column' : '';
-  return `${col}: ${gap.letter} × ${k}${plus} must end in ${total % 10}${note}. ${da} × ${k}${plus} = ${total}, so ${gap.letter} = **${da}**.${carry}`;
+  return `${col}: ${gap.letter} × ${k}${plus} must end in ${total % 10}${note}. ${da} × ${k}${short} = ${total}, so ${gap.letter} = **${da}**.${carry}`;
 }
 
 /** The worked solution of a missing-digit calculation: one column at a time, from the ones. */
