@@ -107,10 +107,11 @@ export function SettingsScreen({ data, update, onBack }: Props) {
           Spelling words are read aloud by the iPad's own voice.
         </p>
         <p className="muted small">
-          Grammar topic practices include questions from past KS2 English grammar, punctuation and spelling tests
-          (Standards and Testing Agency, Crown copyright) and from Oak National Academy lessons, both re-used under
-          the Open Government Licence v3.0. Contains public sector information licensed under the Open Government
-          Licence v3.0. The topic explanations draw on the National Curriculum glossary.
+          Reasoning papers and practices include questions from the 2024 to 2026 KS2 mathematics tests, and grammar
+          topic practices include questions from past KS2 English grammar, punctuation and spelling tests (Standards
+          and Testing Agency, Crown copyright) and from Oak National Academy lessons, all re-used under the Open
+          Government Licence v3.0. Contains public sector information licensed under the Open Government Licence
+          v3.0. The topic explanations draw on the National Curriculum and its glossary.
         </p>
       </section>
     </div>
