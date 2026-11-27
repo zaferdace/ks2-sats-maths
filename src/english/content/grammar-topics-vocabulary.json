@@ -3,52 +3,262 @@
     "id": "prefixes",
     "title": "Prefixes",
     "group": "vocabulary",
-    "blurb": "TODO",
+    "blurb": "Letters added to the start of a word to change its meaning: un + kind = unkind.",
     "typeIds": [
       "g-prefixes"
     ],
     "ownTypes": [
       "g-prefixes"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Add a prefix to the underlined word to make its antonym' (mature → immature), 'Which prefix could be added to all three words below to make new words?' (charge, cycle, cover → re), 'What does the prefix anti- mean in the word anticlockwise?' (opposite) or 'Draw a line to match each prefix to a word to form its antonym'. When you write the word yourself, the prefix must be spelt correctly to get the mark.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **prefix** is a group of letters added to the **beginning** of a word to turn it into another word. The word it joins is called the **root word**. A prefix changes the **meaning** of the root word. The spelling of the root word does not change: the prefix is simply fixed on the front.",
+        "examples": [
+          "**un** + kind = **un**kind (not kind)",
+          "**dis** + appear = **dis**appear (the opposite of appear)",
+          "**re** + play = **re**play (play again)"
+        ]
+      },
+      {
+        "heading": "Making the opposite",
+        "text": "**un-**, **dis-** and **in-** turn many words into their **antonyms** (opposites). No rule says which of them a word takes: you have to know the word. Try each prefix and say the result aloud. Usually only one makes a real word: **dis**honest, not unhonest or inhonest. The prefix **in-** changes to fit the root word: it becomes **il-** before l, **im-** before m or p, and **ir-** before r. The prefix **non-** means not as well, as in nonsense.",
+        "examples": [
+          "happy → **un**happy · tidy → **un**tidy · able → **un**able",
+          "agree → **dis**agree · obey → **dis**obey · loyal → **dis**loyal",
+          "correct → **in**correct · active → **in**active · complete → **in**complete",
+          "legal → **il**legal · mature → **im**mature · patient → **im**patient · regular → **ir**regular"
+        ]
+      },
+      {
+        "heading": "Prefixes for verbs",
+        "text": "Some prefixes go in front of a verb to make a new verb. **re-** means again or back: to rebuild is to build again. **mis-** means wrongly or badly: to misread is to read incorrectly. **over-** means too much: to oversleep is to sleep for too long. **de-** and **dis-** undo or reverse an action: defrost, disconnect. **en-** makes a verb that means 'make': to enlarge is to make larger.",
+        "examples": [
+          "**re**play · **re**cycle · **re**turn (again or back)",
+          "**mis**behave · **mis**spell · **mis**understand (wrongly or badly)",
+          "**over**charge · **over**cook · **over**flow (too much)",
+          "**de**frost · **de**code · **dis**appear (undo or reverse)",
+          "**en**large · **en**able (make large, make able)"
+        ]
+      },
+      {
+        "heading": "More prefixes to know",
+        "text": "Each of these prefixes carries one meaning into every word it starts. **sub-** means under. **super-** means above or greater. **inter-** means between or among. **anti-** means against or opposite. **auto-** means self or own. **pre-** means before. **multi-** means many. **semi-** means half. When you meet a new word, the prefix is a clue to its meaning: a subheading goes under the main heading.",
+        "examples": [
+          "**sub**marine (under the sea) · **super**star · **inter**national (between nations)",
+          "**anti**clockwise (the opposite way to clockwise) · **anti**septic (against germs)",
+          "**auto**graph (your own signature) · **pre**view (a look before)",
+          "**multi**coloured (many colours) · **semi**circle (half a circle)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Real test questions, with the thinking behind each answer.",
+        "examples": [
+          "**Question:** Add a prefix to the underlined word to make its antonym. Aisha had a very __mature__ attitude to life. (2024 test)\n**Answer:** **immature**. The prefix in- becomes im- before m, so the new word has a double m: im + mature.",
+          "**Question:** Which prefix could be added to all three words below to make new words? charge, cycle, cover (2025 test)\n**Answer:** **re**. Recharge, recycle and recover are all real words. The prefix dis- makes discharge and discover, but 'discycle' is not a word.",
+          "**Question:** Add a prefix to the word charge in the sentence below to show that the waiter did not charge too much. The waiter was careful not to ____charge the customer. (2024 test)\n**Answer:** **over**. The prefix over- means too much, so to overcharge someone is to charge them too much.",
+          "**Question:** What does the prefix anti- mean in the word anticlockwise? Tick one: never / opposite / before / without (2025 test)\n**Answer:** **opposite**. Anticlockwise is the opposite direction to clockwise."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Keep every letter of the root word, even when that makes a double letter: mis + spell = mi**ss**pell, un + necessary = u**nn**ecessary. When a question asks for an antonym, a real word is not enough: reappear is a real word, but the antonym of appear is disappear. The prefix in- does not always mean not: in inside and input it means in. And some words only look as if they have a prefix: uncle, under and reach have none, because no root word is left when you take the letters away.",
+        "examples": [
+          "mis + spell = **miss**pell · im + mature = **imm**ature · ir + regular = **irr**egular",
+          "appear → **dis**appear (antonym) · **re**appear (appear again: not the antonym)",
+          "**in**correct (not correct) · **in**side (in means in)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): prefix, root word",
+      "National Curriculum English Appendix 1: Spelling (OGL v3.0): Years 3 and 4, 'More prefixes'",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 1, 3 and 5",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G6.2",
+      "KS2 English GPS Paper 1 and mark schemes, 2017 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "suffixes",
     "title": "Suffixes",
     "group": "vocabulary",
-    "blurb": "TODO",
+    "blurb": "Endings that make a new word, often in a new word class: kind + ness = kindness.",
     "typeIds": [
       "g-suffixes"
     ],
     "ownTypes": [
       "g-suffixes"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Draw a line to match each word to a suffix to create another word' (recruit + ment, advert + ise, class + ify, alien + ate), 'What is the grammatical term for the underlined part of the word below?' (happi__ness__ → suffix) or a sentence to complete with a word of the right word class, such as a noun formed from the verb encourage (encouragement). When you write the word yourself, it must be spelt correctly.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **suffix** is an ending added to a **root word** to turn it into another word. A suffix cannot stand alone as a word. Many suffixes change the **word class**: they turn a verb into a noun, a noun into an adjective or an adjective into an adverb. So the suffix shows what job the new word can do in a sentence.",
+        "examples": [
+          "teach (verb) → teach**er** (noun)",
+          "terror (noun) → terror**ise** (verb)",
+          "joy (noun) → joy**ful** (adjective) → joyful**ly** (adverb)"
+        ]
+      },
+      {
+        "heading": "Suffixes that make nouns",
+        "text": "A noun names a person, a thing, a feeling or an idea. **-ness** and **-ity** make nouns from adjectives. **-ment** and **-tion** (also -ation and -ion) make nouns from verbs. **-er**, **-or** and **-ian** make the noun for a person. **-ship** and **-hood** are added to a noun to make a new noun.",
+        "examples": [
+          "kind → kind**ness** · weak → weak**ness** · equal → equal**ity**",
+          "enjoy → enjoy**ment** · develop → develop**ment** · inform → inform**ation**",
+          "teach → teach**er** · act → act**or** · music → music**ian**",
+          "friend → friend**ship** · member → member**ship** · child → child**hood**"
+        ]
+      },
+      {
+        "heading": "Suffixes that make adjectives",
+        "text": "An adjective describes a noun. **-ful** means full of and **-less** means without. **-ous**, **-al** and **-ish** also make adjectives from nouns. **-able** and **-ible** often mean 'can be'. -able is more common and usually follows a whole root word (comfortable); -ible often follows a root that is not a whole word (horrible). **-er** and **-est** compare things, and the word stays an adjective: hot, hotter, hottest.",
+        "examples": [
+          "hope → hope**ful** (full of hope) · hope → hope**less** (without hope)",
+          "danger → danger**ous** · fame → fam**ous** · outrage → outrage**ous**",
+          "season → season**al** · music → music**al** · child → child**ish**",
+          "enjoy → enjoy**able** · comfort → comfort**able** · horr**ible** · terr**ible**"
+        ]
+      },
+      {
+        "heading": "Suffixes for verbs and adverbs",
+        "text": "**-ate**, **-ise**, **-ify** and **-en** turn nouns or adjectives into **verbs**. The new verb often means 'make' or 'become': to simplify is to make simple, and to widen is to make wide. **-ly** turns an adjective into an **adverb**, which tells you how something is done: proud → proudly.",
+        "examples": [
+          "active → activ**ate** · alien → alien**ate**",
+          "advert → advert**ise** · social → social**ise** · modern → modern**ise**",
+          "class → class**ify** · pure → pur**ify** · simple → simpl**ify**",
+          "wide → wid**en** · deep → deep**en** · sharp → sharp**en**",
+          "sad → sad**ly** · proud → proud**ly** · gentle → gent**ly**"
+        ]
+      },
+      {
+        "heading": "Spelling the new word",
+        "text": "If the suffix starts with a consonant letter (-ment, -ness, -ful, -less, -ly), just add it: enjoyment, sadness. One exception is argument, which loses its e. If the root word ends in a consonant and y, the y usually changes to i: happy → happiness. If the suffix starts with a vowel letter (-ous, -able, -ation, -ate, -ify), drop a final e first: fame → famous. But keep the e in noticeable, changeable, outrageous and courageous, so that the c or g stays soft.",
+        "examples": [
+          "enjoy + ment = enjoy**ment** · care + ful = care**ful** · argue + ment = arg**ument**",
+          "happy + ness = happ**iness** · beauty + ful = beaut**iful** · rely + able = rel**iable**",
+          "fame + ous = fam**ous** · admire + ation = admir**ation** · adore + able = ador**able**",
+          "notice + able = notic**eable** · outrage + ous = outrag**eous**"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Real test questions and others like them, with the thinking behind each answer.",
+        "examples": [
+          "**Question:** Draw a line to match each word to a suffix to create another word. Words: recruit, advert, class, alien. Suffixes: ate, ise, ment, ify (2025 test)\n**Answer:** recruit**ment**, advert**ise**, class**ify**, alien**ate**. Say each pair aloud and start with the ones you are sure of: only these four make real words.",
+          "**Question:** What is the grammatical term for the underlined part of the word below? happi__ness__ (2024 test)\n**Answer:** **suffix**. The ending -ness is added to the root word happy to make the noun happiness.",
+          "**Question:** Which word completes the sentence below with a noun formed from the verb encourage? My friends offered me lots of ______ to meet my targets. Tick one: encouragement / encouraging / encourages (2016 test)\n**Answer:** **encouragement**. The suffix -ment turns the verb encourage into a noun, which is what 'lots of' needs after it.",
+          "**Question:** Which suffix turns the adjective weak into a verb? Tick one: -ness / -ly / -en / -ful\n**Answer:** **-en**. To weaken is a verb (to make weak). Weakness is a noun, weakly is an adverb and 'weakful' is not a word.",
+          "**Question:** Complete the sentence with a word formed from the root word danger. Crossing the old bridge in the storm was very ______.\n**Answer:** **dangerous**. The words 'was very' need an adjective after them, and -ous turns the noun danger into an adjective."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Look at the gap before you choose a word. If the gap follows the, a or lots of and no noun comes after it, you need a **noun**. Before a noun, or after 'was very', you need an **adjective**. To say how something is done you need an **adverb**. Not every word ending in ly is an adverb: friendly and lovely are adjectives, and family has no suffix at all. The suffix -ful has one l (careful), but the adverb has two because -ly is added (carefully).",
+        "examples": [
+          "We took **additional** clothing. (adjective, before the noun clothing)",
+          "Our school believes in **equality** for all pupils. (noun)",
+          "a **friendly** dog (adjective) · She smiled **kindly**. (adverb)",
+          "care**ful**, not carefull · care**fully** (careful + ly)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): suffix, root word, word class",
+      "National Curriculum English Appendix 1: Spelling (OGL v3.0): Year 2 and Years 3 to 6 suffix rules",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 2 and 5",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G6.3",
+      "KS2 English GPS Paper 1 and mark schemes, 2016 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "word-families",
     "title": "Word families",
     "group": "vocabulary",
-    "blurb": "TODO",
+    "blurb": "Words built from the same root, linked in spelling and meaning: sign, signal, signature.",
     "typeIds": [
       "g-word-families"
     ],
     "ownTypes": [
       "g-word-families"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Complete the sentence below with a word from the same word family as motivated' (Her ______ was the chance to swim for her county → motivation). Other questions give a root word, such as music, and ask for a word formed from it to complete a sentence (musical, musician). The word must fit the sentence and be spelt correctly to get the mark.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **word family** is a group of words that share the same **root word** and are linked in **meaning**. The root word is the part that can stand alone: help is the root word of helpful, helpless, helper and unhelpful. **Prefixes** (on the front) and **suffixes** (on the end) build the rest of the family.",
+        "examples": [
+          "**help**: **help**ful, **help**less, **help**er, un**help**ful",
+          "**solve**: **solv**er, **solu**tion, dis**solve**, in**solu**ble",
+          "**sign**: **sign**al, **sign**ature"
+        ]
+      },
+      {
+        "heading": "Growing a word family",
+        "text": "Add a prefix, a suffix or both to the root word and the family grows. Each new word keeps the meaning of the root inside it: to encourage someone is to give them courage, and a courageous person has courage. The spelling of the root sometimes changes a little (happy → happiness, decide → decision, proud → pride), but you can still see or hear the link.",
+        "examples": [
+          "courage → en**courage**, dis**courage**, **courage**ous",
+          "nation → **nation**al, **nation**ality, inter**nation**al",
+          "happy → un**happy**, **happi**ness, **happi**ly",
+          "invent → **invent**or, **invent**ion, **invent**ive"
+        ]
+      },
+      {
+        "heading": "Same family, different jobs",
+        "text": "The words in a family are often different **word classes**: a noun, a verb, an adjective and an adverb built on one root. When the test asks you to complete a sentence with a word from the same family, look at the gap and decide which word class it needs. Then choose or build the member of the family that fits.",
+        "examples": [
+          "proud (adjective) · **proudly** (adverb) · **pride** (noun)",
+          "music (noun) · **musical** (adjective) · **musician** (noun for a person)",
+          "equal (adjective) · **equally** (adverb) · **equality** (noun) · **equalise** (verb)",
+          "know (verb) · **knowledge** (noun) · **unknown** (adjective)"
+        ]
+      },
+      {
+        "heading": "Roots that carry meaning",
+        "text": "Some roots come from Latin or Greek. They cannot stand alone as English words, but they carry the same meaning into every word of the family. Knowing a root helps you to work out a word you have never met: **tele** means far and **scope** is to do with looking, so a telescope is for looking at things that are far away.",
+        "examples": [
+          "**tele** (far): telephone, television, telescope",
+          "**port** (carry): transport, export, portable",
+          "**spect** (look): inspect, spectator, spectacles",
+          "**aud** (hear): audio, audience · **vis** (see): vision, visible",
+          "**graph** (write or draw): autograph, photograph · **micro** (small): microscope"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Real test questions and others like them, with the thinking behind each answer.",
+        "examples": [
+          "**Question:** Complete the sentence below with a word from the same word family as motivated. The girl was motivated to go swimming every day. Her ______ was the chance to swim for her county. (2026 test)\n**Answer:** **motivation**. After 'Her' the gap needs a noun, and motivation is the noun in this family. The mark scheme also accepts motive and motivator.",
+          "**Question:** Complete each sentence with a word formed from the root word music. Every member of the Jones family was ______. Only Mr Jones was a professional ______. (2019 test)\n**Answer:** **musical**, then **musician**. The first gap describes the family, so it needs an adjective. The second needs a noun for a person.",
+          "**Question:** Tick the word that is not in the same word family as heat. Tick one: heater / reheat / wheat / preheat\n**Answer:** **wheat**. Heater, reheat and preheat are all to do with making things hot. Wheat only happens to contain the letters h, e, a and t.",
+          "**Question:** The words century, centimetre and centipede share the root cent. What does cent mean? Tick one: middle / hundred / money / small\n**Answer:** **hundred**. A century is a hundred years, and there are a hundred centimetres in a metre."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Sharing letters is not enough: the meanings must be linked too. Sign, signal and signature are a family, but sing and single are not in it. Ask yourself what the word has to do with the root word. When you complete a sentence, do not just copy the word you were given. Change it so that it fits the gap, then check the spelling, because a misspelt word does not get the mark. A member of the family can look quite different from the root: pride and proud, decision and decide.",
+        "examples": [
+          "**sign**: signal, signature · not sing or single",
+          "**art**: artist, artistic · not party or start",
+          "beauty → The choir sang **beautifully**. (the adverb fits the gap; beautiful does not)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): word family, root word, prefix, suffix",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 3",
+      "Oak National Academy: Further word-level revision (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G6.4",
+      "KS2 English GPS Paper 1 and mark schemes, 2018 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "synonyms-antonyms",
     "title": "Synonyms and antonyms",
     "group": "vocabulary",
-    "blurb": "TODO",
+    "blurb": "Synonyms mean the same (big, large). Antonyms mean the opposite (big, little).",
     "typeIds": [
       "g-synonyms",
       "g-antonyms"
@@ -57,38 +267,258 @@
       "g-synonyms",
       "g-antonyms"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Tick the word that is an antonym of happy' (miserable), 'Circle the word that is a synonym of the word bumpy' (uneven), 'Draw a line to match each word to its synonym', 'Tick one box in each row to show whether the words are synonyms or antonyms' or 'Circle the two adjectives that are synonyms in the sentence below' (grand, imposing).",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "Two words are **synonyms** if they have the same meaning, or nearly the same meaning: big and large. Two words are **antonyms** if their meanings are opposites: big and little. To remember which is which: **s**ynonym and **s**ame both start with s, and **ant**onym starts like anti-, which means opposite. Writers use synonyms to avoid repeating a word, and antonyms to show a contrast.",
+        "examples": [
+          "**Synonyms:** talk, speak · old, elderly · ill, unwell",
+          "**Antonyms:** hot, cold · early, late · win, lose"
+        ]
+      },
+      {
+        "heading": "Swap it in",
+        "text": "A synonym or antonym is the same **word class** as the word it matches: a verb for a verb, an adjective for an adjective. Test your choice by swapping it into the sentence. A synonym keeps the meaning of the sentence the same. An antonym turns the meaning round. A word that is only about the same subject is neither.",
+        "examples": [
+          "The bridge was **strong**. → The bridge was **sturdy**. (synonym: same meaning)",
+          "The bridge was **strong**. → The bridge was **weak**. (antonym: opposite meaning)",
+          "Dad will **repair** the bike. → Dad will **mend** the bike. (synonym: both are verbs)"
+        ]
+      },
+      {
+        "heading": "More than one meaning",
+        "text": "Many words have more than one meaning, so the synonym or antonym depends on the sentence. Light can be the opposite of dark or the opposite of heavy. Always read the whole sentence, decide what the word means there, and then choose.",
+        "examples": [
+          "a **light** room → antonym **dark** · a **light** bag → antonym **heavy**",
+          "an **old** man → antonym **young** · an **old** car → antonym **new**",
+          "a **short** boy → antonym **tall** · a **short** film → antonym **long**",
+          "the **right** answer → synonym **correct** · my **right** hand → antonym **left**"
+        ]
+      },
+      {
+        "heading": "Antonyms from prefixes",
+        "text": "Many antonyms are made by adding a prefix that means not: **un-**, **dis-** or **in-** (with its other forms im-, il- and ir-). The suffixes **-ful** and **-less** make pairs of antonyms too. But not every prefix makes an opposite: a subheading is not the opposite of a heading, and to rebuild is not the opposite of to build.",
+        "examples": [
+          "happy, **un**happy · honest, **dis**honest · polite, **im**polite",
+          "visible, **in**visible · legal, **il**legal · regular, **ir**regular",
+          "care**ful**, care**less** · use**ful**, use**less**",
+          "heading, **sub**heading · build, **re**build (not antonyms)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Real test questions and one more like them, with the thinking behind each answer.",
+        "examples": [
+          "**Question:** Tick the word that is an antonym of happy. Tick one: contented / bored / cheerful / miserable (2024 test)\n**Answer:** **miserable**. It means very unhappy, the opposite of happy. Contented and cheerful are synonyms of happy, there to catch anyone who misreads the question.",
+          "**Question:** Which word is a synonym of apparent in the sentence below? It was apparent that Yasir had worked hard on his model. Tick one: curious / surprising / exciting / obvious (2026 test)\n**Answer:** **obvious**. Swap it in: 'It was obvious that Yasir had worked hard on his model' means the same.",
+          "**Question:** Tick one box in each row to show whether the words are synonyms or antonyms. rough, smooth · courageous, brave · vivid, dull (2024 test)\n**Answer:** rough, smooth: **antonyms**. courageous, brave: **synonyms**. vivid, dull: **antonyms**. Courageous and brave mean the same; the other two pairs are opposites.",
+          "**Question:** Circle the two adjectives that are synonyms in the sentence below. The street was lined with grand houses; the modest cottage stood out amongst its imposing neighbours. (2024 test)\n**Answer:** **grand** and **imposing**. Both mean large and impressive. Modest is an adjective too, but it is their antonym.",
+          "**Question:** Which word is an antonym of the underlined word? The baker cut the loaf with a __sharp__ knife. Tick one: pointed / blunt / mild / gentle\n**Answer:** **blunt**. Here sharp describes a knife, so its opposite is blunt. Mild is the opposite of a sharp taste, which is a different meaning."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "The most common mistake is to give a synonym when the question asks for an antonym, or the other way round. Read the question word twice: the wrong answers nearly always include the other kind. When you look for a pair of synonyms or antonyms in a sentence, both words must be the same word class. Synonyms do not have to match exactly: tiny and small are close enough to count. And not every word has an antonym: there is no opposite of table or seven.",
+        "examples": [
+          "An antonym of **wealthy**: poor. (rich is a synonym, so it is wrong here)",
+          "**big**, **enormous** (synonyms, though enormous is stronger)",
+          "**doctor**, **nurse** (linked by subject, but not synonyms and not antonyms)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): synonym, antonym",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 6",
+      "Oak National Academy: Synonyms and antonyms (OGL v3.0)",
+      "Oak National Academy: Synonyms, antonyms, prepositions and adverbs (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G6.1",
+      "KS2 English GPS Paper 1 and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "formal-informal",
     "title": "Formal and informal language",
     "group": "style",
-    "blurb": "TODO",
+    "blurb": "Formal language for serious writing and speech; informal for chatting with people you know.",
     "typeIds": [
       "g-formality"
     ],
     "ownTypes": [
       "g-formality"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Which sentence is the most formal?' (Please be seated.) or 'Circle the more formal option in each underlined pair' (ask / **request**, buy / **purchase**, set up / **established**). The most formal sentence is usually the one with no contraction, question tag, exclamation mark or chatty word.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "**Formal** language is for serious or official occasions and for people you do not know well: a letter to the headteacher, a report, a notice, a speech. **Informal** language is the relaxed language used with family and friends: a chat, a text, a note. Neither is wrong. A good writer chooses the one that suits the reader and the purpose. Formal and informal language differ in two ways: the **words** that are chosen and the way the sentences are **built**.",
+        "examples": [
+          "**Formal:** Visitors are requested to report to the school office.",
+          "**Informal:** Pop into the office when you get here!",
+          "**Formal:** I regret to inform you that the match has been cancelled.",
+          "**Informal:** Sorry, the match is off!"
+        ]
+      },
+      {
+        "heading": "Formal vocabulary",
+        "text": "Formal language uses exact, less everyday words, often one word in place of a chatty phrase: discover for find out, request for ask for, enter for go in. It avoids slang and chatty words such as kids, telly, loads, stuff, awesome and OK. In a formal letter even the greeting and the ending are fixed: 'Dear Sir or Madam' goes with 'Yours faithfully', and a letter to a named person ('Dear Mrs Khan') ends with 'Yours sincerely'.",
+        "examples": [
+          "find out → **discover** · ask for → **request** · go in → **enter**",
+          "buy → **purchase** · start → **commence** · help → **assist** · need → **require**",
+          "set up → **establish** · think about → **consider** · put off → **postpone**",
+          "kids → **children** · telly → **television** · loads of → **a great deal of**"
+        ]
+      },
+      {
+        "heading": "Formal structures",
+        "text": "Formal sentences are written out in full and sound polite and impersonal. Look for these signs: no contractions (it is, do not, we would); the **passive**, which can leave out who does the action (must be left, is requested); the **subjunctive** (If I **were** you; **Were** it to rain; that every pupil **be** on time); and set formal patterns such as 'It is essential that...' and 'has yet to...'.",
+        "examples": [
+          "Bicycles **must be left** in the shed. (passive)",
+          "**Were** it to rain, the picnic would be cancelled. (subjunctive)",
+          "The headteacher asked that every pupil **be** on time. (subjunctive)",
+          "If I **were** in charge, I would change the rules. (subjunctive)",
+          "The date of the concert **has yet to** be decided."
+        ]
+      },
+      {
+        "heading": "Signs of informal language",
+        "text": "One of these is enough to make a sentence informal: a **contraction** (it's, we'd, they'll); a **question tag** on the end (isn't it? won't you?); an exclamation mark or a dash that makes the sentence sound like chat; chatty words and phrases (fancy, turn up, check out, a bit); or words missed out, as people do when they talk (Hope you can make it!).",
+        "examples": [
+          "It's a lovely day, **isn't it**? (contraction and question tag)",
+          "**We'd** love to see you. (contraction)",
+          "Do you **fancy** a game of football? (chatty word)",
+          "**Can't wait** for Saturday! (the subject I is missed out)"
+        ]
+      },
+      {
+        "heading": "Question tags",
+        "text": "A **question tag** is a short question added to the end of a statement, after a comma, to check that the listener agrees. It is typical of informal speech. To make one, reuse is, are, was, were, has, have or a modal verb (can, will, should) from the statement. If it has none of these, use do, does or did. Then add a pronoun for the subject. A positive statement takes a negative tag, and a negative statement takes a positive tag.",
+        "examples": [
+          "He's your friend, **isn't he**?",
+          "We're playing on Saturday, **aren't we**?",
+          "Priya will be there, **won't she**?",
+          "The twins haven't arrived yet, **have they**?",
+          "You walk to school, **don't you**?"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Real test questions and one more like them, with the thinking behind each answer.",
+        "examples": [
+          "**Question:** Which sentence is the most formal? Tick one.\nCome on – find a seat!\nSit down, won't you?\nHave a sit-down.\nPlease be seated.\n(2026 test)\n**Answer:** **Please be seated.** It is polite, and seated is a formal word. The others have a dash and an exclamation mark, a question tag (won't you?) or a chatty phrase (a sit-down).",
+          "**Question:** Circle the more formal option in each underlined pair in the sentence below. We are writing to ask / request that you consider / think about using some of the proceeds / money from the school fair to buy / purchase a wooden bench for the playground. (2026 test)\n**Answer:** **request**, **consider**, **proceeds**, **purchase**. Each is the less everyday word. Ask, think about, money and buy are what you would say to a friend.",
+          "**Question:** Which sentence is the most formal? Tick one.\nWe'd appreciate it if you could put your litter in the bin outside.\nPlease pick up your litter and put it in the bin.\nWe request that you put any litter in the bins provided.\nDon't forget – litter goes in the bin!\n(2024 test)\n**Answer:** **We request that you put any litter in the bins provided.** Request is a formal word and nothing is shortened. The first sentence is polite, but We'd is a contraction.",
+          "**Question:** Which sentence is the most formal? Tick one.\nShe suggested that her mother be present.\nShe really hopes to be ready on time.\nDon't forget to lock the door!\nIf Johnny's late, we'll start without him.\n(2018 test)\n**Answer:** **She suggested that her mother be present.** The verb be after 'suggested that' is the subjunctive, which belongs to very formal language. The other three are everyday sentences.",
+          "**Question:** Complete the sentence with a question tag. Your brother plays the drums, ______?\n**Answer:** **doesn't he**. There is no auxiliary verb, so use does. The statement is positive, so the tag is negative, and he stands for your brother."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Formal does not mean long: 'Please be seated.' is short and very formal. Polite is not always formal either: 'We'd appreciate it' is polite, but the contraction makes it less formal. When a question says 'most formal', several of the sentences may be correct English, so compare them all and rule out any with an informal sign. Informal is not the same as wrong: 'It's cold, isn't it?' is good Standard English, just informal.",
+        "examples": [
+          "Please be seated. (formal, though it is short)",
+          "Have a sit-down. (informal: a chatty phrase)",
+          "If I **was** you, I'd say sorry. (informal) · If I **were** you, I would apologise. (formal)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): register, Standard English, subjunctive, passive",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 6",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G7.2, G7.3 and G7.4",
+      "KS2 English GPS Paper 1 and mark schemes, 2018 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "standard-english",
     "title": "Standard English",
     "group": "style",
-    "blurb": "TODO",
+    "blurb": "The English of school, books and tests: we were (not we was), I did it (not I done it).",
     "typeIds": [
       "g-standard-english"
     ],
     "ownTypes": [
       "g-standard-english"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Which sentence is written in Standard English?', 'Which sentence is not written in Standard English?' (I am not as good at them tricks as Jay is.), 'Circle the correct verb form in each underlined pair to complete the sentences below using Standard English' (We was / **were** going on a school trip) or 'Tick one box in each row to show whether the sentence is written in Standard or non-Standard English'.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "**Standard English** is the kind of English used in books, newspapers, school work and tests. It is about **grammar and words**, not accent: you can speak Standard English with any accent. Many places have their own local forms, such as 'we was', 'them books' and 'I done it'. These are **non-Standard English**. They are part of how people speak in different regions, but the test and your school writing need the Standard forms. Only a few forms are different, so you can learn them.",
+        "examples": [
+          "**Standard:** those books · I did it · I wasn't doing anything",
+          "**Non-Standard:** them books · I done it · I wasn't doing nothing"
+        ]
+      },
+      {
+        "heading": "Subject and verb agree",
+        "text": "The verb must match its subject. Say I **was**, he **was**, she **was** and it **was**, but we **were**, you **were** and they **were**. A singular noun takes was, is, has and doesn't. A plural noun takes were, are, have and don't. Find the subject before you choose, because it is not always the word next to the verb. After 'there', the verb matches the noun that follows it.",
+        "examples": [
+          "We **were** late for the bus. (not we was)",
+          "The children **were** waiting in the hall. · The teacher **was** waiting too.",
+          "She **doesn't** eat meat. (not she don't)",
+          "There **were** three goals in the first half. (goals is plural)",
+          "The box of pencils **was** on the shelf. (the subject is the box)"
+        ]
+      },
+      {
+        "heading": "Past forms of verbs",
+        "text": "Some verbs have two past forms. The **simple past** is used on its own: did, saw, came, went, gave, wrote, sang. The **past participle** is used after has, have or had: done, seen, come, gone, given, written, sung. Non-Standard English mixes them up ('I done it', 'I have wrote'). Write could **have**, should **have** and would **have**, never 'could of'.",
+        "examples": [
+          "I **did** my homework. · I **have done** my homework. (not I done)",
+          "We **saw** a fox. · We **have seen** a fox. (not we seen)",
+          "My cousins **came** to stay. (not come) · I **brought** my kit. (not brung)",
+          "She has **written** a letter. (not has wrote) · We should have **gone** earlier. (not have went)",
+          "I would **have** helped you. (not would of)"
+        ]
+      },
+      {
+        "heading": "Only one negative",
+        "text": "Standard English uses one negative word in a clause. If the verb already has **not** or **n't**, do not add no, nothing, nobody, nowhere or never. Change them to **any**, **anything**, **anybody**, **anywhere** or **ever**. Two negatives together are called a double negative. The word **ain't** is non-Standard too: use isn't, aren't, am not, hasn't or haven't.",
+        "examples": [
+          "I didn't see **anything**. (not I didn't see nothing)",
+          "We haven't got **any** money. (not we haven't got no money)",
+          "She never tells **anybody**. (not she never tells nobody)",
+          "You **haven't** finished yet. (not you ain't finished)"
+        ]
+      },
+      {
+        "heading": "Choosing the right word",
+        "text": "Before a noun, use **those**, not them: those books. Them stands alone: pass them to me. Use **I** when you are the subject and **me** when you are the object. To check, leave the other person out: 'Maya and I walked' (I walked), 'Dad met Maya and me' (Dad met me). To say how something is done, use an **adverb**: well, quickly, brilliantly. Good is an adjective: it was a good song, and you sang it well. For a person, write 'the girl **who** won', not 'the girl what won'.",
+        "examples": [
+          "Pass me **those** scissors, please. (not them scissors)",
+          "Maya and **I** walked home. · Dad met Maya and **me**.",
+          "The team played **well**. · She painted it **beautifully**. (not played good)",
+          "The girl **who** won the race is in my class. (not the girl what won)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Real test questions and one more like them, with the thinking behind each answer.",
+        "examples": [
+          "**Question:** Which sentence is not written in Standard English? Tick one.\nWe were all at the skate park yesterday evening.\nJay did a brilliant trick on his skateboard.\nI am not as good at them tricks as Jay is.\nJay said he would show me how to improve.\n(2026 test)\n**Answer:** **I am not as good at them tricks as Jay is.** Before a noun, Standard English uses those: 'those tricks'.",
+          "**Question:** Circle the correct verb form in each underlined pair to complete the sentences below using Standard English. We was / were going on a school trip to a concert. The musicians did / done a sound check before the show. (2025 test)\n**Answer:** **were**, then **did**. The subject we takes were. Done cannot be used on its own: it needs has, have or had.",
+          "**Question:** Tick one box in each row to show whether the sentence is written in Standard or non-Standard English.\n“You haven't done a bad job!” she told us.\n“You ain't done a bad job!” she told us.\n“You've done an excellent job!” she told us.\n“You done an excellent job!” she told us.\n(2024 test)\n**Answer:** Standard, **non-Standard**, Standard, **non-Standard**. Ain't and 'you done' are non-Standard. Haven't and you've are contractions, and contractions are still Standard English.",
+          "**Question:** Which sentence is written in Standard English? Tick one.\nI went to the library and done my homework.\nThey seen their friends at the cinema.\nI been to the circus with my aunt and uncle.\nI sang with the school choir in the concert.\n(2016 test)\n**Answer:** **I sang with the school choir in the concert.** Sang is the simple past, so it can be used on its own. Done, seen and been need has, have or had: the Standard forms are did, saw and have been.",
+          "**Question:** Rewrite the underlined word in Standard English. Nobody __never__ tells me the news.\n**Answer:** **ever**. Nobody is already negative, so never would make a double negative. The Standard sentence is 'Nobody ever tells me the news.'"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Standard English is not the same as formal English: 'You've done an excellent job!' has a contraction and is still Standard. Do not trust what 'sounds right': a form you hear every day can be non-Standard. Other pairs to know: someone **teaches** you and you **learn**; you **borrow** from a friend, who **lends** to you; **fewer** for things you can count, **less** for things you cannot; himself and themselves, never hisself or theirselves; faster, never more faster; 'we were sitting', not 'we were sat'.",
+        "examples": [
+          "Mrs Patel **taught** us a new song. (not learned us)",
+          "Can I **borrow** your ruler? (not lend your ruler)",
+          "There were **fewer** cars today, so there was **less** noise.",
+          "He hurt **himself**. · That coat is **mine**. (not hisself, not mines)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): Standard English, subject, verb",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 2 and 4",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G7.1",
+      "KS2 English GPS Paper 1 and mark schemes, 2016 to 2026 (OGL v3.0)"
+    ]
   }
 ]
