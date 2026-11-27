@@ -29,6 +29,9 @@ export function correctInput(q: ItemQuestion): AnswerInput {
       return { ...blank, sel: q.answer.split(',').map(Number) };
     case 'tf':
       return { ...blank, tf: q.answer.split(',').map((v) => v === '1') };
+    case 'self':
+      // A written explanation that the pupil gave full marks against the model answer.
+      return { ...blank, text: 'x', self: q.marks, checked: true };
     default:
       throw new Error(`Reasoning templates do not use ${q.input.kind} inputs`);
   }
@@ -57,6 +60,7 @@ function textsOf(q: ItemQuestion): string[] {
   if (q.input.kind === 'choice') out.push(...q.input.options);
   if (q.input.kind === 'order') out.push(...q.input.items);
   if (q.input.kind === 'tf') out.push(...q.input.statements);
+  if (q.input.kind === 'self') out.push(q.input.model, ...q.input.points);
   return out;
 }
 
@@ -156,6 +160,10 @@ export function problems(q: ItemQuestion): string[] {
     if (new Set(input.statements).size !== input.statements.length) out.push('duplicate statements');
     if (marks.length !== input.statements.length || marks.some((m) => m !== '0' && m !== '1')) out.push('true/false answer does not fit the statements');
     if (!marks.includes('0') || !marks.includes('1')) out.push('statements all true or all false');
+  } else if (input.kind === 'self') {
+    // "Explain how you know": marked by the pupil against a model answer, so there is no stored answer.
+    if (q.answer !== '') out.push('a self-marked question has no stored answer');
+    if (!input.model.trim() || !input.points.length || input.points.some((p) => !p.trim())) out.push('no model answer or marking points');
   }
   for (const b of q.body) {
     if (b.b === 'bar' && (b.values.some((v) => v < 0 || v > b.max) || b.values.length !== b.labels.length)) out.push('bar data');

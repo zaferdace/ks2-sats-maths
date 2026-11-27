@@ -207,6 +207,9 @@ const WRITING_HINT: Record<number, string> = {
   3: 'For 3 marks, make more than one point and back each one up with evidence from the text.',
 };
 
+/** A maths explanation ("Explain how you know") has no text to quote from: it needs a reason. */
+const MATHS_WRITING_HINT = 'Explain with a calculation or an example.';
+
 /**
  * Explanation questions: the pupil writes an answer during the test, like the real one. After Finish
  * it is marked against a model answer on the results screen, ideally with a grown-up. (Papers begun
@@ -264,7 +267,9 @@ export function SelfAnswer({ q, answer, onAnswer }: EnglishAnswerProps<'self'>) 
             onChange={(e) => write(e.target.value)}
             onBlur={flush}
           />
-          <p className="muted small">{WRITING_HINT[Math.min(q.marks, 3)]} You will mark it after you finish, using a model answer.</p>
+          <p className="muted small">
+            {q.format === 'reasoning' ? MATHS_WRITING_HINT : WRITING_HINT[Math.min(q.marks, 3)]} You will mark it after you finish, using a model answer.
+          </p>
         </>
       ) : (
         <>

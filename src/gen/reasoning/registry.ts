@@ -4,6 +4,7 @@ import { inverse, moneyProblems, multiStep, remainders } from './calculation';
 import { compareSigns, mixedNumbers, orderFdp, trueFalse } from './compare';
 import { bestValue, commonMultiples, findPairs, roundLarge, timeUnits } from './context';
 import { compareFractions, decimalContext, fdpConvert, fractionContext, percentContext, shadedFraction } from './fdp';
+import { completeTable, explainWhy, halfway, missingBoxes, statements } from './formats';
 import { anglesLinePoint, anglesPolygon, anglesTriangle, coordinates, shapeProperties, transformations } from './geometry';
 import { areaFormula, convertUnits, perimeterArea, timeProblems, volume } from './measurement';
 import { digitValue, estimating, factorsMultiples, negatives, orderNumbers, romanNumerals, rounding } from './number';
@@ -75,6 +76,11 @@ export const REASONING_TYPES: readonly ReasoningType[] = [
   pieCharts,
   tables,
   mean,
+  missingBoxes,
+  statements,
+  completeTable,
+  explainWhy,
+  halfway,
 ];
 
 const BY_ID = new Map(REASONING_TYPES.map((t) => [t.id, t]));
