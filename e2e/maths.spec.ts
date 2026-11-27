@@ -148,3 +148,22 @@ test('mock arithmetic paper: the real format (36 questions, 40 marks) and a 30-m
   await expect(questionMap(page).getByRole('button')).toHaveCount(36);
 });
 
+
+test('reasoning topics: a topic explains itself, then its practice asks only about that topic', async ({ page }) => {
+  await createProfile(page);
+  await card(page, 'Reasoning topics').getByRole('button', { name: 'Angles', exact: true }).tap();
+  await expect(page.getByRole('heading', { level: 1, name: 'Angles', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'In the test' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Practise this topic' }).first().tap();
+  const paper = await openedPaper(page);
+  expect(paper.topic).toBe('Angles');
+  expect(paper.questions).toHaveLength(10);
+  for (const q of paper.questions) expect(q.typeId, 'an angles question').toMatch(/^r-(angles-|angle-types|regular-polygon)/);
+  await expect(page.getByText('Practice: Angles')).toBeVisible();
+
+  // A wrong answer shows how to work it out.
+  await finish(page, 0, 10);
+  const first = page.locator('ol.review > li').first();
+  await expect(first).toContainText('No answer');
+});
