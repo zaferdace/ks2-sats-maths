@@ -14,8 +14,90 @@
       "r-roman",
       "r-compare-signs"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "The first questions on a paper are often about place value: 'Which digit is in the hundred thousands place?', 'Round 349,909 to the nearest 10, to the nearest 100, to the nearest 1,000', 'Write these numbers in order. Start with the least.' or 'Match each of these Roman numerals to the correct number.' Negative numbers usually come as temperatures: 'What is the difference between the temperatures in Auckland and Queenstown?'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "Each digit in a number has a **value** that depends on its place. From the right, the places are ones, tens, hundreds, thousands, ten thousands, hundred thousands, millions. Commas split a long number into groups of three digits so that it is easier to read. After a decimal point come tenths, hundredths and thousandths.\nA **zero** holds a place that is empty. When you write a number in digits, every place needs a digit.",
+        "examples": [
+          "In **4,273,851** the digit 2 is in the hundred thousands place. Its value is **200,000**.",
+          "In **38.275** the digit 7 is in the hundredths place. Its value is **0.07**.",
+          "six million, forty thousand and nineteen = **6,040,019**"
+        ]
+      },
+      {
+        "heading": "How to do it: rounding",
+        "text": "Rounding gives a simpler number that is close to the real one.\n**First** find the digit in the place you are rounding to.\n**Then** look at the **one** digit to its right. If it is 0, 1, 2, 3 or 4, the digit you found stays the same. If it is 5, 6, 7, 8 or 9, the digit you found goes up by one.\n**Last** change every digit after it to zero. After a decimal point, leave those digits off instead.",
+        "examples": [
+          "268,473 to the nearest 1,000: the thousands digit is 8 and the next digit is 4, so the 8 stays: **268,000**",
+          "4,716,626 to the nearest million: the next digit is 7, so the 4 goes up: **5,000,000**",
+          "6.283 to one decimal place: the next digit is 8, so the 2 goes up: **6.3**",
+          "A whole number rounds to 3,000,000 to the nearest million. The smallest it can be is **2,500,000** and the largest is **3,499,999**"
+        ]
+      },
+      {
+        "heading": "How to do it: negative numbers",
+        "text": "**Negative numbers** are less than zero. They are written with a minus sign: −3 is 3 below zero. Picture a thermometer, or a number line with 0 in the middle.\nWhen a temperature **rises**, count up. When it **falls**, count down, and keep going past zero.\nTo find the **difference** between a negative and a positive number, count in two jumps: **first** from the negative number up to 0, **then** from 0 up to the positive number. **Last** add the two jumps. A difference is never negative.",
+        "examples": [
+          "−3°C rises by 11 degrees: 3 up to zero, then 8 more: **8°C**",
+          "5°C falls by 7 degrees: 5 down to zero, then 2 more: **−2°C**",
+          "From −2°C to 6°C: 2 up to zero, then 6 more. 2 + 6 = **8 degrees**"
+        ]
+      },
+      {
+        "heading": "How to do it: number lines and ordering",
+        "text": "**Number lines:** first find two labelled numbers and subtract to get the gap. Then count the jumps between them and divide: that is what each small mark is worth. Last, count on from a labelled number to the arrow.\n**Ordering:** line the numbers up by place value and compare the digits from the left. The first place where the digits differ tells you which number is greater.\nThe sign **<** means 'is less than' and **>** means 'is greater than'. The wide end faces the bigger number.",
+        "examples": [
+          "A line goes from 3,000 to 4,000 in 10 equal jumps: 1,000 ÷ 10 = 100 each. Three marks after 3,000 is **3,300**",
+          "An arrow halfway between the marks for 65 and 66 points to **65.5**",
+          "59,706 and 59,760 both start 59,7. In the tens place 0 is less than 6, so 59,706 **<** 59,760",
+          "1.3 **>** 1.242, because 3 tenths is more than 2 tenths"
+        ]
+      },
+      {
+        "heading": "What you need to know: Roman numerals",
+        "text": "The Romans wrote numbers with letters:\n**I** = 1 · **V** = 5 · **X** = 10 · **L** = 50 · **C** = 100 · **D** = 500 · **M** = 1,000\nRead from the left and add the values. But when a smaller letter comes **before** a bigger one, subtract it instead: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900.\nThe same letter is never written more than three times in a row.",
+        "examples": [
+          "XXVII = 10 + 10 + 5 + 1 + 1 = **27**",
+          "XLVIII = 40 + 5 + 3 = **48**",
+          "XCIV = 90 + 4 = **94**",
+          "DCXL = 500 + 100 + 40 = **640**",
+          "MMXXVI = 1,000 + 1,000 + 10 + 10 + 5 + 1 = **2026** (a year)"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** One night the temperature is **−6°C** in Oslo and **9°C** in Rome.\na) What is the difference between the two temperatures?\nb) The temperature in Rome then falls by 12 degrees. What is the new temperature in Rome?",
+        "examples": [
+          "a) From −6 up to 0 is 6 degrees",
+          "From 0 up to 9 is 9 degrees",
+          "6 + 9 = **15 degrees**",
+          "b) From 9 down to 0 uses 9 of the 12 degrees",
+          "12 − 9 = 3 degrees still to fall, so it ends 3 below zero: **−3°C**"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**Rounding:** only the one digit to the right decides. Keep the digits in front, and let a 9 roll over: 27,964 to the nearest hundred is 28,000.\n**Decimals:** more digits does not mean a bigger number. 1.3 is greater than 1.242. Compare the tenths first.\n**Negative numbers:** −8 is **less** than −3, because it is further below zero.\n**Zeros:** three million and fifty thousand is 3,050,000, not 350,000.\n**Roman numerals:** IV is 4 but VI is 6. Check which side the small letter is on.",
+        "examples": [
+          "27,964 to the nearest 100: the tens digit is 6, so 279 hundreds become 280 hundreds: **28,000**",
+          "−8 < −3 < 0 < 2",
+          "XL = 40 but LX = 60"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 4 to 6: number and place value, decimals (OGL v3.0)",
+      "Oak National Academy: Determine the value of digits in numbers up to 10 million (OGL v3.0)",
+      "Oak National Academy: Rounding seven-digit numbers to any power of 10 (OGL v3.0)",
+      "Oak National Academy: Round a decimal number with hundredths to the nearest whole number (OGL v3.0)",
+      "Oak National Academy: Use knowledge of positive and negative numbers to calculate intervals (OGL v3.0)",
+      "Oak National Academy: Compare numbers with up to eight digits (OGL v3.0)",
+      "Oak National Academy: Compare and order numbers with up to 3 decimal places (OGL v3.0)",
+      "Oak National Academy: Estimate and identify numbers on number lines (OGL v3.0)",
+      "Oak National Academy: Tell and write the time including using Roman numerals (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "word-problems",
@@ -31,8 +113,84 @@
       "r-known-facts",
       "r-missing-digits"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "Every reasoning paper has several word problems, most with a 'Show your method' box and 2 or 3 marks: 'He pays for the book with a £10 note and a £5 note. How much change does he get?', '3 oranges and 2 pineapples cost £4.06 altogether. Oranges cost 36p each. What is the cost of one pineapple?', 'How many boxes are filled in one day?'. Others give a written sum with gaps: 'Write the missing digits to make this subtraction correct.'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "A word problem hides a calculation inside a story. Your job is to find it. Clue words help:\n**altogether, total, sum** → add\n**left, change, difference, how many more** → subtract\n**each, every, lots of, times as many** → multiply\n**share, split, groups of, how many in each** → divide\nMoney: **£1 = 100p**, so 70p is £0.70 and £1.75 is 175p.\nMany test problems need **two or three steps**: the answer to the first step is used in the next.",
+        "examples": [
+          "A comic costs £2.25 and a pencil costs 90p. Together: £2.25 + £0.90 = **£3.15**",
+          "A book costs £7.35. Change from a £10 note: £10.00 − £7.35 = **£2.65**"
+        ]
+      },
+      {
+        "heading": "How to do it: step by step",
+        "text": "**First** read the whole question and underline what it asks you to find.\n**Then** ask: 'What can I work out straight away?' Do that calculation and write down what the answer means.\n**Next** use that answer in the next calculation.\n**Last** check. Did you answer the question that was asked? Is the answer a sensible size? Did you write the unit (£, cm, pencils)?\nIn a 'Show your method' box, write every calculation. A correct method can earn a mark even when the final answer is wrong.",
+        "examples": [
+          "A school buys 8 boxes of 24 pencils and gives out 150. How many are left?",
+          "Step 1, pencils bought: 8 × 24 = 192",
+          "Step 2, pencils left: 192 − 150 = **42 pencils**",
+          "A bakery makes 432 rolls. It packs 6 rolls in a bag and 8 bags in a box: 432 ÷ 6 = 72 bags, then 72 ÷ 8 = **9 boxes**"
+        ]
+      },
+      {
+        "heading": "How to do it: remainders",
+        "text": "When a division does not work out exactly, the amount left over is called the **remainder**. The story tells you what to do with it.\n**Round up** when everyone or everything must fit: 'How many tables are **needed**?'\n**Round down** when only complete ones count: 'How many **full** boxes?'\n**Give the remainder** when the question asks what is **left over**.",
+        "examples": [
+          "74 children, 6 at each table: 74 ÷ 6 = 12 remainder 2. Those 2 children need a table too: **13 tables**",
+          "275 eggs in boxes of 12: 275 ÷ 12 = 22 remainder 11. Only **22 boxes** are full",
+          "250 cm of ribbon cut into 35 cm pieces: 7 × 35 = 245. 250 − 245 = **5 cm left over**"
+        ]
+      },
+      {
+        "heading": "How to do it: working backwards",
+        "text": "Some questions give you the end and ask for the start: 'I think of a number…'. **Work backwards.** Undo each step with its **inverse** (its opposite), starting with the **last** step. Adding and subtracting undo each other. So do multiplying and dividing, and doubling and halving.\nUse the same idea for **missing digits** in a written sum. Start in the ones column and ask 'what must this digit be?'. Remember any ten that is carried or exchanged.",
+        "examples": [
+          "'I multiply by 9, then add 32. The answer is 194.' Undo: 194 − 32 = 162, then 162 ÷ 9 = **18**",
+          "'I halve it, then subtract 4. The answer is 32.' Undo: 32 + 4 = 36, then 36 × 2 = **72**",
+          "Check by going forwards: 72 ÷ 2 = 36 and 36 − 4 = 32 ✓",
+          "4□ + 38 = 85: in the ones, □ + 8 must end in 5, so □ is **7** (7 + 8 = 15, carry 1; 4 + 3 + 1 = 8)"
+        ]
+      },
+      {
+        "heading": "How to do it: known facts and estimating",
+        "text": "A **known fact** gives you other answers for free. If 39 × 16 = 624, then:\n624 ÷ 16 = 39 and 624 ÷ 39 = 16 (the inverse)\n390 × 16 = 6,240 (ten times as many)\n39 × 17 = 624 + 39 = 663 (one more lot of 39)\nTo **estimate**, round each number to one that is easy to work with, then calculate. Use an estimate to choose the best answer from a list, or to check that your own answer is about the right size.",
+        "examples": [
+          "83 × 44 = 3,652, so 8.3 × 44 = 3,652 ÷ 10 = **365.2**",
+          "297 + 797 is about 300 + 800 = **1,100**",
+          "1,983 × 81 is about 2,000 × 80 = **160,000**",
+          "29,984 ÷ 51 is about 30,000 ÷ 50 = **600**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** 4 pears and 3 melons cost **£6.13** altogether. Pears cost **43p** each. What is the cost of one melon?\nYou cannot find the price of a melon straight away. But you **can** find what the pears cost, so start there. This problem has three steps.",
+        "examples": [
+          "Step 1, the pears: 4 × 43p = 172p = £1.72",
+          "Step 2, the three melons: £6.13 − £1.72 = £4.41",
+          "Step 3, one melon: £4.41 ÷ 3 = **£1.47**",
+          "Check: 3 × £1.47 = £4.41 and £4.41 + £1.72 = £6.13 ✓"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**Stopping too soon:** the most common mistake is to give the answer to the first step. Read the last sentence again before you write your answer.\n**Pounds and pence:** never mix them in one calculation. Change 70p to £0.70 first. Write £2.50, not £2.5.\n**Remainders:** '6 remainder 4' does not answer 'How many buses are needed?'. Decide: round up, round down, or give what is left.\n**Working backwards:** undo the last step first, and use the opposite operation each time.",
+        "examples": [
+          "£1.75 + 70p = £1.75 + £0.70 = **£2.45** (not £71.75)",
+          "22 rows of 31 seats, 549 taken. 'How many are empty?' needs both steps: 22 × 31 = 682, then 682 − 549 = **133**"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 4 to 6: addition, subtraction, multiplication and division, money (OGL v3.0)",
+      "Oak National Academy: Decide what to do with the answer to a division calculation to solve a problem (OGL v3.0)",
+      "Oak National Academy: Solve problems involving remainders in context (OGL v3.0)",
+      "Oak National Academy: Calculate change when purchasing several items (OGL v3.0)",
+      "Oak National Academy: Convert quantities of money between pounds and pence (OGL v3.0)",
+      "Oak National Academy: Explain the effect on the quotient when scaling the dividend and the divisor by 10 (OGL v3.0)",
+      "Oak National Academy: Use knowledge of equivalence when scaling factors to solve problems (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "factors-multiples",
@@ -43,8 +201,84 @@
       "r-factors",
       "r-lcm"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Tick the numbers that are factors of both 54 and 72', 'Circle the two prime numbers that have a difference of 2', or 'Use the cards to make: a prime number, a square number, a multiple of 7'. Harder questions give clues about a number: 'It has two digits. It is a multiple of 7. One of the digits is 8. Write all the possible numbers that the number could be.'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "A **multiple** of a number is in its times table: the multiples of 7 are 7, 14, 21, 28…\nA **factor** of a number divides into it exactly, with no remainder. The factors of 12 are 1, 2, 3, 4, 6 and 12.\nA **prime number** has exactly two factors: 1 and itself. The primes below 30 are 2, 3, 5, 7, 11, 13, 17, 19, 23 and 29. A number with more than two factors is **composite**.\nA **square number** is a number times itself: 6 × 6 = 36. A **cube number** is a number times itself, times itself again: 2 × 2 × 2 = 8.",
+        "examples": [
+          "Square numbers: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144",
+          "Cube numbers: 1, 8, 27, 64, 125",
+          "**64** is both: 8 × 8 = 64 and 4 × 4 × 4 = 64"
+        ]
+      },
+      {
+        "heading": "How to do it: finding all the factors",
+        "text": "Factors come in **pairs** that multiply to make the number.\n**First** write 1 × the number itself.\n**Then** try 2, 3, 4, 5… in order. Each time one divides exactly, write the pair.\n**Last** stop when the pairs begin to repeat.\nA **common factor** of two numbers is a factor of both. List the factors of each number, then pick out the ones that are in both lists.",
+        "examples": [
+          "30: 1 × 30, 2 × 15, 3 × 10, 5 × 6. Factors: 1, 2, 3, 5, 6, 10, 15, 30",
+          "45: 1 × 45, 3 × 15, 5 × 9. Factors: 1, 3, 5, 9, 15, 45",
+          "Common factors of 30 and 45: **1, 3, 5 and 15**"
+        ]
+      },
+      {
+        "heading": "How to do it: is it a multiple? Is it prime?",
+        "text": "Quick tests for multiples:\n**2:** the number is even (it ends in 0, 2, 4, 6 or 8).\n**5:** it ends in 0 or 5. **10:** it ends in 0.\n**3:** its digits add up to a multiple of 3.\nFor other numbers, use the times table or divide.\nTo test whether a number between 10 and 100 is **prime**, try dividing it by 2, 3, 5 and 7. If none of them divides exactly, it is prime.",
+        "examples": [
+          "79: not even; 7 + 9 = 16, not a multiple of 3; does not end in 0 or 5; 7 × 11 = 77, so 7 does not divide it. **Prime**",
+          "91: passes the tests for 2, 3 and 5, but 7 × 13 = 91. **Not prime**",
+          "63: 6 + 3 = 9, a multiple of 3, and 63 = 3 × 21. **Not prime**"
+        ]
+      },
+      {
+        "heading": "How to do it: common multiples",
+        "text": "A **common multiple** of two numbers is in both times tables. Questions about lights that flash together or buses that leave together are asking for the **first** common multiple.\n**First** list the multiples of the bigger number.\n**Then** check each one in turn: is it also a multiple of the smaller number?\n**Last** stop at the first one that is. For a clock time, add that many minutes to the starting time.",
+        "examples": [
+          "One light flashes every 8 seconds and another every 12 seconds. They flash together at the start.",
+          "Multiples of 12: 12, 24, 36… Is 12 a multiple of 8? No. Is 24? Yes, 3 × 8 = 24",
+          "They next flash together after **24 seconds**"
+        ]
+      },
+      {
+        "heading": "Worked example: buses",
+        "text": "**Question:** Buses to the park leave every **12 minutes**. Buses to the zoo leave every **20 minutes**. One of each leaves at **09:30**. What is the next time that buses to both places leave together?",
+        "examples": [
+          "Multiples of 20: 20, 40, 60…",
+          "Is 20 in the 12 times table? No. Is 40? No (12 × 3 = 36 and 12 × 4 = 48)",
+          "Is 60? Yes: 12 × 5 = 60",
+          "The buses next leave together 60 minutes after 09:30: **10:30**"
+        ]
+      },
+      {
+        "heading": "Worked example: number clues",
+        "text": "**Question:** Here are four numbers: **27, 30, 45, 49**. Use each number once to complete the statements.\n□ is a square number.\n□ is a cube number.\n□ is a common multiple of 5 and 9.\n□ is a common factor of 60 and 90.",
+        "examples": [
+          "Square number: 7 × 7 = **49**",
+          "Cube number: 3 × 3 × 3 = **27**",
+          "Common multiple of 5 and 9: it ends in 0 or 5 and is in the 9 times table. 9 × 5 = **45**",
+          "Common factor of 60 and 90: 60 ÷ 30 = 2 and 90 ÷ 30 = 3, so it is **30**",
+          "Check: every number has been used once ✓"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**Factor or multiple?** Factors are **few** and no bigger than the number: they fit into it. Multiples are **many** and at least as big: the number fits into them.\n**1 is not prime.** It has only one factor. **2 is prime**, and it is the only even prime.\n**Odd does not mean prime:** 9, 15, 21, 27, 33, 39, 51, 57, 87 and 91 are not prime.\n**Flashing lights:** do not just multiply the two numbers. 6 × 10 = 60, but lights that flash every 6 and every 10 seconds first meet after 30 seconds.",
+        "examples": [
+          "Factors of 12: 1, 2, 3, 4, 6, 12. Multiples of 12: 12, 24, 36, 48…",
+          "51 = 3 × 17, 57 = 3 × 19, 87 = 3 × 29, 91 = 7 × 13"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 5 and 6: multiplication and division (OGL v3.0)",
+      "Oak National Academy: Explain how to find all the factors of a number systematically (OGL v3.0)",
+      "Oak National Academy: Explain how to identify a prime number or a composite number (OGL v3.0)",
+      "Oak National Academy: Use a complete list of factors to explain when a number is a square number (OGL v3.0)",
+      "Oak National Academy: Explain how to identify common factors between two or more numbers (OGL v3.0)",
+      "Oak National Academy: Explain how to identify a common multiple of two or more numbers (OGL v3.0)",
+      "Oak National Academy: Use divisibility rules for 2, 3, 4, 5, 6, 8 and 10 times tables to solve problems (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "fractions",
@@ -57,8 +291,85 @@
       "r-mixed-numbers",
       "r-fraction-context"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Circle the fractions that are less than [[2/3]]', 'Write these numbers in order, starting with the least', 'Draw four lines to match each improper fraction to its equivalent mixed number', or 'What fraction of the whole shape is shaded?'. Word problems hide a fraction of an amount: 'Three-quarters of the class vote for Sam. The remaining 7 pupils vote for Alex. How many pupils are in the class?'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "A fraction is a number of **equal parts** of a whole. The bottom number, the **denominator**, says how many equal parts the whole is cut into. The top number, the **numerator**, says how many of those parts you have.\n**Equivalent fractions** look different but are worth the same: [[1/2]] = [[2/4]] = [[5/10]]. To make one, multiply or divide the top and the bottom by the **same** number. To **simplify** a fraction, divide both by the biggest number that goes into both.",
+        "examples": [
+          "[[3/5]] = [[9/15]] (top and bottom × 3)",
+          "[[18/24]] = [[3/4]] (top and bottom ÷ 6)",
+          "[[4/8]], [[6/12]] and [[50/100]] are all equal to [[1/2]]: each top is half of its bottom"
+        ]
+      },
+      {
+        "heading": "How to do it: fractions of shapes",
+        "text": "**First** count all the equal parts: that is the denominator.\n**Then** count the shaded parts: that is the numerator.\n**Last** simplify if you can.\nFor the fraction that is **not** shaded, count the unshaded parts instead.\nFor a **percentage**, change the fraction into one with a denominator of 100.\nIf the parts are not all the same size, split the shape into equal parts before you count.",
+        "examples": [
+          "8 of 12 squares are shaded: [[8/12]] = **[[2/3]]**",
+          "2 of 12 squares are shaded, so 10 are not: [[10/12]] = **[[5/6]]** is not shaded",
+          "3 of 25 squares are shaded: [[3/25]] = [[12/100]] = **12%**"
+        ]
+      },
+      {
+        "heading": "How to do it: comparing and ordering",
+        "text": "Fractions are easy to compare when their denominators are the same.\n**First** find a number that all the denominators divide into (a common multiple).\n**Then** change each fraction into an equivalent fraction with that denominator.\n**Last** compare the numerators: the bigger the top, the bigger the fraction.\nA quick check against a half: a fraction is greater than [[1/2]] when its top is more than half of its bottom.",
+        "examples": [
+          "Order [[3/4]], [[2/3]] and [[5/6]]. 4, 3 and 6 all divide into 12: [[9/12]], [[8/12]], [[10/12]]",
+          "Smallest first: **[[2/3]], [[3/4]], [[5/6]]**",
+          "[[5/9]] is greater than [[1/2]]: half of 9 is 4.5, and 5 is more",
+          "[[2/7]] is less than [[1/2]]: half of 7 is 3.5, and 2 is less"
+        ]
+      },
+      {
+        "heading": "How to do it: mixed numbers and improper fractions",
+        "text": "A **mixed number** has a whole number and a fraction: [[2 1/4]]. An **improper fraction** has a top bigger than its bottom: [[9/4]]. They are two ways of writing the same amount.\n**Improper fraction to mixed number:** divide the top by the bottom. The answer is the whole number. The remainder is the new top. The bottom stays the same.\n**Mixed number to improper fraction:** multiply the whole number by the bottom, then add the top. That is the new top. The bottom stays the same.",
+        "examples": [
+          "[[17/5]]: 17 ÷ 5 = 3 remainder 2, so [[17/5]] = **[[3 2/5]]**",
+          "[[2 3/8]]: 2 × 8 = 16 and 16 + 3 = 19, so [[2 3/8]] = **[[19/8]]** (19 eighths)",
+          "Each cake is cut into 6 slices and 14 slices are left: [[14/6]] = [[2 2/6]] = **[[2 1/3]]** cakes",
+          "[[3/5]] of a litre every day for 4 days: 4 × 3 = 12 fifths = [[12/5]] = **[[2 2/5]]** litres"
+        ]
+      },
+      {
+        "heading": "How to do it: a fraction of an amount",
+        "text": "**First** divide the amount by the denominator. This gives the size of **one** part.\n**Then** multiply by the numerator to get the parts you need.\nIf the question asks how much is **left**, subtract your answer from the whole amount.\n**Working backwards:** if you are told what a fraction of the amount is, find one part first, then multiply by the denominator to get the whole.",
+        "examples": [
+          "[[3/8]] of 40: 40 ÷ 8 = 5, then 5 × 3 = **15**",
+          "Maya has £24 and spends [[5/6]] of it: 24 ÷ 6 = 4 and 4 × 5 = 20 spent. 24 − 20 = **£4 left**",
+          "[[2/5]] of a mixture is 14 litres: one fifth is 14 ÷ 2 = 7 litres, so the whole mixture is 7 × 5 = **35 litres**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** A box has **40** beads. [[1/5]] of them are blue and [[3/8]] of them are red. The rest are white. How many beads are white?\nFind each colour in turn. Then take them away from the total.",
+        "examples": [
+          "Blue: 40 ÷ 5 = 8",
+          "Red: 40 ÷ 8 = 5, then 5 × 3 = 15",
+          "Blue and red together: 8 + 15 = 23",
+          "White: 40 − 23 = **17 beads**"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**Bigger bottom, smaller pieces:** [[1/8]] is less than [[1/6]], because the whole is cut into more parts.\n**Same to top and bottom:** multiply or divide both by the same number. Never add the same number to both.\n**Equal parts only:** a shape cut into 3 unequal pieces is not cut into thirds.\n**Read the last line:** 'How much is **left**?' and 'What fraction is **not** shaded?' need one more step.\n**Converting:** the denominator does not change. [[7/4]] = [[1 3/4]], not [[1 3/7]].",
+        "examples": [
+          "[[1/2]] = [[2/4]] (× 2 on top and bottom), but [[1/2]] is not [[2/3]] (+ 1 on top and bottom)",
+          "[[3/4]] of a class vote for Sam and 7 pupils do not: 7 is [[1/4]], so the class has 4 × 7 = **28 pupils**"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 4 to 6: fractions (OGL v3.0)",
+      "Oak National Academy: Explain how an improper fraction is converted into a mixed number (OGL v3.0)",
+      "Oak National Academy: Explain how a mixed number is converted into an improper fraction (OGL v3.0)",
+      "Oak National Academy: Explain how to compare non-related fractions finding equivalent fractions with common denominators (OGL v3.0)",
+      "Oak National Academy: Explain how to compare pairs of non-related fractions by comparing to a half (OGL v3.0)",
+      "Oak National Academy: Use the relationship between the numerator and denominator to simplify fractions (OGL v3.0)",
+      "Oak National Academy: Find a non-unit fraction of a quantity using mental and written calculation strategies (OGL v3.0)",
+      "Oak National Academy: Find the whole when the size of a non-unit fraction is known (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "fdp",
@@ -72,8 +383,89 @@
       "r-decimal-context",
       "r-percent-context"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Tick the number sentences that are correct' beside pairs such as [[2/5]] = 0.2 and [[9/20]] = 0.45, 'Draw lines to match each group to the proportion that is shaded' (0.6, [[2/3]], 50%, 0.75), or 'Write these numbers in order, starting with the least'. Percentages come inside two-step problems: '35% of the 680 pupils at a school have a pet dog. 159 of the pupils who have a pet dog are boys. How many of the pupils who have a pet dog are girls?'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "Fractions, decimals and percentages are three ways of writing the same amount. **Per cent** means 'out of 100', so 37% = [[37/100]] = 0.37.\nLearn these by heart:\n[[1/2]] = 0.5 = 50%\n[[1/4]] = 0.25 = 25%\n[[3/4]] = 0.75 = 75%\n[[1/10]] = 0.1 = 10%\n[[1/5]] = 0.2 = 20%\n[[1/100]] = 0.01 = 1%\n[[1/8]] = 0.125\n[[1/3]] is about 0.333, or about 33%",
+        "examples": [
+          "[[2/5]] is two lots of [[1/5]]: 0.4 = 40%",
+          "[[7/10]] is seven lots of [[1/10]]: 0.7 = 70%",
+          "[[3/8]] is three lots of [[1/8]]: 3 × 0.125 = 0.375"
+        ]
+      },
+      {
+        "heading": "How to do it: changing between them",
+        "text": "**Percentage to decimal:** divide by 100. 80% = 0.8 and 7% = 0.07.\n**Decimal to percentage:** multiply by 100. 0.45 = 45%.\n**Percentage to fraction:** write it over 100, then simplify.\n**Fraction to percentage:** change the fraction into one with 100 on the bottom.\n**Fraction to decimal:** make the bottom 10 or 100 if you can. If you cannot, divide the top by the bottom.",
+        "examples": [
+          "24% = [[24/100]] = **[[6/25]]** (top and bottom ÷ 4)",
+          "[[7/25]] = [[28/100]] = 0.28 = **28%** (top and bottom × 4)",
+          "0.6 = [[6/10]] = **[[3/5]]**",
+          "[[3/8]]: 3 ÷ 8 = **0.375**",
+          "36 out of 40 = [[36/40]] = [[9/10]] = **90%**"
+        ]
+      },
+      {
+        "heading": "How to do it: putting them in order",
+        "text": "**First** change every number into the same form. Decimals are usually the easiest.\n**Then** give the decimals the same number of decimal places: 0.4 becomes 0.40.\n**Last** compare them, and write your answer with the numbers **as they were given**.\nDo the same for a 'true or false' statement, or when you choose between <, > and =: work out the value of each side before you decide.",
+        "examples": [
+          "Order 0.35, [[2/5]], 30% and [[1/4]]. As decimals: 0.35, 0.40, 0.30, 0.25",
+          "Smallest first: **[[1/4]], 30%, 0.35, [[2/5]]**",
+          "[[1/3]] □ 28%: [[1/3]] is about 33%, so [[1/3]] **>** 28%",
+          "75% of 40 □ [[2/3]] of 48: 30 □ 32, so the sign is **<**"
+        ]
+      },
+      {
+        "heading": "How to do it: a percentage of an amount",
+        "text": "Build any percentage from easy ones:\n**50%:** halve it. **25%:** halve it twice.\n**10%:** divide by 10. **5%:** halve 10%. **1%:** divide by 100.\nThen add or multiply: 30% is 3 lots of 10%, 35% is 30% + 5%, 75% is 50% + 25%.\nFor a **sale price**, find the percentage, then **subtract** it from the starting price.\nFor a score as a percentage, write it as a fraction and change the bottom to 100.",
+        "examples": [
+          "10% of 760 = 760 ÷ 10 = **76**",
+          "35% of 240: 10% is 24, so 30% is 72. 5% is 12. 72 + 12 = **84**",
+          "A coat costs £80 and is reduced by 15%: 10% is £8 and 5% is £4, so £12 comes off. £80 − £12 = **£68**",
+          "18 out of 25 in a test: [[18/25]] = [[72/100]] = **72%**"
+        ]
+      },
+      {
+        "heading": "How to do it: decimals in problems",
+        "text": "Decimals in a story work like whole numbers, as long as each digit stays in its place.\nTo **add or subtract**, write the numbers in columns with the decimal points lined up under each other. Fill any gaps with zeros: 3.6 becomes 3.60, and 3 becomes 3.00.\nTo **multiply** money by a whole number, you can work in pence and change back to pounds at the end.",
+        "examples": [
+          "A jug holds 3 litres and 1.28 litres are poured out: 3.00 − 1.28 = **1.72 litres**",
+          "Parcels of 2.75 kg and 4.8 kg: 2.75 + 4.80 = **7.55 kg**",
+          "7 metres of ribbon at £1.35 a metre: 7 × 135p = 945p = **£9.45**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** **45%** of the **360** children at a school walk to school. **74** of the children who walk are in Year 6. How many of the children who walk are **not** in Year 6?\nFirst find 45% of 360. Then take away the Year 6 children.",
+        "examples": [
+          "10% of 360 = 36",
+          "40% = 4 × 36 = 144",
+          "5% = half of 36 = 18",
+          "45% = 144 + 18 = 162 children walk",
+          "Not in Year 6: 162 − 74 = **88 children**"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**0.5 is not 5%.** 0.5 is 50%, and 5% is 0.05. A one-digit percentage needs a zero: 3% = 0.03.\n**[[1/5]] is not 0.5.** [[1/5]] = 0.2 and [[1/4]] = 0.25. The digits of the fraction are not the digits of the decimal.\n**Longer is not bigger:** 0.3 is greater than 0.25, because 0.30 has more hundredths.\n**'Reduced by 25%'** does not mean the answer is 25% of the price. Find 25%, then take it off.\n**Ordering:** write the numbers back in the form they were given.",
+        "examples": [
+          "[[7/10]] = 0.7, not 0.07",
+          "[[9/20]] = [[45/100]] = 0.45",
+          "0.3 = 0.30 = 30%, which is more than 0.25 = 25%"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 5 and 6: fractions, decimals and percentages (OGL v3.0)",
+      "Oak National Academy: Explain what percent means and represent a percentage in different ways (OGL v3.0)",
+      "Oak National Academy: Explain how to convert percentages to decimals and fractions with a denominator of 100 (OGL v3.0)",
+      "Oak National Academy: Explain how to convert a percentage to a fraction without a denominator of 100 (OGL v3.0)",
+      "Oak National Academy: Recall common fraction-decimal equivalents (OGL v3.0)",
+      "Oak National Academy: Use knowledge of calculating 50%, 10% and 1% of a number to solve problems in a range of contexts (OGL v3.0)",
+      "Oak National Academy: Use knowledge of calculating common percentages of a number to solve problems in a range of contexts (OGL v3.0)",
+      "Oak National Academy: Use knowledge of column addition and subtraction to calculate with decimals: tenths and hundredths (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "ratio",
@@ -86,8 +478,81 @@
       "r-best-value",
       "r-scale"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'For every 5 blue beads there are 3 red beads. There are 30 blue beads in the necklace. What is the total number of beads in the necklace?', 'For every £4 that Layla saves, her mum gives her £1. How much must Layla save to reach her target?', or 'A 4 kilogram bag of rice costs £6. What is the cost of 500 grams of the rice?'. Most are 2-mark questions with a 'Show your method' box.",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "A **ratio** compares the sizes of two amounts. 'For every 2 red beads there are 3 blue beads' is the ratio 2 : 3. The order matters: here red comes first.\nTwo amounts are **in proportion** when they grow together: if you double one, you double the other. Recipes, maps and prices work like this.\nThe big rule: scale by **multiplying or dividing**. Whatever you multiply one amount by, multiply the other by the same number. Adding the same number to both does not work.",
+        "examples": [
+          "For every 3 red beads there are 7 blue beads. 24 red beads is 8 lots of 3, so there are 8 × 7 = **56 blue beads**",
+          "6 pancakes need 150 g of flour. 12 pancakes is double, so they need 2 × 150 = **300 g**"
+        ]
+      },
+      {
+        "heading": "How to do it: recipes",
+        "text": "**If the new number is an easy multiple** (double, three times, half): multiply or divide the ingredient by that number.\n**If it is not**, go through **one**. **First** divide to find the amount for 1 person. **Then** multiply by the number of people you want.\nSometimes a middle step is quicker: to go from 16 biscuits to 24, find the amount for 8 (halve it), then add it on, because 16 + 8 = 24.",
+        "examples": [
+          "6 pancakes use 150 g of flour. 18 pancakes is 3 times as many: 3 × 150 = **450 g**",
+          "4 people need 260 g of pasta. 1 person: 260 ÷ 4 = 65 g. 7 people: 7 × 65 = **455 g**",
+          "16 biscuits use 120 g of sugar. 8 biscuits use 60 g. 24 biscuits: 120 + 60 = **180 g**"
+        ]
+      },
+      {
+        "heading": "How to do it: sharing in a ratio",
+        "text": "**First** add the numbers in the ratio. This is the number of equal **parts** altogether.\n**Then** divide the total amount by the number of parts, to find what **one part** is worth.\n**Last** multiply one part by each number in the ratio.\nCheck that the shares add up to the amount you started with.",
+        "examples": [
+          "Share 45 sweets in the ratio 4 : 5. Parts: 4 + 5 = 9. One part: 45 ÷ 9 = 5",
+          "Shares: 4 × 5 = **20** and 5 × 5 = **25**. Check: 20 + 25 = 45 ✓",
+          "Red and green counters are in the ratio 2 : 7 and there are 54 counters. One part: 54 ÷ 9 = 6. Green has 5 more parts than red: 5 × 6 = **30 more green**"
+        ]
+      },
+      {
+        "heading": "How to do it: best value",
+        "text": "**Best value** means that you pay the least for the same amount.\n**First** work out the price of **one** item in each pack: price ÷ number of items. For bags of different sizes, find the price of the **same amount** in each one, such as 250 g or 1 kg.\n**Then** compare. The lowest price for one is the best value.\nIt is easiest to work in pence.",
+        "examples": [
+          "4 yoghurts for £1.80: 180 ÷ 4 = 45p each",
+          "6 yoghurts for £2.40: 240 ÷ 6 = 40p each. The **pack of 6** is better value",
+          "500 g of rice for £1.30 or 2 kg for £4.80? 2 kg is 4 lots of 500 g, and 480 ÷ 4 = 120p. The **2 kg bag** is better value: £1.20 for each 500 g"
+        ]
+      },
+      {
+        "heading": "How to do it: maps, models and scale factors",
+        "text": "A **scale** tells you how many times bigger the real thing is.\nOn a map where 1 cm stands for 5 km, **multiply** the map distance by 5 to get the real distance in km. To go from real life to the map, **divide**.\nA model made to a scale of **1 : 50** means that every real length is 50 times the model length. Multiply by 50 in the **same unit**, and change the unit at the end if you are asked to.\nA **scale factor** of 3 makes every side of a shape 3 times as long.",
+        "examples": [
+          "1 cm stands for 5 km. Two towns are 4.5 cm apart on the map: 4.5 × 5 = **22.5 km**",
+          "A model boat at 1 : 50 is 18 cm long. The real boat: 18 × 50 = 900 cm = **9 m**",
+          "A rectangle 3 cm by 4 cm, enlarged by a scale factor of 3, is **9 cm by 12 cm**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** Ella makes a bracelet with green and white beads. For every **4 green** beads there are **7 white** beads. There are **28** green beads in the bracelet. What is the **total** number of beads in the bracelet?",
+        "examples": [
+          "How many lots of 4 green beads are there? 28 ÷ 4 = 7 lots",
+          "Each lot has 7 white beads: 7 × 7 = 49 white beads",
+          "Total: 28 + 49 = **77 beads**",
+          "Another way: each lot has 4 + 7 = 11 beads, and 7 × 11 = 77 ✓"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**Do not add the same to both.** From 4 people to 6 is 2 more people, but not 2 more grams.\n**Which number do you divide by?** 'Share 30 in the ratio 3 : 2' gives you the **total**, so divide by 3 + 2 = 5. 'There are 36 red beads' gives you **one side**, so divide by the red number only.\n**Read what is asked:** how many blue, how many **altogether** or how many **more**?\n**Units:** on maps and models, check if the answer must be in cm, m or km.\n**Best value** is the lowest price **for one**, not the cheapest pack.",
+        "examples": [
+          "4 people need 200 g, so 6 people need 300 g (one and a half times as much), not 202 g",
+          "A 1 : 25 model is 14 cm long. The real car is 14 × 25 = 350 cm = **3.5 m**, not 350 m"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 5 and 6: ratio and proportion, scaling and simple rates (OGL v3.0)",
+      "Oak National Academy: Describe the relationship between two factors in a ratio context (OGL v3.0)",
+      "Oak National Academy: Use multiplication and division to calculate unknown values in ratio problems (OGL v3.0)",
+      "Oak National Academy: Solve problems involving ratio (OGL v3.0)",
+      "Oak National Academy: Explain how and why scaling is used to make and interpret maps (OGL v3.0)",
+      "Oak National Academy: Use knowledge of multiplication and division to solve scaling problems in a range of contexts (OGL v3.0)",
+      "Oak National Academy: Identify and describe the relationship between regular polygons using scale factors (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "units-time",
@@ -100,8 +565,87 @@
       "r-time",
       "r-scales"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Convert 5.65 km to metres', 'Use the conversion: 5 miles = 8 kilometres', 'What is the mass of one can, in grams?', 'How much later does Jacob wake up than Lara?', or 'Match each clock to its 24-hour time'. Scales appear as 'Draw an arrow on the scale below to show 1350 grams'. Sometimes you must explain: 'Amina says, 600 millimetres is longer than 1 metre. Amina is not correct. Explain how you know.'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "**Length:** 10 mm = 1 cm · 100 cm = 1 m · 1,000 m = 1 km\n**Mass:** 1,000 g = 1 kg\n**Capacity:** 1,000 ml = 1 litre\n'Kilo' means a thousand, 'centi' means a hundredth and 'milli' means a thousandth.\n**Miles:** 5 miles is about 8 km.\n**Time:** 60 seconds = 1 minute · 60 minutes = 1 hour · 24 hours = 1 day · 7 days = 1 week · 12 months = 1 year · 365 days = 1 year (366 in a leap year)",
+        "examples": [
+          "[[1/2]] km = 500 m · [[1/4]] kg = 250 g · [[3/4]] litre = 750 ml",
+          "[[1/4]] hour = 15 minutes · [[1/2]] hour = 30 minutes · [[3/4]] hour = 45 minutes"
+        ]
+      },
+      {
+        "heading": "How to do it: converting units",
+        "text": "**First** write the fact that links the two units, such as 1 km = 1,000 m.\n**Then** decide. Changing to a **smaller** unit, you need **more** of them, so **multiply**. Changing to a **bigger** unit, you need **fewer**, so **divide**.\n**Last** check that the answer is a sensible size.\nMultiplying by 10, 100 or 1,000 moves every digit 1, 2 or 3 places to the left. Dividing moves the digits to the right.",
+        "examples": [
+          "4.7 km in metres: 4.7 × 1,000 = **4,700 m**",
+          "925 cm in metres: 925 ÷ 100 = **9.25 m**",
+          "2,060 g in kilograms: 2,060 ÷ 1,000 = **2.06 kg**",
+          "35 miles in km: 35 is 7 lots of 5 miles, so 7 × 8 = **56 km**",
+          "8 tins weigh 3.4 kg altogether. One tin in grams: 3.4 kg = 3,400 g, and 3,400 ÷ 8 = **425 g**"
+        ]
+      },
+      {
+        "heading": "How to do it: units of time",
+        "text": "Time does not work in tens and hundreds, so take care.\n**Hours to minutes** or **minutes to seconds:** multiply by 60.\n**Minutes to hours and minutes:** see how many whole 60s fit, then find what is left over.\n**Days to hours:** multiply by 24.\n**Days to weeks and days:** divide by 7. The remainder is the number of days.",
+        "examples": [
+          "[[2 1/2]] minutes in seconds: 2 × 60 = 120, and half a minute is 30. 120 + 30 = **150 seconds**",
+          "135 minutes: 2 × 60 = 120 and 135 − 120 = 15, so **2 hours 15 minutes**",
+          "25 days: 25 ÷ 7 = 3 remainder 4, so **3 weeks 4 days**",
+          "100 hours: 4 × 24 = 96 and 100 − 96 = 4, so **4 days 4 hours**"
+        ]
+      },
+      {
+        "heading": "How to do it: time problems and timetables",
+        "text": "The **24-hour clock** numbers the hours from 00 to 23. After midday, add 12 to the pm hour: 3:20 pm is 15:20.\n**How long?** Count on in jumps: up to the next whole hour, then the whole hours, then the minutes that are left. Add the jumps.\n**What time does it end?** Add the hours first, then the minutes. When the minutes pass 60, that makes another hour.\nIn a **timetable**, each column is one bus or train. Read **down** a column to follow one journey.",
+        "examples": [
+          "08:47 to 10:12: 13 minutes to 09:00, 60 minutes to 10:00, then 12 minutes. 13 + 60 + 12 = **85 minutes**",
+          "A film starts at 17:45 and lasts 1 hour 28 minutes: 18:45, then 15 minutes to 19:00, then 13 more: **19:13**",
+          "You reach the stop at 08:41. Buses leave at 08:35 and 08:52. The next bus is the **08:52**"
+        ]
+      },
+      {
+        "heading": "How to do it: reading scales",
+        "text": "A scale is a number line on a jug, a thermometer or a weighing machine.\n**First** find two numbers next to each other on the scale and subtract.\n**Then** count the gaps between them and divide. This is what **each small mark** is worth.\n**Last** count on from the labelled number just below the level.\nOn a thermometer, the numbers below zero get bigger as you go **down**: −14°C is colder than −10°C.",
+        "examples": [
+          "A jug is labelled 200 ml and 400 ml, with 4 gaps between them: 200 ÷ 4 = 50 ml for each mark",
+          "The water is 3 marks above 200 ml: 200 + 3 × 50 = **350 ml**",
+          "To fill the jug to the 1,000 ml mark: 1,000 − 350 = **650 ml more**",
+          "A thermometer shows −4°C. It rises by 6 degrees: 4 up to zero, then 2 more: **2°C**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** Each day, a school has a break from **10:40 am to 10:55 am** and lunchtime from **12:15 pm to 1:10 pm**. What is the total time the school has for break and lunchtime in a **5-day week**? Give your answer in hours and minutes.",
+        "examples": [
+          "Break: 10:40 to 10:55 is 15 minutes",
+          "Lunchtime: 12:15 to 1:00 is 45 minutes, and 10 more to 1:10 makes 55 minutes",
+          "One day: 15 + 55 = 70 minutes",
+          "Five days: 5 × 70 = 350 minutes",
+          "350 minutes: 5 × 60 = 300 and 350 − 300 = 50, so **5 hours 50 minutes**"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**0.5 hours is 30 minutes, not 50.** Time works in 60s. 1.5 hours is 1 hour 30 minutes, and 1 hour 20 minutes is not 1.20 hours.\n**Clock times are not ordinary numbers.** Do not use column subtraction on 11:05 and 09:39. Count on instead.\n**Same units first.** Before you add, subtract or compare, change everything into one unit.\n**Check every scale.** A small mark is not always worth 1. It could be 2, 5, 20, 25 or 50.\n**12:30 pm is 12:30** on the 24-hour clock, not 24:30.",
+        "examples": [
+          "750 mm = 75 cm = 0.75 m, so 750 mm is shorter than 1 m",
+          "08:45 + 20 minutes is **09:05**, not 08:65",
+          "2.3 kg − [[2 1/4]] kg: 2.30 − 2.25 = **0.05 kg**"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 3 to 6: measurement (OGL v3.0)",
+      "Oak National Academy: Convert from larger to smaller units of measure (OGL v3.0)",
+      "Oak National Academy: Convert from smaller to larger units of measure (OGL v3.0)",
+      "Oak National Academy: Convert between miles and kilometres and pounds and Euro (OGL v3.0)",
+      "Oak National Academy: Solve problems involving converting between units of time (OGL v3.0)",
+      "Oak National Academy: Convert between times given in 12 and 24 hours (OGL v3.0)",
+      "Oak National Academy: Become familiar with scales with different intervals when measuring in grams (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "area-volume",
@@ -115,8 +659,84 @@
       "r-volume",
       "r-cubes"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'The perimeter of the rectangle is 50 centimetres. What is the width of the rectangle?', 'Calculate the volume of this cuboid', or a 3-mark problem such as 'This diagram shows a triangle inside a rectangle. What is the area of the shaded section?'. You may also be asked to draw: 'Draw a rectangle on the grid that has the same area as the parallelogram. Use a ruler.'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "**Perimeter** is the distance all the way **round** the edge of a shape. It is a length: cm or m.\n**Area** is the amount of flat space **inside** a shape. It is counted in squares: cm² or m².\n**Volume** is the amount of space inside a solid shape. It is counted in cubes: cm³ or m³.\nRectangle: **area = length × width** and **perimeter = 2 × (length + width)**\nParallelogram: **area = base × height**\nTriangle: **area = base × height ÷ 2**\nCuboid: **volume = length × width × height**",
+        "examples": [
+          "Rectangle 9 cm by 4 cm: area = 9 × 4 = **36 cm²**; perimeter = 2 × (9 + 4) = **26 cm**",
+          "Square with sides of 7 cm: area = 7 × 7 = **49 cm²**; perimeter = 4 × 7 = **28 cm**",
+          "Cuboid 5 cm by 4 cm by 3 cm: volume = 5 × 4 × 3 = **60 cm³**"
+        ]
+      },
+      {
+        "heading": "How to do it: finding a missing side",
+        "text": "Sometimes you are given the area, the perimeter or the volume and must find a side.\n**From the area:** divide the area by the side you know.\n**From the perimeter:** halve the perimeter. That gives one length plus one width. Then subtract the side you know.\n**From the volume:** multiply the two sides you know, then divide the volume by that answer.\nIf the question then asks for something else, use the side you have found.",
+        "examples": [
+          "Perimeter 46 cm, length 15 cm: 46 ÷ 2 = 23, then 23 − 15 = **8 cm wide**",
+          "Area 96 cm², width 8 cm: 96 ÷ 8 = 12 cm long. Its perimeter is 2 × (12 + 8) = **40 cm**",
+          "Cuboid with volume 240 cm³, 6 cm long and 5 cm wide: 6 × 5 = 30, then 240 ÷ 30 = **8 cm tall**"
+        ]
+      },
+      {
+        "heading": "How to do it: triangles, parallelograms and grids",
+        "text": "The height in the formulas is the **perpendicular height**: the distance straight up from the base, at a right angle to it. It is not the length of a sloping side.\nA parallelogram can be cut up and rearranged into a rectangle with the same base and height. A triangle is **half** of a parallelogram, which is why you divide by 2.\nOn a **squared grid**, count the whole squares; two half squares make one whole. For a triangle on a grid, count its base and its height in squares, then use the formula.",
+        "examples": [
+          "Parallelogram with base 7 cm and perpendicular height 4 cm: 7 × 4 = **28 cm²**",
+          "Triangle with base 9 cm and perpendicular height 6 cm: 9 × 6 = 54, then 54 ÷ 2 = **27 cm²**",
+          "Triangle on a grid of 1 cm squares, 7 squares wide and 3 squares tall: 7 × 3 = 21, then 21 ÷ 2 = **10.5 cm²**"
+        ]
+      },
+      {
+        "heading": "How to do it: L-shapes",
+        "text": "A shape made of rectangles joined together is a **compound shape**.\n**Area: first** split it into rectangles with a line. **Then** find any missing side by adding or subtracting the sides you know. **Next** work out the area of each rectangle. **Last** add the areas.\n**Perimeter:** find every missing side first, then add **all** the outside edges. Tick each side as you add it. Do not include the line you drew inside.",
+        "examples": [
+          "An L-shape is 8 cm tall on the left, 10 cm wide along the bottom, 4 cm wide along the top and 3 cm tall on the right",
+          "Split it into a tall rectangle, 4 cm by 8 cm, and a low one, which is 10 − 4 = 6 cm wide and 3 cm tall",
+          "Area: 4 × 8 = 32 and 6 × 3 = 18. 32 + 18 = **50 cm²**",
+          "Perimeter: the two missing sides are 10 − 4 = 6 cm and 8 − 3 = 5 cm. 10 + 3 + 6 + 5 + 4 + 8 = **36 cm**"
+        ]
+      },
+      {
+        "heading": "How to do it: volume and counting cubes",
+        "text": "A cuboid is built in **layers**.\n**First** find how many cubes are in one layer: length × width.\n**Then** multiply by the number of layers, which is the height.\nFor a shape built from cubes, count **layer by layer**. Remember the cubes you cannot see: every cube that is higher up rests on a cube underneath.\nIf a tank is **half full**, find the whole volume and halve it.",
+        "examples": [
+          "A cuboid made of centimetre cubes is 4 long, 2 wide and 3 high. One layer: 4 × 2 = 8 cubes. 8 × 3 = **24 cm³**",
+          "A tank is 50 cm long, 20 cm wide and 30 cm tall: 50 × 20 × 30 = 30,000 cm³. Half full: 30,000 ÷ 2 = **15,000 cm³**",
+          "A shape has 13 cubes. A cuboid 2 by 3 by 3 needs 2 × 3 × 3 = 18 cubes, so **5 more** are needed"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** A rectangle is **25 cm** long and **12 cm** wide. A white triangle is drawn inside it. The triangle has a base of **10 cm** and a perpendicular height of **8 cm**. The rest of the rectangle is shaded. What is the area of the shaded part?",
+        "examples": [
+          "Whole rectangle: 25 × 12 = 300 cm²",
+          "Triangle: 10 × 8 = 80, then 80 ÷ 2 = 40 cm²",
+          "Shaded part: 300 − 40 = **260 cm²**"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**Area or perimeter?** Perimeter goes round the edge: **add** the sides. Area is the space inside: **multiply**. A 6 cm by 4 cm rectangle has a perimeter of 20 cm and an area of 24 cm².\n**All the sides:** a rectangle has four sides, even when only two are labelled.\n**Triangles:** do not forget to halve.\n**Height:** use the perpendicular height, not a sloping side.\n**Units:** cm for perimeter, cm² for area, cm³ for volume.\n**'Not actual size'** means do not measure with a ruler. Calculate from the numbers.",
+        "examples": [
+          "6 cm by 4 cm: perimeter = 6 + 4 + 6 + 4 = **20 cm**; area = 6 × 4 = **24 cm²**",
+          "Two rectangles can have the same area but different perimeters: 6 by 4 and 8 by 3 both have area 24 cm², but their perimeters are 20 cm and 22 cm"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 4 to 6: measurement (OGL v3.0)",
+      "Oak National Academy: Know that the perimeter of a rectangle can be calculated by addition and multiplication (OGL v3.0)",
+      "Oak National Academy: Know that unknown side lengths can be calculated from the perimeter and known side lengths (OGL v3.0)",
+      "Oak National Academy: Calculate the areas of rectangles using multiplication (OGL v3.0)",
+      "Oak National Academy: Calculate the area of compound rectilinear shapes (OGL v3.0)",
+      "Oak National Academy: Explain how to calculate the area of a parallelogram (OGL v3.0)",
+      "Oak National Academy: Explain how to calculate the area of a triangle (OGL v3.0)",
+      "Oak National Academy: Explain how to calculate the volume of a cuboid and a cube (OGL v3.0)",
+      "Oak National Academy: Shapes with the same areas can have different perimeters and vice versa (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "angles",
@@ -131,8 +751,89 @@
       "r-regular-polygon",
       "r-angle-types"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Calculate the size of angle a' beside a diagram marked 'Not to scale', 'The triangle in this diagram is isosceles. What are the sizes of angles a and b?', or 'Circle the angle that is closest in size to a right angle'. You may also have to spot a type of angle: 'Write the letters of all the shapes that have only two acute angles.'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "An **angle** measures a turn. It is measured in **degrees** (°). A quarter turn is a **right angle**: 90°.\nAngles on a **straight line** add up to **180°**.\nAngles **round a point** add up to **360°**, a full turn.\nThe three angles in a **triangle** add up to **180°**.\nThe four angles in a **quadrilateral** (a shape with four straight sides) add up to **360°**.\nWhen two straight lines cross, the angles **opposite** each other are equal. They are called **vertically opposite** angles.",
+        "examples": [
+          "On a straight line: 123° and a. a = 180 − 123 = **57°**",
+          "Two lines cross and one angle is 62°. The angle opposite it is also **62°**"
+        ]
+      },
+      {
+        "heading": "What you need to know: types of angle",
+        "text": "**Acute:** less than 90°.\n**Right angle:** exactly 90°, a square corner.\n**Obtuse:** more than 90° but less than 180°.\n**Straight line:** exactly 180°.\n**Reflex:** more than 180° but less than 360°.\nOn a **clock face**, each hour mark is 30° from the next, because 360 ÷ 12 = 30.\nOn a **compass**, north, north-east, east, south-east and so on are 45° apart, because 360 ÷ 8 = 45. From north round to east is a right angle.",
+        "examples": [
+          "35° is acute, 127° is obtuse and 215° is reflex",
+          "At 4 o'clock the hands are 4 hours apart: 4 × 30 = 120°, an **obtuse** angle",
+          "At 8 o'clock the smaller angle is 4 hours wide, from 8 round to 12: 4 × 30 = 120°, **obtuse**",
+          "Facing east and turning clockwise to face south-west is 3 steps: 3 × 45 = 135°, an **obtuse** angle",
+          "Facing north and turning clockwise to face west is 6 steps: 6 × 45 = 270°, a **reflex** angle"
+        ]
+      },
+      {
+        "heading": "How to do it: lines, points and crossing lines",
+        "text": "**First** decide which fact fits: a straight line (180°), a full turn (360°) or crossing lines.\n**Then** add up the angles you know.\n**Last** subtract from 180° or 360°.\nIf two missing angles are **equal**, subtract first, then divide what is left by 2.\nWhere two lines cross, the angle opposite is equal, and the angle next to it makes 180° with it.\nThe diagrams are **not drawn to scale**: calculate, do not measure.",
+        "examples": [
+          "Round a point: 105°, 138° and a. 105 + 138 = 243, so a = 360 − 243 = **117°**",
+          "Round a point: 140°, 70° and two equal angles a. 140 + 70 = 210. 360 − 210 = 150. a = 150 ÷ 2 = **75°**",
+          "Two lines cross and one angle is 62°. Opposite: **62°**. Next to it: 180 − 62 = **118°**"
+        ]
+      },
+      {
+        "heading": "How to do it: triangles and quadrilaterals",
+        "text": "**Triangle:** add the two angles you know and subtract from 180°.\nA **right-angled** triangle has one angle of 90°, so the other two add up to 90°.\nAn **isosceles** triangle has two equal sides and two equal angles. If you know the odd angle, subtract it from 180° and halve. If you know one of the equal angles, double it and subtract from 180°.\nAn **equilateral** triangle has three angles of 60°.\n**Quadrilateral:** add the three angles you know and subtract from 360°.",
+        "examples": [
+          "Triangle with angles of 64° and 90°: 64 + 90 = 154, and 180 − 154 = **26°**",
+          "Isosceles triangle with one angle of 104° and two equal angles: 180 − 104 = 76, and 76 ÷ 2 = **38°** each",
+          "Isosceles triangle with two angles of 75°: 2 × 75 = 150, and 180 − 150 = **30°**",
+          "Quadrilateral with angles of 110°, 85° and 89°: 110 + 85 + 89 = 284, and 360 − 284 = **76°**",
+          "In a parallelogram, angles next to each other add up to 180°. If one is 72°, the largest is 180 − 72 = **108°**"
+        ]
+      },
+      {
+        "heading": "How to do it: regular polygons",
+        "text": "A **polygon** is a flat shape with straight sides. It is **regular** when all its sides are equal and all its angles are equal.\nA polygon can be cut into triangles from one corner: 2 fewer triangles than it has sides. So the inside angles add up to **(sides − 2) × 180°**.\n**One angle of a regular polygon** = total ÷ number of sides.\nLines from every corner to the **centre** share the full turn equally: 360° ÷ number of sides.\nIf a side is extended, the angle outside and the angle inside make a straight line: 180°.",
+        "examples": [
+          "Pentagon (5 sides): 3 × 180 = 540°. Regular pentagon: 540 ÷ 5 = **108°** each",
+          "Hexagon (6 sides): 4 × 180 = 720°. Regular hexagon: 720 ÷ 6 = **120°** each",
+          "Octagon (8 sides): 6 × 180 = 1,080°. Regular octagon: 1,080 ÷ 8 = **135°** each",
+          "At the centre of a regular nonagon (9 sides): 360 ÷ 9 = **40°**",
+          "Outside a regular octagon, on the extended side: 180 − 135 = **45°**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** An isosceles triangle stands on a straight line. Its two equal angles are at the bottom. Outside the triangle, next to one of the bottom angles, the angle on the straight line is **124°**. Calculate the bottom angle **a** and the top angle **b**. The diagram is not to scale.",
+        "examples": [
+          "a and 124° are on a straight line: a = 180 − 124 = **56°**",
+          "The triangle is isosceles, so the other bottom angle is 56° too",
+          "The two bottom angles: 56 + 56 = 112",
+          "Angles in a triangle add up to 180°: b = 180 − 112 = **68°**",
+          "Check: 56 + 56 + 68 = 180 ✓"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**180 or 360?** A straight line and a triangle: 180°. A full turn and a quadrilateral: 360°.\n**Do not measure.** When a diagram says 'not to scale', a protractor gives the wrong answer.\n**Isosceles:** decide **which** two angles are equal before you halve or double. They are the angles opposite the equal sides.\n**Two steps:** you often need another angle before you can find the one you are asked for. Write each angle on the diagram as you find it.\n**Obtuse** stops at 180°. Bigger than that is **reflex**.",
+        "examples": [
+          "Isosceles with a 40° angle: if 40° is the odd one, the others are (180 − 40) ÷ 2 = 70° each. If 40° is one of the equal pair, the third is 180 − 80 = 100°",
+          "190° is reflex, not obtuse"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 4 to 6: geometry, properties of shapes (OGL v3.0)",
+      "Oak National Academy: Use the terms acute, obtuse and reflex when comparing angles to a right angle (OGL v3.0)",
+      "Oak National Academy: Know that the angles at a point sum to 360 degrees and use this to solve problems (OGL v3.0)",
+      "Oak National Academy: Know that the angles on a straight line sum to 180 degrees and use this to solve problems (OGL v3.0)",
+      "Oak National Academy: Angles in triangles (OGL v3.0)",
+      "Oak National Academy: Angles in quadrilaterals (OGL v3.0)",
+      "Oak National Academy: Reasoning about angles in polygons (OGL v3.0)",
+      "Oak National Academy: Explore, sort and classify triangles (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "shapes-position",
@@ -144,8 +845,80 @@
       "r-coordinates",
       "r-transform"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Write the coordinates of point B', 'Point P is translated 4 units right, 6 units down and 2 units left. What is the location of point P after the three translations?', 'Draw the reflection of the shaded shape about the mirror line. Use a ruler.', 'Match the name of each 3-D shape to its number of vertices', or 'Tick all the correct statements' about lines that are parallel or perpendicular.",
+    "learn": [
+      {
+        "heading": "What you need to know: four-sided shapes",
+        "text": "**Parallel** lines stay the same distance apart and never meet. **Perpendicular** lines meet at a right angle.\nA **quadrilateral** has four straight sides:\n**Square:** 4 equal sides and 4 right angles.\n**Rectangle:** 4 right angles; opposite sides equal.\n**Rhombus:** 4 equal sides; opposite sides parallel.\n**Parallelogram:** 2 pairs of parallel sides.\n**Trapezium:** exactly 1 pair of parallel sides.\n**Kite:** 2 pairs of equal sides next to each other; no parallel sides.",
+        "examples": [
+          "Exactly one pair of parallel sides: the **trapezium**",
+          "Always four equal sides: the **square** and the **rhombus**",
+          "A **regular** shape has all sides equal and all angles equal. A square is the regular quadrilateral."
+        ]
+      },
+      {
+        "heading": "What you need to know: 3-D shapes and circles",
+        "text": "A 3-D shape has **faces** (flat surfaces), **edges** (lines where two faces meet) and **vertices** (corners; one corner is a **vertex**).\nA **prism** has the same shape at both ends, joined by rectangles. A **pyramid** has a base and triangles that meet at a point.\nIn a circle, the **radius** goes from the centre to the edge. The **diameter** goes right across, through the centre. **Diameter = 2 × radius.**",
+        "examples": [
+          "Cube or cuboid: 6 faces, 12 edges, 8 vertices",
+          "Triangular prism: 5 faces, 9 edges, 6 vertices",
+          "Pentagonal prism: 7 faces, 15 edges, 10 vertices",
+          "Square-based pyramid: 5 faces, 8 edges, 5 vertices",
+          "Triangular-based pyramid: 4 faces, 6 edges, 4 vertices",
+          "Diameter 50 cm: radius = 50 ÷ 2 = **25 cm**. Radius 9 cm: diameter = 2 × 9 = **18 cm**"
+        ]
+      },
+      {
+        "heading": "How to do it: coordinates",
+        "text": "**Coordinates** say where a point is on a grid. They are written **(x, y)**. The first number says how far **across** (along the x-axis). The second says how far **up or down** (along the y-axis).\nA negative x is to the **left** of zero. A negative y is **below** zero.\n**A missing corner of a rectangle:** the sides go straight across and straight up, so the missing corner has the same x as one corner and the same y as another.",
+        "examples": [
+          "A rectangle has corners at (2, 1), (7, 1) and (7, 5). The fourth corner is above (2, 1) and level with (7, 5): **(2, 5)**",
+          "A rectangle has corners at (−4, −2), (3, −2) and (3, 4). The fourth corner is **(−4, 4)**",
+          "Parallelogram ABCD has A (−5, −3), B (1, −3) and C (3, 2). From B to C is 2 right and 5 up. Do the same from A: D is **(−3, 2)**"
+        ]
+      },
+      {
+        "heading": "How to do it: translation and reflection",
+        "text": "A **translation** slides a shape without turning it. Left or right changes the **x** number. Up or down changes the **y** number. Right and up **add**; left and down **subtract**.\nA **reflection** flips a shape in a mirror line. Each point ends up the **same distance** from the line, on the other side.\nReflecting in the **x-axis** (the line across) changes the sign of **y**. Reflecting in the **y-axis** (the line up) changes the sign of **x**.\nThe shape stays the same size and shape.",
+        "examples": [
+          "P (6, 2) translated 3 squares left and 5 squares up: (6 − 3, 2 + 5) = **(3, 7)**",
+          "P (−2, 3) translated 5 squares right and 4 squares down: (−2 + 5, 3 − 4) = **(3, −1)**",
+          "P (4, −3) reflected in the x-axis: **(4, 3)**",
+          "P (4, −3) reflected in the y-axis: **(−4, −3)**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** Point P is at **(3, 9)** on a grid. It is translated **5 units right**, then **7 units down**, then **2 units left**. What are the coordinates of P after the three translations?",
+        "examples": [
+          "Start at (3, 9)",
+          "5 right: x goes from 3 to 8, giving (8, 9)",
+          "7 down: y goes from 9 to 2, giving (8, 2)",
+          "2 left: x goes from 8 to 6, giving **(6, 2)**",
+          "Shortcut: 5 right and 2 left is 3 right altogether, and 3 + 3 = 6 ✓"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**x comes before y.** (2, 6) and (6, 2) are different points. Go across first, then up or down.\n**Negative coordinates:** 3 left of −2 is −5, not −1. Use the axis as a number line.\n**A reflection is not a slide.** The image faces the other way. A point 2 squares from the mirror line lands 2 squares away on the other side.\n**Edges or vertices?** Edges are lines; vertices are corners.\n**Radius or diameter?** The diameter is the long one, right across the circle.",
+        "examples": [
+          "(2, 6) is 2 across and 6 up. (6, 2) is 6 across and 2 up",
+          "(−2, 5) translated 3 squares left: **(−5, 5)**",
+          "A cube has 12 edges but only 8 vertices"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 4 to 6: geometry, properties of shapes, position and direction (OGL v3.0)",
+      "Oak National Academy: Use knowledge of shape properties to sketch and identify shapes (OGL v3.0)",
+      "Oak National Academy: 3D shapes can be composed from 2D nets (OGL v3.0)",
+      "Oak National Academy: Write coordinates for already marked points in the first quadrant of a coordinate grid (OGL v3.0)",
+      "Oak National Academy: Draw and complete simple shapes by plotting positions on the full coordinate grid (OGL v3.0)",
+      "Oak National Academy: Draw and translate simple shapes on the full coordinate grid (OGL v3.0)",
+      "Oak National Academy: Reflect simple shapes in the axes on a full coordinate grid (OGL v3.0)",
+      "Oak National Academy: Solve problems involving missing coordinates (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "statistics",
@@ -160,8 +933,87 @@
       "r-table",
       "r-mean"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Complete the graph to show how many children walk to school. Use a ruler.', 'How much did the plant grow between 1st January and 1st May?', 'Use the graph to convert 5 kilograms to pounds', or 'What is the mean distance they travel to school each day?'. Pie charts often work backwards: 'Three children chose swimming. How many children did William ask altogether?'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "Charts and tables show **data**: information that has been collected.\nA **bar chart** shows amounts by the height of its bars. A **line graph** shows how something changes, usually over time. A **pie chart** is a circle cut into slices called **sectors**: the whole circle is everyone, and a bigger slice is a bigger share.\nIn a **table**, follow a row across and a column down to where they meet.\nThe **mean** is a kind of average: **mean = total ÷ how many values**.",
+        "examples": [
+          "A table shows 14 boys and 16 girls at coding club: 14 + 16 = **30 children**",
+          "Years 3, 5 and 6 have 112, 109 and 121 children. The school has 460. Year 4 is missing: 112 + 109 + 121 = 342, and 460 − 342 = **118**"
+        ]
+      },
+      {
+        "heading": "How to do it: bar charts and line graphs",
+        "text": "**First** read the title and the labels on both axes, so that you know what is being counted.\n**Then** work out the scale. Find two numbers next to each other on the axis, subtract, and divide by the number of gaps between them.\n**Next** read the value. Go from the top of the bar, or the point on the line, straight across to the scale. Use a ruler.\n**Last** do the calculation: 'how many more' means subtract, 'altogether' means add.",
+        "examples": [
+          "The axis is numbered 0, 10, 20 with 5 gaps between each pair of numbers: each small line is 10 ÷ 5 = 2",
+          "Cricket has 26 votes and tennis has 12: 26 − 12 = **14 more**",
+          "A bar that stops halfway between 20 and 30 shows **25**",
+          "The temperature was 4°C at 10:00 and 13°C at 14:00. It rose by 13 − 4 = **9 degrees**"
+        ]
+      },
+      {
+        "heading": "How to do it: conversion graphs",
+        "text": "A **conversion graph** is a straight line that changes one unit into another: pounds into dollars, or miles into kilometres.\n**First** find your amount on its axis.\n**Then** go straight to the line, and from the line straight to the other axis.\n**Last** read the value there.\nIf your amount is **off the end** of the graph, read a smaller amount that is on it, then multiply.",
+        "examples": [
+          "From 15 miles, go up to the line and across: **24 km**",
+          "From 40 km, go across to the line and down: **25 miles**",
+          "£320 is off the graph. The graph shows £32 = $40, and £320 is 10 times as much: 10 × 40 = **$400**"
+        ]
+      },
+      {
+        "heading": "How to do it: pie charts",
+        "text": "The whole circle is the **total**. Work out what fraction each slice is, then find that fraction of the total.\nA slice with a **right angle** (90°) is a quarter. Half the circle is 180°.\nWhen an angle is given, the fraction is **angle ÷ 360**: 60° is [[1/6]], 45° is [[1/8]], 120° is [[1/3]] and 36° is [[1/10]].\nWhen percentages are given, find that percentage of the total.\n**Working backwards:** if you know how many are in one slice, find one small part first, then build up to the whole.",
+        "examples": [
+          "60 children; football is half the circle: 60 ÷ 2 = **30**",
+          "200 children; cricket has a right angle: 200 ÷ 4 = **50**",
+          "72 children; tennis has an angle of 60°: [[60/360]] = [[1/6]], and 72 ÷ 6 = **12**"
+        ]
+      },
+      {
+        "heading": "How to do it: the mean",
+        "text": "**First** add up all the values.\n**Then** count how many values there are. A value of 0 still counts.\n**Last** divide the total by that count.\n**Working backwards:** if you know the mean, multiply it by the number of values to get the **total**. Then subtract the values you know to find the missing one.",
+        "examples": [
+          "Mean of 7, 12, 15 and 6: 7 + 12 + 15 + 6 = 40, and 40 ÷ 4 = **10**",
+          "Goals in five matches: 3, 0, 4, 2 and 5. Total 14, and 14 ÷ 5 = **2.8**",
+          "Distances of 1.5, 2.3, 3.1, 0.9 and 4.7 km: total 12.5, and 12.5 ÷ 5 = **2.5 km**",
+          "The mean of five numbers is 12. Four of them are 8, 15, 10 and 13. Total: 5 × 12 = 60. 8 + 15 + 10 + 13 = 46. Missing number: 60 − 46 = **14**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** Some children chose their favourite sport. In the pie chart, tennis is [[1/4]] of the circle, football is 40% and dance is [[1/5]]. The rest chose hockey. **Six** children chose hockey. How many children were asked altogether?",
+        "examples": [
+          "Change the fractions to percentages: tennis [[1/4]] = 25% and dance [[1/5]] = 20%",
+          "25% + 40% + 20% = 85%",
+          "Hockey is the rest: 100% − 85% = 15%",
+          "15% is 6 children, so 5% is 6 ÷ 3 = 2 children",
+          "100% is 20 lots of 5%: 20 × 2 = **40 children**",
+          "Check: tennis 10, football 16, dance 8, hockey 6. 10 + 16 + 8 + 6 = 40 ✓"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**Check the scale.** One small line is not always worth 1. Work it out before you read anything.\n**Between the lines:** a bar that stops halfway between two marks is worth halfway between their values.\n**Read the right thing:** the right bar, the right row, the right axis. Put a finger or a ruler on it.\n**Pie charts show shares, not numbers.** A bigger slice of a small total can be fewer than a smaller slice of a big total.\n**Mean:** divide by **how many values** there are, and count the zeros.",
+        "examples": [
+          "[[1/3]] of a tin of 18 biscuits is 6. [[1/4]] of a tin of 40 biscuits is 10. The smaller slice is more biscuits",
+          "Mean of 6, 0 and 9: 15 ÷ 3 = **5**, not 15 ÷ 2"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 3 to 6: statistics, measurement (OGL v3.0)",
+      "Oak National Academy: Use understanding of angles, fractions and percentages to interpret pie charts (OGL v3.0)",
+      "Oak National Academy: Interpret line graphs representing two variables in familiar contexts (OGL v3.0)",
+      "Oak National Academy: Interpret the scales used in graphs, including pie charts, to solve problems (OGL v3.0)",
+      "Oak National Academy: Use knowledge of measure conversions to interpret graphs and tables (OGL v3.0)",
+      "Oak National Academy: Convert between miles and kilometres and pounds and Euro (OGL v3.0)",
+      "Oak National Academy: Explain the relationship between the mean and sharing equally (OGL v3.0)",
+      "Oak National Academy: Explain how to calcluate the mean of a set of data including a value of zero (OGL v3.0)",
+      "Oak National Academy: Explain how the mean changes when the total quantity or number of values changes (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "algebra",
@@ -176,7 +1028,86 @@
       "r-sequence",
       "r-pattern"
     ],
-    "inTheTest": "TODO",
-    "learn": []
+    "inTheTest": "'Sarah uses this rule to work out how many black beads to use: black = (white × 3) + 4. Sarah uses 25 black beads to make a bracelet. How many white beads does she use?', 'The numbers in this sequence increase by the same amount each time. Write the missing numbers.', 'Write the missing numbers so that 3 × b − a = 2', or 'Complete the table to show how many of each type of coin she could have.'",
+    "learn": [
+      {
+        "heading": "What you need to know",
+        "text": "In algebra a **letter or a shape stands for a number** that you do not know yet.\nA number written next to a letter means **multiply**: 4t means 4 × t.\nA **formula** is a rule for working something out, such as cost = 5 + 3 × hours.\nAn **equation** says that two things are equal: both sides of the = sign are worth the same.\nMultiply and divide **before** you add and subtract, unless brackets tell you otherwise.\nA **sequence** is a list of numbers that follows a rule. Each number in it is a **term**.",
+        "examples": [
+          "If t = 6, then 4t = 4 × 6 = **24**",
+          "3 + 4 × 5 = 3 + 20 = **23**, but (3 + 4) × 5 = 7 × 5 = **35**"
+        ]
+      },
+      {
+        "heading": "How to do it: using a formula",
+        "text": "**First** write the formula down.\n**Then** swap each letter or word for its number. This is called **substituting**.\n**Last** calculate: multiply first, then add or subtract.\nIf you are given the **result** and need the starting number, work backwards. Undo the adding or subtracting first, then undo the multiplying.",
+        "examples": [
+          "c = 4t + 5 and t = 14: 4 × 14 = 56, then 56 + 5 = **61**",
+          "Hiring a boat costs £5 plus £3 for each hour. For 6 hours: 3 × 6 = 18, then 18 + 5 = **£23**",
+          "A taxi costs £4 plus £3 for each mile. A journey costs £25: 25 − 4 = 21, then 21 ÷ 3 = **7 miles**",
+          "a = 3 and b = 5: 4a − 3b = 12 − 15 = **−3**"
+        ]
+      },
+      {
+        "heading": "How to do it: finding the missing number",
+        "text": "Keep the balance: undo what has been done to the unknown number, one step at a time.\n**First** undo the number that is added or subtracted on its own.\n**Then** divide by the number in front of the letter.\n**Last** check by putting your answer back into the equation.",
+        "examples": [
+          "7n + 4 = 60: 60 − 4 = 56, then 56 ÷ 7 = 8, so **n = 8**. Check: 7 × 8 + 4 = 60 ✓",
+          "▲ + ▲ + 15 = 43: 43 − 15 = 28. Two ▲ make 28, so **▲ = 14**"
+        ]
+      },
+      {
+        "heading": "How to do it: two unknowns",
+        "text": "With two unknown numbers you need **two facts**.\n**A sum and a difference:** add the difference to the sum and halve it. That is the bigger number. Subtract it from the sum to get the smaller one.\n**One is a multiple of the other** (a = 3b): count equal parts. Then a + b is 4 lots of b.\n**One equation, many answers:** be **systematic**. Try a = 1, then 2, then 3… in order. Keep only the pairs where b is a whole number greater than 0.",
+        "examples": [
+          "Two numbers add up to 31 and their difference is 7: 31 + 7 = 38 and 38 ÷ 2 = 19. 31 − 19 = 12. The numbers are **19 and 12**",
+          "a = 3b and a + b = 24: 4 lots of b make 24, so **b = 6** and **a = 18**",
+          "2a + 3b = 20. Try a = 1: 3b = 18, so b = 6 ✓",
+          "a = 2: 3b = 16, no · a = 3: 3b = 14, no · a = 4: 3b = 12, so b = 4 ✓",
+          "a = 5: 3b = 10, no · a = 6: 3b = 8, no · a = 7: 3b = 6, so b = 2 ✓",
+          "a = 8 and a = 9 leave 4 and 2, which are not multiples of 3. The pairs are (1, 6), (4, 4) and (7, 2): **3 pairs**"
+        ]
+      },
+      {
+        "heading": "How to do it: sequences and patterns",
+        "text": "**First** find the **step**: subtract one term from the term after it. **Then** add the step to go forwards, or subtract it to go backwards. If the two terms you know are two steps apart, halve the gap.\n**A term far along the sequence:** the first term needs no steps, so the 10th term needs 9 steps.\n**term = first term + (position − 1) × step**\n**Is a number in the sequence?** Subtract the first term. If the step divides exactly into what is left, it is.",
+        "examples": [
+          "26, □, □, 68, 82: the step is 82 − 68 = 14. Missing: 26 + 14 = **40** and 40 + 14 = **54**",
+          "17, 11, □, −1, □: the step is 11 − 17 = −6. Missing: 11 − 6 = **5** and −1 − 6 = **−7**",
+          "1.2, □, 1.9, □, 2.6: two steps make 0.7, so one step is 0.35. Missing: **1.55** and **2.25**",
+          "A sequence starts at 8 and goes up by 6. The 12th term: 8 + 11 × 6 = 8 + 66 = **74**",
+          "4, 10, 16, 22… Is 100 in it? 100 − 4 = 96 and 96 ÷ 6 = 16 exactly: **yes**. Is 101? 97 ÷ 6 is not exact: **no**"
+        ]
+      },
+      {
+        "heading": "Worked example",
+        "text": "**Question:** Mia has some **5p** coins and some **2p** coins. She has **31p** altogether. Find all the different ways she could have this.\nBe systematic: try one 5p coin, then two, then three… Each time, see if the rest can be made from 2p coins. It can only if it is an even number.",
+        "examples": [
+          "1 five: 31 − 5 = 26p left, and 26 ÷ 2 = 13 ✓ **one 5p and thirteen 2p**",
+          "2 fives: 31 − 10 = 21p left. That is odd, so no",
+          "3 fives: 31 − 15 = 16p left, and 16 ÷ 2 = 8 ✓ **three 5p and eight 2p**",
+          "4 fives: 31 − 20 = 11p left. That is odd, so no",
+          "5 fives: 31 − 25 = 6p left, and 6 ÷ 2 = 3 ✓ **five 5p and three 2p**",
+          "6 fives: 31 − 30 = 1p left, so no. 7 fives is too much. There are **3 ways**"
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "**4t means 4 × t.** If t = 3, then 4t is 12, not 43.\n**Order:** in 4t + 5, multiply before you add. When you work backwards, undo the adding first.\n**Check:** put your answer back into the equation. Both sides must be equal.\n**Sequences:** the 10th term needs 9 steps, not 10. Check that the step is the same between **every** pair of terms.\n**Going down past zero:** keep counting. 5, then −1, then −7.\n**All the pairs:** go in order so that you miss none, and stop when the numbers no longer fit.",
+        "examples": [
+          "c = 4t + 5 with t = 3: 4 × 3 + 5 = **17** (not 43 + 5, and not 4 × 8)",
+          "Pattern 1 has 3 matchsticks and each new pattern has 4 more. Pattern 11: 3 + 10 × 4 = **43**"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum mathematics programme of study, Years 5 and 6: algebra, number sequences, order of operations (OGL v3.0)",
+      "Oak National Academy: Compare the structure of problems with one or two unknowns (OGL v3.0)",
+      "Oak National Academy: Represent and solve problems with two unknowns efficiently (OGL v3.0)",
+      "Oak National Academy: Explain how you know you have found all the possible solutions to a problem with two unknowns (OGL v3.0)",
+      "Oak National Academy: Use knowledge of the order of operations to solve equations (OGL v3.0)",
+      "Oak National Academy: Using patterns in counting sequences (OGL v3.0)",
+      "KS2 mathematics Papers 2 and 3 (reasoning) and mark schemes, 2024 to 2026 (OGL v3.0)"
+    ]
   }
 ]
