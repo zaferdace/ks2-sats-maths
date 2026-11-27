@@ -3,13 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import { GPS_ITEMS, SENTENCES } from './bank';
 import { sentencesFor } from './gps/generated';
+import { grammarTopic } from './topics';
 import { GRAMMAR_TOPIC_IDS, TENSES, type GpsItem, type GrammarTopicId, type Level } from './types';
 
 const files = import.meta.glob<{ default: unknown }>('./content/gps-items*.json', { eager: true });
 const topicsFile = Object.entries(files).find(([file]) => file.endsWith('gps-items-topics.json'))?.[1].default as GpsItem[] | undefined;
 
 /** Ready-made items a topic needs from the bank, whatever a real past paper adds later. */
-const ITEMS_NEEDED: Record<GrammarTopicId, number> = {
+const ITEMS_NEEDED: Partial<Record<GrammarTopicId, number>> = {
   'simple-present': 12,
   'simple-past': 12,
   'present-progressive': 12,
@@ -24,7 +25,32 @@ const ITEMS_NEEDED: Record<GrammarTopicId, number> = {
   determiners: 12,
   prepositions: 12,
   conjunctions: 12,
+  // Topics that take every item of their types
+  adverbs: 30,
+  pronouns: 30,
+  'sentence-types': 30,
+  'relative-clauses': 30,
+  'subject-object': 12,
+  'capital-letters': 30,
+  commas: 30,
+  apostrophes: 30,
+  'inverted-commas': 30,
+  parenthesis: 30,
+  'colons-semicolons': 30,
+  'hyphens-bullets': 30,
+  prefixes: 30,
+  suffixes: 30,
+  'word-families': 30,
+  'synonyms-antonyms': 30,
+  'formal-informal': 30,
+  'standard-english': 30,
 };
+
+/** Topics practised from annotated sentences alone have no ready-made items to count. */
+const WITH_ITEMS = GRAMMAR_TOPIC_IDS.filter((t) => ITEMS_NEEDED[t] !== undefined);
+
+/** The fourteen topics the Oak lesson quizzes were imported for. */
+const OAK_TOPICS = GRAMMAR_TOPIC_IDS.slice(0, GRAMMAR_TOPIC_IDS.indexOf('conjunctions') + 1);
 
 /** Sentences of its own that each tense needs at every level (below 12 a level borrows from the next). */
 const SENTENCES_PER_LEVEL = 16;
@@ -32,12 +58,12 @@ const SENTENCES_PER_LEVEL = 16;
 const byTopic = (topic: GrammarTopicId) => GPS_ITEMS.filter((it) => it.topic === topic);
 
 describe('grammar topic items', () => {
-  it.each(GRAMMAR_TOPIC_IDS.map((t) => [t] as const))('%s has enough ready-made items', (topic) => {
-    expect(byTopic(topic).length, topic).toBeGreaterThanOrEqual(ITEMS_NEEDED[topic]);
+  it.each(WITH_ITEMS.map((t) => [t] as const))('%s has enough ready-made items', (topic) => {
+    expect(byTopic(topic).length, topic).toBeGreaterThanOrEqual(ITEMS_NEEDED[topic]!);
   });
 
   it('asks about every topic at every level', () => {
-    const thin = GRAMMAR_TOPIC_IDS.flatMap((topic) => {
+    const thin = WITH_ITEMS.flatMap((topic) => {
       const perLevel = [1, 2, 3].map((l) => byTopic(topic).filter((it) => it.level === l).length);
       return perLevel.some((n) => n < 3) ? [`${topic}: ${perLevel.join('/')}`] : [];
     });
@@ -63,7 +89,8 @@ describe('grammar topic items', () => {
       prepositions: 'g-prepositions',
       conjunctions: 'g-conjunctions',
     };
-    const wrong = GPS_ITEMS.filter((it) => it.topic && it.type !== (expectedType[it.topic] ?? 'g-verb-forms')).map((it) => it.id);
+    const owned = (it: GpsItem) => grammarTopic(it.topic!)?.ownTypes?.includes(it.type);
+    const wrong = GPS_ITEMS.filter((it) => it.topic && !owned(it) && it.type !== (expectedType[it.topic] ?? 'g-verb-forms')).map((it) => it.id);
     expect(wrong).toEqual([]);
   });
 
@@ -96,7 +123,7 @@ describe('Oak National Academy imports', () => {
 
   it('cover modals, voice, determiners, prepositions, conjunctions and every tense', () => {
     const covered = new Set(oak.map((it) => it.topic));
-    for (const topic of GRAMMAR_TOPIC_IDS) if (topic !== 'subjunctive') expect(covered, topic).toContain(topic);
+    for (const topic of OAK_TOPICS) if (topic !== 'subjunctive') expect(covered, topic).toContain(topic);
   });
 });
 

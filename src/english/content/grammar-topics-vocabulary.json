@@ -1,0 +1,94 @@
+[
+  {
+    "id": "prefixes",
+    "title": "Prefixes",
+    "group": "vocabulary",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-prefixes"
+    ],
+    "ownTypes": [
+      "g-prefixes"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "suffixes",
+    "title": "Suffixes",
+    "group": "vocabulary",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-suffixes"
+    ],
+    "ownTypes": [
+      "g-suffixes"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "word-families",
+    "title": "Word families",
+    "group": "vocabulary",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-word-families"
+    ],
+    "ownTypes": [
+      "g-word-families"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "synonyms-antonyms",
+    "title": "Synonyms and antonyms",
+    "group": "vocabulary",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-synonyms",
+      "g-antonyms"
+    ],
+    "ownTypes": [
+      "g-synonyms",
+      "g-antonyms"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "formal-informal",
+    "title": "Formal and informal language",
+    "group": "style",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-formality"
+    ],
+    "ownTypes": [
+      "g-formality"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "standard-english",
+    "title": "Standard English",
+    "group": "style",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-standard-english"
+    ],
+    "ownTypes": [
+      "g-standard-english"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  }
+]

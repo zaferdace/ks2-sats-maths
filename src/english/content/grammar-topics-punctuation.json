@@ -1,0 +1,113 @@
+[
+  {
+    "id": "capital-letters",
+    "title": "Capital letters",
+    "group": "punctuation",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-capitals"
+    ],
+    "ownTypes": [
+      "g-capitals"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "commas",
+    "title": "Commas",
+    "group": "punctuation",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-commas"
+    ],
+    "ownTypes": [
+      "g-commas"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "apostrophes",
+    "title": "Apostrophes",
+    "group": "punctuation",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-apostrophes",
+      "g-contractions"
+    ],
+    "ownTypes": [
+      "g-apostrophes",
+      "g-contractions"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "inverted-commas",
+    "title": "Inverted commas (speech)",
+    "group": "punctuation",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-speech"
+    ],
+    "ownTypes": [
+      "g-speech"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "parenthesis",
+    "title": "Brackets, dashes and commas",
+    "group": "punctuation",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-parenthesis"
+    ],
+    "ownTypes": [
+      "g-parenthesis"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "colons-semicolons",
+    "title": "Colons and semi-colons",
+    "group": "punctuation",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-colons-semicolons"
+    ],
+    "ownTypes": [
+      "g-colons-semicolons"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "hyphens-bullets",
+    "title": "Hyphens, bullet points and ellipsis",
+    "group": "punctuation",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-hyphens",
+      "g-bullet-points",
+      "g-ellipsis"
+    ],
+    "ownTypes": [
+      "g-hyphens",
+      "g-bullet-points",
+      "g-ellipsis"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  }
+]

@@ -1,0 +1,119 @@
+[
+  {
+    "id": "nouns-adjectives",
+    "title": "Nouns and adjectives",
+    "group": "word-classes",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-find-word",
+      "g-word-class",
+      "g-noun-phrase"
+    ],
+    "targets": [
+      "noun",
+      "adj"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "adverbs",
+    "title": "Adverbs and adverbials",
+    "group": "word-classes",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-adverbials",
+      "g-find-word",
+      "g-fronted"
+    ],
+    "targets": [
+      "adv"
+    ],
+    "ownTypes": [
+      "g-adverbials"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "pronouns",
+    "title": "Pronouns",
+    "group": "word-classes",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-pronouns",
+      "g-find-word"
+    ],
+    "targets": [
+      "pron"
+    ],
+    "ownTypes": [
+      "g-pronouns"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "sentence-types",
+    "title": "Sentence types",
+    "group": "sentences",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-sentence-type",
+      "g-end-punctuation"
+    ],
+    "ownTypes": [
+      "g-end-punctuation"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "clauses",
+    "title": "Main and subordinate clauses",
+    "group": "sentences",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-clauses",
+      "g-main-clause"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "relative-clauses",
+    "title": "Relative clauses",
+    "group": "sentences",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-relative-pronouns"
+    ],
+    "ownTypes": [
+      "g-relative-pronouns"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  },
+  {
+    "id": "subject-object",
+    "title": "Subject and object",
+    "group": "sentences",
+    "blurb": "TODO",
+    "typeIds": [
+      "g-subject",
+      "g-object"
+    ],
+    "ownTypes": [
+      "g-object"
+    ],
+    "inTheTest": "TODO",
+    "learn": [],
+    "sources": []
+  }
+]

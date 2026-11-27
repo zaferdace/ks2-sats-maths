@@ -1,16 +1,22 @@
 // Grammar topics the pupil can learn and practise one at a time (the English "Topics" screen).
 // The explanations live in content/grammar-topics.json; this module says what each topic
 // practises: which question types, and which tenses or word classes within those types.
+import punctuationJson from './content/grammar-topics-punctuation.json';
+import vocabularyJson from './content/grammar-topics-vocabulary.json';
+import wordsJson from './content/grammar-topics-words.json';
 import topicsJson from './content/grammar-topics.json';
-import { GRAMMAR_TOPIC_IDS, type GrammarTopicId, type Tense } from './types';
+import { GRAMMAR_TOPIC_IDS, type GpsItemType, type GrammarTopicId, type Tense } from './types';
 
-export type TopicGroup = 'tenses' | 'verbs' | 'word-classes' | 'sentences';
+export type TopicGroup = 'tenses' | 'verbs' | 'word-classes' | 'sentences' | 'punctuation' | 'vocabulary' | 'style';
 
 export const TOPIC_GROUPS: Record<TopicGroup, string> = {
   tenses: 'Tenses',
   verbs: 'Verbs: voice, modals and the subjunctive',
   'word-classes': 'Word classes',
-  sentences: 'Joining sentences',
+  sentences: 'Sentences and clauses',
+  punctuation: 'Punctuation',
+  vocabulary: 'Vocabulary',
+  style: 'Formal and Standard English',
 };
 
 /** One block of a topic's explanation, shown in order on the topic screen. */
@@ -32,8 +38,10 @@ export interface GrammarTopic {
   typeIds: string[];
   /** For g-tense questions: only sentences in these tenses. */
   tenses?: Tense[];
-  /** For g-find-word questions: only these word classes. */
-  targets?: ('det' | 'prep' | 'conj' | 'modal')[];
+  /** For g-find-word and g-word-class questions: only these word classes. */
+  targets?: ('noun' | 'adj' | 'adv' | 'pron' | 'det' | 'prep' | 'conj' | 'modal')[];
+  /** Ready-made items of these types all belong to this topic, without being tagged one by one. */
+  ownTypes?: GpsItemType[];
   /** How the real test asks about it: one or two sentences. */
   inTheTest: string;
   learn: LearnBlock[];
@@ -41,7 +49,16 @@ export interface GrammarTopic {
   sources?: string[];
 }
 
-export const GRAMMAR_TOPICS: readonly GrammarTopic[] = topicsJson as GrammarTopic[];
+const ORDER = new Map<string, number>(GRAMMAR_TOPIC_IDS.map((id, i) => [id, i]));
+
+/** Every topic, in GRAMMAR_TOPIC_IDS order, whichever content file it is written in. */
+export const GRAMMAR_TOPICS: readonly GrammarTopic[] = ([...topicsJson, ...wordsJson, ...punctuationJson, ...vocabularyJson] as GrammarTopic[]).sort(
+  (a, b) => (ORDER.get(a.id) ?? 99) - (ORDER.get(b.id) ?? 99),
+);
+
+const TYPE_OWNER = new Map<string, GrammarTopicId>(GRAMMAR_TOPICS.flatMap((t) => (t.ownTypes ?? []).map((type) => [type, t.id] as const)));
+/** The topic that takes every ready-made item of this type, if one does. */
+export const topicOfType = (type: string): GrammarTopicId | undefined => TYPE_OWNER.get(type);
 
 const BY_ID = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
 export const grammarTopic = (id: string): GrammarTopic | undefined => BY_ID.get(id as GrammarTopicId);

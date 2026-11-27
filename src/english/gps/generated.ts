@@ -102,8 +102,10 @@ const askableWord =
     return target !== null && !isPossessive(w) && (level > 1 || EASY_CLASSES.includes(target));
   };
 
-function wordClass(rng: Rng, level: Level): ItemQuestion | null {
-  const askable = askableWord(level);
+function wordClass(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
+  const atLevel = askableWord(level);
+  // A topic practice underlines only words of its own classes.
+  const askable = (t: [string, Tag]) => atLevel(t) && (!focus?.targets?.length || focus.targets.includes(targetOf(t[1])!));
   const candidates = pool(level, (s) => s.tokens.some(askable));
   if (!candidates.length) return null;
   const s = rng.pick(candidates);

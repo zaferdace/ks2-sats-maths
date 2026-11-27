@@ -135,6 +135,31 @@ export const GRAMMAR_TOPIC_IDS = [
   'determiners',
   'prepositions',
   'conjunctions',
+  // Word classes
+  'nouns-adjectives',
+  'adverbs',
+  'pronouns',
+  // Sentences and clauses
+  'sentence-types',
+  'clauses',
+  'relative-clauses',
+  'subject-object',
+  // Punctuation
+  'capital-letters',
+  'commas',
+  'apostrophes',
+  'inverted-commas',
+  'parenthesis',
+  'colons-semicolons',
+  'hyphens-bullets',
+  // Vocabulary
+  'prefixes',
+  'suffixes',
+  'word-families',
+  'synonyms-antonyms',
+  // Formal and Standard English
+  'formal-informal',
+  'standard-english',
 ] as const;
 export type GrammarTopicId = (typeof GRAMMAR_TOPIC_IDS)[number];
 
