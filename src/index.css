@@ -2817,6 +2817,12 @@ svg.flag-mark,
   margin: 0;
 }
 
+/* A worked solution is several lines: give it the whole row, under the answer. */
+.explain-steps {
+  flex: 1 0 100%;
+  line-height: 1.6;
+}
+
 .explain .explain-title {
   display: block;
   font-size: 13px;

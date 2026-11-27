@@ -358,7 +358,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
                       </button>
                     )}
                     {!right && isItem(q) && q.explain && (
-                      <div className="explain">
+                      <div className={q.format === 'reasoning' ? 'explain explain-steps' : 'explain'}>
                         {q.format === 'reasoning' && <strong className="explain-title">How to work it out</strong>}
                         <RichText text={q.explain} />
                       </div>
