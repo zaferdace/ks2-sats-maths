@@ -1,1 +1,4374 @@
-[]
+[
+  {
+    "id": "rp-2024-2-02",
+    "typeId": "r-money",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "This table shows the cost of fruit at a school cafeteria."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Fruit",
+          "Cost for one"
+        ],
+        "rows": [
+          [
+            "banana",
+            "12p"
+          ],
+          [
+            "plum",
+            "23p"
+          ],
+          [
+            "apple",
+            "32p"
+          ],
+          [
+            "pear",
+            "38p"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "Amir buys two pieces of fruit.\nHe pays with a £2 coin.\nHe gets £1.50 change.\nTick the **two** pieces of fruit that Amir buys."
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "banana",
+        "plum",
+        "apple",
+        "pear"
+      ],
+      "pick": 2
+    },
+    "answer": "0,3",
+    "explain": "£2 − £1.50 = 50p, so the two pieces of fruit cost 50p altogether.\nLook for two prices that add up to 50p.\n12p + 38p = 50p, so Amir buys the **banana** and the **pear**.",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "2"
+    }
+  },
+  {
+    "id": "rp-2024-2-04",
+    "typeId": "r-sequence",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "The numbers in this sequence increase by the same amount each time.\nWrite the missing numbers."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "sequence",
+      "boxes": [
+        {
+          "negative": true
+        },
+        {
+          "negative": true
+        }
+      ],
+      "tokens": [
+        "−11",
+        null,
+        "1",
+        "7",
+        null,
+        "19"
+      ]
+    },
+    "answer": "-5/1;13/1",
+    "explain": "From 1 to 7 is 6, so the numbers go up by 6 each time.\n−11 + 6 = **−5**\n7 + 6 = **13**",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "4"
+    }
+  },
+  {
+    "id": "rp-2024-2-05",
+    "typeId": "r-missing-digits",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the three missing digits to make this multiplication correct."
+      },
+      {
+        "b": "column",
+        "op": "×",
+        "rows": [
+          "A5B",
+          "3"
+        ],
+        "total": "7C2"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C"
+        }
+      ]
+    },
+    "answer": "2/1;4/1;6/1",
+    "explain": "Ones: B × 3 ends in 2, so B = **4** (4 × 3 = 12, carry 1).\nTens: 5 × 3 + 1 = 16, so C = **6** (carry 1).\nHundreds: A × 3 + 1 = 7, so A = **2** (check: 254 × 3 = 762)",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "5"
+    }
+  },
+  {
+    "id": "rp-2024-2-06",
+    "typeId": "r-digit-value",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Olivia is thinking of a number.\n“My number\n• is greater than 236\n• is less than 245\n• has a 3 in the tens’ place\n• is an even number”\nWhat number is Olivia thinking of?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "238/1",
+    "explain": "The number is between 236 and 245: 237, 238, 239, 240, 241, 242, 243 or 244\nA 3 in the tens’ place leaves 237, 238 and 239\nThe only even one is **238**",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "6"
+    }
+  },
+  {
+    "id": "rp-2024-2-07",
+    "typeId": "r-multistep",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "A box holds 40 packets of envelopes.\nEach packet holds 25 envelopes.\nHow many **envelopes** does the box hold?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "1000/1",
+    "explain": "Multiply the number of packets by the envelopes in each packet.\n4 × 25 = 100\n40 × 25 = **1,000** envelopes",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "7"
+    }
+  },
+  {
+    "id": "rp-2024-2-09",
+    "typeId": "r-decimal-context",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "**4 ÷ 10**  **40 ÷ 10**\n**4 ÷ 100**  **40 ÷ 100**\nTwo of these calculations have the same answer.\nWrite this answer as a **decimal**."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "2/5",
+    "explain": "4 ÷ 10 = 0.4 and 40 ÷ 10 = 4\n4 ÷ 100 = 0.04 and 40 ÷ 100 = 0.4\n4 ÷ 10 and 40 ÷ 100 are both **0.4**",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "9"
+    }
+  },
+  {
+    "id": "rp-2024-2-10",
+    "typeId": "r-factors",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the two **prime** numbers that have a difference of 2"
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "15",
+        "17",
+        "19",
+        "21",
+        "23",
+        "25"
+      ],
+      "pick": 2
+    },
+    "answer": "1,2",
+    "explain": "15, 21 and 25 are not prime: 15 = 3 × 5, 21 = 3 × 7 and 25 = 5 × 5\nThe prime numbers are 17, 19 and 23\n19 − 17 = 2, so the answer is **17** and **19**.",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "10"
+    }
+  },
+  {
+    "id": "rp-2024-2-11",
+    "typeId": "r-table",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "This table shows the number of children and adults at a childcare centre.\nComplete the table to make it correct.\nThe first row has been done for you."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Age in years",
+          "Number of children",
+          "Number of adults",
+          "Number of children per adult"
+        ],
+        "rows": [
+          [
+            "1 and under",
+            "12",
+            "4",
+            "3"
+          ],
+          [
+            "2 or 3",
+            "20",
+            "A",
+            "4"
+          ],
+          [
+            "4 or 5",
+            "B",
+            "3",
+            "8"
+          ]
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ]
+    },
+    "answer": "5/1;24/1",
+    "explain": "Number of children ÷ number of adults = children per adult (12 ÷ 4 = 3).\nA: 20 ÷ 4 = **5** adults\nB: 3 × 8 = **24** children",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "11"
+    }
+  },
+  {
+    "id": "rp-2024-2-13",
+    "typeId": "r-shapes",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Match the name of each 3-D shape to its number of vertices.\n**9**  **8**  **6**  **5**"
+      },
+      {
+        "b": "table",
+        "head": [
+          "Name of 3-D shape",
+          "Number of vertices"
+        ],
+        "rows": [
+          [
+            "cube",
+            "A"
+          ],
+          [
+            "square-based pyramid",
+            "B"
+          ],
+          [
+            "triangular-based prism",
+            "C"
+          ],
+          [
+            "octagonal-based pyramid",
+            "D"
+          ]
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C"
+        },
+        {
+          "label": "D"
+        }
+      ]
+    },
+    "answer": "8/1;5/1;6/1;9/1",
+    "explain": "A: a cube has 4 vertices on the top and 4 on the bottom: **8**\nB and D: a pyramid has the corners of its base and 1 more at the top: 4 + 1 = **5** and 8 + 1 = **9**\nC: a triangular prism has 2 triangles: 3 + 3 = **6** vertices.",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "13"
+    }
+  },
+  {
+    "id": "rp-2024-2-14",
+    "typeId": "r-fraction-context",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "A class votes for a captain.\nThree-quarters of the class vote for Sam.\nThe remaining 7 pupils vote for Alex.\nHow many pupils are in the class?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "28/1",
+    "explain": "Three-quarters vote for Sam, so one-quarter vote for Alex.\nOne-quarter of the class is 7 pupils.\n7 × 4 = **28** pupils",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "14"
+    }
+  },
+  {
+    "id": "rp-2024-2-15",
+    "typeId": "r-decimal-context",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing number to make this **multiplication** correct.\n**3.207 × 100 = □ × 10**"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "3207/100",
+    "explain": "3.207 × 100 = 320.7\nThe missing number × 10 = 320.7\n320.7 ÷ 10 = **32.07**",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "15"
+    }
+  },
+  {
+    "id": "rp-2024-2-16",
+    "typeId": "r-digit-value",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here is a number.\n**9,658,214**\nTick **true** or **false** for each statement."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "The digit 5 represents 50,000",
+        "The value of the digit 9 is nine hundred thousands.",
+        "The digit 6 represents 6 millions.",
+        "The value of the digit 2 is twenty tens."
+      ]
+    },
+    "answer": "1,0,0,1",
+    "explain": "9,658,214 is 9 millions, 6 hundred thousands, 5 ten thousands, 8 thousands, 2 hundreds, 1 ten and 4 ones.\nThe 9 is nine millions and the 6 is 600,000, so those two statements are false.\nThe 5 is 50,000 and the 2 is 200, which is twenty tens: **these two statements are true**.",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "16"
+    }
+  },
+  {
+    "id": "rp-2024-2-17",
+    "typeId": "r-money",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Chen buys these four items."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Item",
+          "Mass",
+          "Price"
+        ],
+        "rows": [
+          [
+            "Apples",
+            "670 grams",
+            "£1.50"
+          ],
+          [
+            "Bread",
+            "400 grams",
+            "£0.70"
+          ],
+          [
+            "Butter",
+            "500 grams",
+            "?"
+          ],
+          [
+            "Cereal",
+            "750 grams",
+            "£1.45"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "Chen pays for the four items with a £10 note. The price of the butter is not shown.\nShe receives £3.85 change.\nWhat is the price of the **butter**?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "5/2",
+    "explain": "£10.00 − £3.85 = £6.15, so the four items cost £6.15 altogether.\n£1.50 + £0.70 + £1.45 = £3.65 for the apples, bread and cereal.\n£6.15 − £3.65 = **£2.50** for the butter",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "17"
+    }
+  },
+  {
+    "id": "rp-2024-2-19",
+    "typeId": "r-multistep",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "A hall has 1,250 seats.\nAt 7 pm, 880 seats are filled.\nAt 8 pm, there are 40 empty seats.\nHow many seats were filled between 7 pm and 8 pm?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "seats"
+        }
+      ]
+    },
+    "answer": "330/1",
+    "explain": "At 8 pm, 1,250 − 40 = 1,210 seats are filled.\nAt 7 pm, 880 seats were filled.\n1,210 − 880 = **330** seats",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "19"
+    }
+  },
+  {
+    "id": "rp-2024-2-20",
+    "typeId": "r-time",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Each day, a school has\n• break from 10:15 am to 10:30 am\n• lunchtime from 12:40 pm to 1:30 pm.\nWhat is the **total** time the school has for breaks and lunchtime in a 5-day week?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "hours"
+        },
+        {
+          "suffix": "minutes"
+        }
+      ]
+    },
+    "answer": "5/1;25/1",
+    "explain": "Break is 15 minutes and lunchtime is 50 minutes: 15 + 50 = 65 minutes each day.\n65 × 5 = 325 minutes in a week.\n325 minutes = 300 minutes + 25 minutes = **5** hours **25** minutes",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "20"
+    }
+  },
+  {
+    "id": "rp-2024-2-22",
+    "typeId": "r-mean",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "This table shows the distance that five friends travel to school each day."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Name",
+          "Distance (km)"
+        ],
+        "rows": [
+          [
+            "Amina",
+            "1.8"
+          ],
+          [
+            "William",
+            "2.4"
+          ],
+          [
+            "Layla",
+            "3.2"
+          ],
+          [
+            "Chen",
+            "1.6"
+          ],
+          [
+            "Dev",
+            "4.5"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "What is the **mean** distance they travel to school each day?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "km",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "27/10",
+    "explain": "Add the five distances: 1.8 + 2.4 + 3.2 + 1.6 + 4.5 = 13.5\nDivide by the number of friends: 13.5 ÷ 5 = **2.7** km",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "22"
+    }
+  },
+  {
+    "id": "rp-2024-2-23",
+    "typeId": "r-remainders",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Mrs Mills has **940** seeds to plant into trays.\nShe plants **12** seeds in each tray.\nThe last tray is not full.\nWhat **fraction** of the last tray is filled?"
+      }
+    ],
+    "input": {
+      "kind": "fraction"
+    },
+    "answer": "1/3",
+    "explain": "940 ÷ 12 = 78 remainder 4, so 78 trays are full and 4 seeds go in the last tray.\nThe last tray has 4 of its 12 spaces filled.\n[[4/12]] = **[[1/3]]**",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "23"
+    }
+  },
+  {
+    "id": "rp-2024-2-24",
+    "typeId": "r-factors",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are four numbers.\n**40**  **60**  **64**  **100**\nUse each number **once** to complete these statements.\n**A** is a square number.\n**B** is a cube number.\n**C** is a common multiple of **4** and **5**\n**D** is a common factor of **80** and **120**"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C"
+        },
+        {
+          "label": "D"
+        }
+      ]
+    },
+    "answer": "100/1;64/1;60/1;40/1",
+    "explain": "64 is the only cube number (4 × 4 × 4), so B = **64** and the square number is A = **100** (10 × 10).\nOf 40 and 60, only 40 is a factor of both 80 and 120, so D = **40**\nThat leaves C = **60**, a multiple of 4 and of 5",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "24"
+    }
+  },
+  {
+    "id": "rp-2024-2-25",
+    "typeId": "r-formula",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing numbers so that **3 × b − a = 2**"
+      },
+      {
+        "b": "table",
+        "head": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            "?",
+            "2"
+          ],
+          [
+            "13",
+            "?"
+          ]
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "label": "a"
+        },
+        {
+          "label": "b"
+        }
+      ]
+    },
+    "answer": "4/1;5/1",
+    "explain": "First row: 3 × 2 − a = 2, so 6 − a = 2 and a = **4**\nSecond row: 3 × b − 13 = 2, so 3 × b = 15\nb = 15 ÷ 3 = **5**",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "25"
+    }
+  },
+  {
+    "id": "rp-2024-2-26",
+    "typeId": "r-transform",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are 3 translations on a coordinate grid.\nTick the translations that are **four units to the left**.\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "from (0, 2) to (4, 2)",
+        "from (6, 8) to (2, 8)",
+        "from (−3, 5) to (−7, 5)"
+      ]
+    },
+    "answer": "0,1,1",
+    "explain": "Moving left makes the x-coordinate 4 smaller. The y-coordinate stays the same.\nFrom 0 to 4 the x-coordinate gets bigger, so that one moves right.\n6 − 4 = 2 and −3 − 4 = −7, so **(6, 8) to (2, 8)** and **(−3, 5) to (−7, 5)** are four units to the left.",
+    "source": {
+      "year": 2024,
+      "paper": 2,
+      "question": "26"
+    }
+  },
+  {
+    "id": "rp-2024-3-02",
+    "typeId": "r-negative",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "The temperature in a freezer is −40°C.\nThe temperature increases by 10°C.\nWhat is the new temperature?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "°C",
+          "negative": true
+        }
+      ]
+    },
+    "answer": "-30/1",
+    "explain": "The temperature goes up, so count up 10 from −40\n−40 + 10 = **−30**°C",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "2"
+    }
+  },
+  {
+    "id": "rp-2024-3-03",
+    "typeId": "r-money",
+    "difficulty": 1,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Jack buys milk and orange juice from a shop."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Item",
+          "Price"
+        ],
+        "rows": [
+          [
+            "milk",
+            "£1.45"
+          ],
+          [
+            "orange juice",
+            "£2.40"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "He pays with a £5 note.\nHow much **change** does Jack get?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "23/20",
+    "explain": "£1.45 + £2.40 = £3.85 for the milk and the orange juice.\n£5.00 − £3.85 = **£1.15** change",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "3"
+    }
+  },
+  {
+    "id": "rp-2024-3-04",
+    "typeId": "r-rounding",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "The diameter of the Moon is 3,476 kilometres.\nWhat is this diameter to the **nearest hundred** kilometres?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "km"
+        }
+      ]
+    },
+    "answer": "3500/1",
+    "explain": "3,476 is between 3,400 and 3,500\nThe tens digit is 7, so round up.\n3,476 rounds to **3,500** km",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "4"
+    }
+  },
+  {
+    "id": "rp-2024-3-05",
+    "typeId": "r-roman",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Match each of these Roman numerals to the correct number.\nOne has been done for you: **CVI** is **106**\n**1110**  **590**  **571**"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "DXC",
+          "plain": true
+        },
+        {
+          "label": "DLXXI",
+          "plain": true
+        },
+        {
+          "label": "MCX",
+          "plain": true
+        }
+      ]
+    },
+    "answer": "590/1;571/1;1110/1",
+    "explain": "M = 1,000, D = 500, C = 100, L = 50, X = 10 and I = 1\nDXC = 500 + (100 − 10) = **590**\nDLXXI = 500 + 50 + 10 + 10 + 1 = **571**\nMCX = 1,000 + 100 + 10 = **1110**",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "5"
+    }
+  },
+  {
+    "id": "rp-2024-3-06a",
+    "typeId": "r-compare-fractions",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Match this fraction to its equivalent simplified fraction.\n[[12/20]]\nTick **one**."
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "[[4/5]]",
+        "[[2/3]]",
+        "[[3/5]]",
+        "[[3/4]]"
+      ],
+      "pick": 1
+    },
+    "answer": "2",
+    "explain": "Divide the top and the bottom by the same number.\n12 ÷ 4 = 3 and 20 ÷ 4 = 5\n[[12/20]] = **[[3/5]]**",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "6a"
+    }
+  },
+  {
+    "id": "rp-2024-3-06b",
+    "typeId": "r-compare-fractions",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Match this fraction to its equivalent simplified fraction.\n[[12/15]]\nTick **one**."
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "[[4/5]]",
+        "[[2/3]]",
+        "[[3/5]]",
+        "[[3/4]]"
+      ],
+      "pick": 1
+    },
+    "answer": "0",
+    "explain": "Divide the top and the bottom by the same number.\n12 ÷ 3 = 4 and 15 ÷ 3 = 5\n[[12/15]] = **[[4/5]]**",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "6b"
+    }
+  },
+  {
+    "id": "rp-2024-3-06c",
+    "typeId": "r-compare-fractions",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Match this fraction to its equivalent simplified fraction.\n[[12/16]]\nTick **one**."
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "[[4/5]]",
+        "[[2/3]]",
+        "[[3/5]]",
+        "[[3/4]]"
+      ],
+      "pick": 1
+    },
+    "answer": "3",
+    "explain": "Divide the top and the bottom by the same number.\n12 ÷ 4 = 3 and 16 ÷ 4 = 4\n[[12/16]] = **[[3/4]]**",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "6c"
+    }
+  },
+  {
+    "id": "rp-2024-3-07",
+    "typeId": "r-inverse",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Emma thinks of a number. She says,\n“I multiply by 2\nI add 11\nI divide by 3\nMy answer is 9”\nWhat number did Emma think of?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "8/1",
+    "explain": "Work backwards, doing the opposite each time.\n9 × 3 = 27\n27 − 11 = 16\n16 ÷ 2 = **8**",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "7"
+    }
+  },
+  {
+    "id": "rp-2024-3-09",
+    "typeId": "r-time-units",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing numbers in the table."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Number of weeks",
+          "Number of days"
+        ],
+        "rows": [
+          [
+            "1",
+            "7"
+          ],
+          [
+            "2",
+            "14"
+          ],
+          [
+            "4",
+            "28"
+          ],
+          [
+            "6",
+            "A"
+          ],
+          [
+            "10",
+            "B"
+          ],
+          [
+            "C",
+            "105"
+          ]
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C"
+        }
+      ]
+    },
+    "answer": "42/1;70/1;15/1",
+    "explain": "There are 7 days in a week, so multiply the weeks by 7\nA: 6 × 7 = **42** days\nB: 10 × 7 = **70** days\nC: 105 ÷ 7 = **15** weeks",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "9"
+    }
+  },
+  {
+    "id": "rp-2024-3-11",
+    "typeId": "r-missing-digits",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing digits to make this **subtraction** correct."
+      },
+      {
+        "b": "column",
+        "op": "−",
+        "rows": [
+          "57A",
+          "3B5"
+        ],
+        "total": "C68"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C"
+        }
+      ]
+    },
+    "answer": "3/1;0/1;2/1",
+    "explain": "Ones: A − 5 ends in 8, so it is 13 − 5 = 8 and A = **3** (exchange 1 ten).\nTens: 7 − 1 = 6, and 6 − B = 6, so B = **0**\nHundreds: 5 − 3 = 2, so C = **2** (check: 573 − 305 = 268)",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "11"
+    }
+  },
+  {
+    "id": "rp-2024-3-12",
+    "typeId": "r-compare-fractions",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are four fractions.\nWrite the fractions in order starting with the least."
+      }
+    ],
+    "input": {
+      "kind": "order",
+      "items": [
+        "[[7/8]]",
+        "[[1/5]]",
+        "[[3/4]]",
+        "[[8/10]]"
+      ],
+      "first": "least"
+    },
+    "answer": "1,2,3,0",
+    "explain": "Change them to decimals to compare.\n[[1/5]] = 0.2, [[3/4]] = 0.75, [[8/10]] = 0.8 and [[7/8]] = 0.875\nIn order: **[[1/5]], [[3/4]], [[8/10]], [[7/8]]**",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "12"
+    }
+  },
+  {
+    "id": "rp-2024-3-13",
+    "typeId": "r-multistep",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "There are 20 boxes on a truck.\nThe boxes are in 4 different sizes."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Mass of one box",
+          "Number of these boxes"
+        ],
+        "rows": [
+          [
+            "4 kg",
+            "8"
+          ],
+          [
+            "2.5 kg",
+            "6"
+          ],
+          [
+            "13 kg",
+            "2"
+          ],
+          [
+            "6.5 kg",
+            "4"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "What is the **total mass** of the 20 boxes on the truck?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "kg",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "99/1",
+    "explain": "8 × 4 kg = 32 kg and 6 × 2.5 kg = 15 kg\n2 × 13 kg = 26 kg and 4 × 6.5 kg = 26 kg\n32 + 15 + 26 + 26 = **99** kg",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "13"
+    }
+  },
+  {
+    "id": "rp-2024-3-15",
+    "typeId": "r-percent-context",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "35% of the 680 pupils at a school have a pet dog.\n159 of the pupils who have a pet dog are boys.\nHow many of the pupils who have a pet dog are girls?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "79/1",
+    "explain": "10% of 680 = 68, so 30% = 204 and 5% = 34\n35% of 680 = 204 + 34 = 238 pupils have a pet dog.\n238 − 159 = **79** girls",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "15"
+    }
+  },
+  {
+    "id": "rp-2024-3-17",
+    "typeId": "r-factors",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the numbers that are factors of both 54 **and** 72\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "2",
+        "3",
+        "4",
+        "8",
+        "9"
+      ]
+    },
+    "answer": "1,1,0,0,1",
+    "explain": "A factor divides exactly, with nothing left over.\n4 and 8 divide into 72 but not into 54\n**2, 3 and 9** divide into both: 54 = 2 × 27 = 3 × 18 = 9 × 6 and 72 = 2 × 36 = 3 × 24 = 9 × 8",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "17"
+    }
+  },
+  {
+    "id": "rp-2024-3-18",
+    "typeId": "r-multistep",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Layla wants to buy a camera that costs £65\nFor the first 10 weeks, she saves £2 each week.\nThen she saves £3 each week.\nHow many weeks **altogether** does it take Layla to save £65?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "weeks"
+        }
+      ]
+    },
+    "answer": "25/1",
+    "explain": "In the first 10 weeks she saves 10 × £2 = £20\nShe still needs £65 − £20 = £45\n£45 ÷ £3 = 15 more weeks\n10 + 15 = **25** weeks",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "18"
+    }
+  },
+  {
+    "id": "rp-2024-3-19",
+    "typeId": "r-missing-digits",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Complete this division.\n**436A ÷ 12 = B64 r 1**\n**A** and **B** are missing digits."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ]
+    },
+    "answer": "9/1;3/1",
+    "explain": "12 × 300 = 3,600 and 12 × 400 = 4,800, so the answer is in the 300s: B = **3**\n364 × 12 = 4,368\nAdd the remainder: 4,368 + 1 = 4,369, so A = **9**",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "19"
+    }
+  },
+  {
+    "id": "rp-2024-3-20",
+    "typeId": "r-angle-types",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are four shapes on a grid."
+      },
+      {
+        "b": "text",
+        "text": "Shape **A**"
+      },
+      {
+        "b": "grid",
+        "cols": 4,
+        "rows": 4,
+        "shaded": [],
+        "shape": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "Shape **B**"
+      },
+      {
+        "b": "grid",
+        "cols": 6,
+        "rows": 4,
+        "shaded": [],
+        "shape": [
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "Shape **C**"
+      },
+      {
+        "b": "grid",
+        "cols": 6,
+        "rows": 4,
+        "shaded": [],
+        "shape": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "Shape **D**"
+      },
+      {
+        "b": "grid",
+        "cols": 8,
+        "rows": 3,
+        "shaded": [],
+        "shape": [
+          [
+            1,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "Tick **all** the shapes that have **only two** acute angles.\nTick **true** or **false** for each shape."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "Shape A",
+        "Shape B",
+        "Shape C",
+        "Shape D"
+      ]
+    },
+    "answer": "0,1,1,1",
+    "explain": "An acute angle is smaller than a right angle.\nA has 3 acute angles. B has 2 acute angles and 2 obtuse angles.\nC has 2 acute angles and a right angle. D has 2 acute angles and an obtuse angle.\nSo **B, C and D** have only two acute angles.",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "20"
+    }
+  },
+  {
+    "id": "rp-2024-3-22a",
+    "typeId": "r-formula",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Sarah makes jewellery using black and white beads.\nShe uses this rule to work out how many black beads to use.\n**black = (white × 3) + 4**\nSarah uses 12 **white** beads to make a necklace.\nHow many black beads does she use?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "40/1",
+    "explain": "Put 12 in place of white in the rule.\n12 × 3 = 36\n36 + 4 = **40** black beads",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "22a"
+    }
+  },
+  {
+    "id": "rp-2024-3-22b",
+    "typeId": "r-formula",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Sarah makes jewellery using black and white beads.\nShe uses this rule to work out how many black beads to use.\n**black = (white × 3) + 4**\nSarah uses 25 **black** beads to make a bracelet.\nHow many white beads does she use?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "7/1",
+    "explain": "Work backwards through the rule.\n25 − 4 = 21\n21 ÷ 3 = **7** white beads",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "22b"
+    }
+  },
+  {
+    "id": "rp-2024-3-23",
+    "typeId": "r-shapes",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Complete the table."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Name of 3-D shape",
+          "Number of faces"
+        ],
+        "rows": [
+          [
+            "cube",
+            "A"
+          ],
+          [
+            "pentagonal prism",
+            "B"
+          ],
+          [
+            "triangular-based pyramid",
+            "C"
+          ]
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C"
+        }
+      ]
+    },
+    "answer": "6/1;7/1;4/1",
+    "explain": "A cube has **6** square faces.\nA pentagonal prism has 2 pentagons and 5 rectangles: 2 + 5 = **7** faces.\nA triangular-based pyramid has 1 base and 3 more triangles: 1 + 3 = **4** faces.",
+    "source": {
+      "year": 2024,
+      "paper": 3,
+      "question": "23"
+    }
+  },
+  {
+    "id": "rp-2025-2-02a",
+    "typeId": "r-digit-value",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing number."
+      },
+      {
+        "b": "table",
+        "head": [
+          "",
+          "Add 1,000 →",
+          "",
+          "",
+          ""
+        ],
+        "rows": [
+          [
+            "Add 100 ↓",
+            "?",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "5,350",
+            "6,350",
+            "",
+            ""
+          ],
+          [
+            "",
+            "5,450",
+            "6,450",
+            "7,450",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "7,550",
+            ""
+          ]
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "5250/1",
+    "explain": "Going down adds 100, so the number above 5,350 is 100 less.\n5,350 − 100 = **5,250**",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "2a"
+    }
+  },
+  {
+    "id": "rp-2025-2-02b",
+    "typeId": "r-digit-value",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing number."
+      },
+      {
+        "b": "table",
+        "head": [
+          "",
+          "Add 1,000 →",
+          "",
+          "",
+          ""
+        ],
+        "rows": [
+          [
+            "Add 100 ↓",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "5,350",
+            "6,350",
+            "",
+            ""
+          ],
+          [
+            "",
+            "5,450",
+            "6,450",
+            "7,450",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "7,550",
+            "?"
+          ]
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "8550/1",
+    "explain": "Going across adds 1,000, so the number to the right of 7,550 is 1,000 more.\n7,550 + 1,000 = **8,550**",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "2b"
+    }
+  },
+  {
+    "id": "rp-2025-2-03",
+    "typeId": "r-money",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "**Layla’s money:** £2, 50p, 20p\n**Adam’s money:** 50p, 50p, 50p, 20p, 20p\nHow much **more** money does Layla have than Adam?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "p"
+        }
+      ]
+    },
+    "answer": "80/1",
+    "explain": "Layla has £2 + 50p + 20p = £2.70\nAdam has 50p + 50p + 50p + 20p + 20p = £1.90\n£2.70 − £1.90 = **80**p",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "3"
+    }
+  },
+  {
+    "id": "rp-2025-2-04",
+    "typeId": "r-coordinates",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "coords",
+        "min": 0,
+        "max": 10,
+        "points": [
+          {
+            "label": "A",
+            "x": 0,
+            "y": 3
+          },
+          {
+            "label": "B",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "label": "C",
+            "x": 8,
+            "y": 8
+          },
+          {
+            "label": "D",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "label": "",
+            "x": 0,
+            "y": 3
+          }
+        ],
+        "join": true
+      },
+      {
+        "b": "text",
+        "text": "Match each point to its coordinates.\nTap the coordinates in order: **A** first, then **B**, **C** and **D**."
+      }
+    ],
+    "input": {
+      "kind": "order",
+      "items": [
+        "(6, 2)",
+        "(2, 6)",
+        "(0, 3)",
+        "(8, 8)"
+      ],
+      "first": "the coordinates of A"
+    },
+    "answer": "2,1,3,0",
+    "explain": "Read across (x) first, then up (y).\nA is at **(0, 3)** and B is at **(2, 6)**\nC is at **(8, 8)** and D is at **(6, 2)**",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "4"
+    }
+  },
+  {
+    "id": "rp-2025-2-05",
+    "typeId": "r-factors",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Olivia counts in eights, starting at zero.\nTick **all** the numbers Olivia should say.\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "24",
+        "42",
+        "78",
+        "112"
+      ]
+    },
+    "answer": "1,0,0,1",
+    "explain": "Olivia says the multiples of 8: 8, 16, 24, 32, 40, 48, …\n42 is between 40 and 48, and 78 is between 72 and 80, so she does not say them.\n24 = 3 × 8 and 112 = 14 × 8, so she says **24** and **112**",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "5"
+    }
+  },
+  {
+    "id": "rp-2025-2-06a",
+    "typeId": "r-digit-value",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "**5,639,728**\nWhich digit is in the **hundred thousands** place?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "6/1",
+    "explain": "5,639,728 has 5 millions, 6 hundred thousands, 3 ten thousands and 9 thousands.\nThe digit in the hundred thousands place is **6**",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "6a"
+    }
+  },
+  {
+    "id": "rp-2025-2-06b",
+    "typeId": "r-digit-value",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "**5,639,728**\nWhat is **two thousand more** than 5,639,728?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "5641728/1",
+    "explain": "5,639,728 has 39 thousands.\n39 thousands + 2 thousands = 41 thousands\n5,639,728 + 2,000 = **5,641,728**",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "6b"
+    }
+  },
+  {
+    "id": "rp-2025-2-07a",
+    "typeId": "r-conversion-graph",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here is a graph for converting kilograms and pounds."
+      },
+      {
+        "b": "line",
+        "title": "Kilograms and pounds",
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        "values": [
+          0,
+          0.45454545454545453,
+          0.9090909090909091,
+          1.3636363636363635,
+          1.8181818181818181,
+          2.272727272727273,
+          2.727272727272727,
+          3.1818181818181817,
+          3.6363636363636362,
+          4.090909090909091,
+          4.545454545454546,
+          5,
+          5.454545454545454
+        ],
+        "axis": "kilograms",
+        "min": 0,
+        "max": 7,
+        "step": 1,
+        "xAxis": "pounds",
+        "dots": false
+      },
+      {
+        "b": "text",
+        "text": "Use the graph to convert 5 kilograms to pounds."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "pounds"
+        }
+      ]
+    },
+    "answer": "11/1",
+    "explain": "Find 5 on the kilograms axis and go across to the line.\nGo straight down to the pounds axis.\n5 kilograms = **11** pounds",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "7a"
+    }
+  },
+  {
+    "id": "rp-2025-2-07b",
+    "typeId": "r-conversion-graph",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here is a graph for converting kilograms and pounds."
+      },
+      {
+        "b": "line",
+        "title": "Kilograms and pounds",
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        "values": [
+          0,
+          0.45454545454545453,
+          0.9090909090909091,
+          1.3636363636363635,
+          1.8181818181818181,
+          2.272727272727273,
+          2.727272727272727,
+          3.1818181818181817,
+          3.6363636363636362,
+          4.090909090909091,
+          4.545454545454546,
+          5,
+          5.454545454545454
+        ],
+        "axis": "kilograms",
+        "min": 0,
+        "max": 7,
+        "step": 1,
+        "xAxis": "pounds",
+        "dots": false
+      },
+      {
+        "b": "text",
+        "text": "Use the graph to convert 7 pounds to the **nearest** kilogram."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "kg"
+        }
+      ]
+    },
+    "answer": "3/1",
+    "explain": "Find 7 on the pounds axis and go up to the line.\nGo across to the kilograms axis: it is just above 3\nTo the nearest kilogram, 7 pounds = **3** kg",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "7b"
+    }
+  },
+  {
+    "id": "rp-2025-2-09a",
+    "typeId": "r-remainders",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Ali has 35 red counters.\nHe divides them into groups of 3\nWhat is the **greatest** number of groups of 3 he can make?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "11/1",
+    "explain": "35 ÷ 3 = 11 remainder 2\nHe can make **11** groups, with 2 counters left over.",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "9a"
+    }
+  },
+  {
+    "id": "rp-2025-2-09b",
+    "typeId": "r-remainders",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Maria has 35 green counters.\nShe divides them into groups of 4\nHow many green counters does she have **left over**?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "3/1",
+    "explain": "8 × 4 = 32, so she can make 8 groups.\n35 − 32 = **3** counters left over",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "9b"
+    }
+  },
+  {
+    "id": "rp-2025-2-11",
+    "typeId": "r-multistep",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "The total distance from Paris to Munich by road is **860 kilometres**.\nThere are three sections.\nThe distances for the first two sections are shown."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Section",
+          "Distance"
+        ],
+        "rows": [
+          [
+            "Paris to Metz",
+            "331 km"
+          ],
+          [
+            "Metz to Stuttgart",
+            "295 km"
+          ],
+          [
+            "Stuttgart to Munich",
+            "?"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "How many kilometres is the last section from Stuttgart to Munich?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "km"
+        }
+      ]
+    },
+    "answer": "234/1",
+    "explain": "331 + 295 = 626 km for the first two sections.\n860 − 626 = **234** km",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "11"
+    }
+  },
+  {
+    "id": "rp-2025-2-13",
+    "typeId": "r-known-facts",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Jack buys **four** concert tickets. Each ticket costs **£28**\nTick each calculation that Jack could use to work out the total cost.\nOne has been done for you: **28 + 28 + 28 + 28** ✓\nTick **true** or **false** for each of the others."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "(20 × 4) + (8 × 4)",
+        "(4 × 20) + 8",
+        "(4 × 30) − (4 × 2)",
+        "(4 × 30) − 2"
+      ]
+    },
+    "answer": "1,0,1,0",
+    "explain": "The total cost is 4 × 28 = 112\n(4 × 20) + 8 = 88 and (4 × 30) − 2 = 118, so these two are wrong.\n**(20 × 4) + (8 × 4)** = 80 + 32 = 112, because 28 = 20 + 8\n**(4 × 30) − (4 × 2)** = 120 − 8 = 112, because 28 = 30 − 2",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "13"
+    }
+  },
+  {
+    "id": "rp-2025-2-14",
+    "typeId": "r-table",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "This table shows the distances Kirsty cycled last week."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Day",
+          "Home to school (4.3 miles)",
+          "School to home (4.3 miles)",
+          "School to tennis (2.6 miles)",
+          "Tennis to home (3.1 miles)"
+        ],
+        "rows": [
+          [
+            "Monday",
+            "✓",
+            "✓",
+            "–",
+            "–"
+          ],
+          [
+            "Tuesday",
+            "✓",
+            "✓",
+            "–",
+            "–"
+          ],
+          [
+            "Wednesday",
+            "✓",
+            "–",
+            "✓",
+            "✓"
+          ],
+          [
+            "Thursday",
+            "✓",
+            "✓",
+            "–",
+            "–"
+          ],
+          [
+            "Friday",
+            "✓",
+            "–",
+            "✓",
+            "✓"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "What is the total distance Kirsty cycled last week?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "miles",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "229/5",
+    "explain": "She cycled a 4.3 mile journey 5 + 3 = 8 times: 8 × 4.3 = 34.4 miles\nSchool to tennis twice: 2 × 2.6 = 5.2 miles. Tennis to home twice: 2 × 3.1 = 6.2 miles\n34.4 + 5.2 + 6.2 = **45.8** miles",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "14"
+    }
+  },
+  {
+    "id": "rp-2025-2-16",
+    "typeId": "r-fdp",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are two boxes.\nThe mass of the first box is **[[1 1/4]]** kilograms.\nThe mass of the second box is **1.4** kilograms.\nWhat is the **difference** in mass of the two boxes?\nGive your answer in kilograms."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "kg",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "3/20",
+    "explain": "[[1 1/4]] kg = 1.25 kg\n1.4 kg is the same as 1.40 kg\n1.40 − 1.25 = **0.15** kg",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "16"
+    }
+  },
+  {
+    "id": "rp-2025-2-17",
+    "typeId": "r-recipe",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "A 4 kilogram bag of rice costs £6\nWhat is the cost of 500 grams of the rice?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "p"
+        }
+      ]
+    },
+    "answer": "75/1",
+    "explain": "4 kilograms cost £6, so 1 kilogram costs £6 ÷ 4 = £1.50\n500 grams is half a kilogram.\n£1.50 ÷ 2 = **75**p",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "17"
+    }
+  },
+  {
+    "id": "rp-2025-2-18",
+    "typeId": "r-compare-fractions",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the fractions that are **greater than** [[2/3]]\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "[[5/6]]",
+        "[[4/9]]",
+        "[[9/12]]",
+        "[[11/15]]",
+        "[[10/21]]"
+      ]
+    },
+    "answer": "1,0,1,1,0",
+    "explain": "Change [[2/3]] so it has the same denominator each time.\n[[2/3]] = [[4/6]] = [[6/9]] = [[8/12]] = [[10/15]] = [[14/21]]\n[[4/9]] and [[10/21]] are less than [[2/3]]\n**[[5/6]], [[9/12]] and [[11/15]]** are greater than [[2/3]]",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "18"
+    }
+  },
+  {
+    "id": "rp-2025-2-19",
+    "typeId": "r-money",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "The **total** cost of a school trip for 12 pupils is £780\nThe total cost includes travel, food and hotel.\nFor **one** pupil, the travel cost is £27 and the food cost is £16\nHow much is the hotel cost for **one** pupil?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "22/1",
+    "explain": "£780 ÷ 12 = £65 for one pupil.\n£27 + £16 = £43 for travel and food.\n£65 − £43 = **£22** for the hotel",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "19"
+    }
+  },
+  {
+    "id": "rp-2025-2-21",
+    "typeId": "r-multistep",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "The mass of a **1p** coin is 3.56 g\nThe mass of a **10p** coin is 6.5 g\nWhat is the **difference** in mass between £1 in 1p coins and £1 in 10p coins?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "g",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "291/1",
+    "explain": "£1 is 100 coins of 1p: 100 × 3.56 g = 356 g\n£1 is 10 coins of 10p: 10 × 6.5 g = 65 g\n356 − 65 = **291** g",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "21"
+    }
+  },
+  {
+    "id": "rp-2025-2-22",
+    "typeId": "r-volume",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Calculate the **volume** of this cuboid."
+      },
+      {
+        "b": "cuboid",
+        "labels": [
+          "12 cm",
+          "1½ cm",
+          "2 cm"
+        ]
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "cm³"
+        }
+      ]
+    },
+    "answer": "36/1",
+    "explain": "Volume = length × width × height\n12 × 2 = 24\n24 × [[1 1/2]] = 24 + 12 = **36** cm³",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "22"
+    }
+  },
+  {
+    "id": "rp-2025-2-23",
+    "typeId": "r-fraction-context",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "**A**, **B** and **C** are points on a straight line, in that order.\nThe distance from A to B is 24 km.\nThe distance from A to B is [[3/4]] of the distance from A to C.\nWhat is the distance from **B** to **C**?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "km"
+        }
+      ]
+    },
+    "answer": "8/1",
+    "explain": "[[3/4]] of the distance from A to C is 24 km, so [[1/4]] of it is 24 ÷ 3 = 8 km\nB to C is the other quarter of the distance.\nB to C = **8** km",
+    "source": {
+      "year": 2025,
+      "paper": 2,
+      "question": "23"
+    }
+  },
+  {
+    "id": "rp-2025-3-01",
+    "typeId": "r-digit-value",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the numbers that have **8** in the thousands place.\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "84,623",
+        "28,436",
+        "683,052",
+        "8,325",
+        "608,231"
+      ]
+    },
+    "answer": "0,1,0,1,1",
+    "explain": "The thousands digit is the fourth digit from the right.\nIn 84,623 and in 683,052 the 8 is in the ten thousands place.\n**28,436, 8,325 and 608,231** have 8 in the thousands place.",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "1"
+    }
+  },
+  {
+    "id": "rp-2025-3-02",
+    "typeId": "r-order-numbers",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick **all** the numbers that are less than one million and fifty thousand.\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "1,400,000",
+        "1,049,900",
+        "1,060,000",
+        "1,030,900"
+      ]
+    },
+    "answer": "0,1,0,1",
+    "explain": "One million and fifty thousand is 1,050,000\n1,400,000 and 1,060,000 are greater than 1,050,000\n**1,049,900** and **1,030,900** are less than 1,050,000",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "2"
+    }
+  },
+  {
+    "id": "rp-2025-3-03",
+    "typeId": "r-rounding",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "There were 15,961 people at a football game.\nRound this number to the nearest hundred."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "16000/1",
+    "explain": "15,961 is between 15,900 and 16,000\nThe tens digit is 6, so round up.\n15,961 rounds to **16,000**",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "3"
+    }
+  },
+  {
+    "id": "rp-2025-3-04",
+    "typeId": "r-money",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Jack buys 2 kilograms of pears.\nHe spends £3.28\nWhat is the cost of **one** kilogram of pears?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "41/25",
+    "explain": "One kilogram costs half as much as 2 kilograms.\n£3.28 ÷ 2 = **£1.64**",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "4"
+    }
+  },
+  {
+    "id": "rp-2025-3-05",
+    "typeId": "r-transform",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Point **P** is located at (5, 8) on the grid."
+      },
+      {
+        "b": "coords",
+        "min": 0,
+        "max": 10,
+        "points": [
+          {
+            "label": "P",
+            "x": 5,
+            "y": 8
+          }
+        ],
+        "join": false
+      },
+      {
+        "b": "text",
+        "text": "Point **P** is translated 4 units right, 6 units down and 2 units left.\nWhat is the location of point **P** after the three translations?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "negative": true
+        },
+        {
+          "negative": true
+        }
+      ],
+      "layout": "coord"
+    },
+    "answer": "7/1;2/1",
+    "explain": "4 units right: 5 + 4 = 9, so P is at (9, 8)\n6 units down: 8 − 6 = 2, so P is at (9, 2)\n2 units left: 9 − 2 = 7, so P is at (**7**, **2**)",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "5"
+    }
+  },
+  {
+    "id": "rp-2025-3-06",
+    "typeId": "r-multistep",
+    "difficulty": 1,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "The mass of the empty truck is 2,250 kilograms.\nIt is then loaded with 8 boxes.\nThe mass of each box is 25 kilograms.\nWhat is the **total** mass of the truck and its load?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "kilograms"
+        }
+      ]
+    },
+    "answer": "2450/1",
+    "explain": "8 × 25 = 200 kilograms for the boxes.\n2,250 + 200 = **2,450** kilograms",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "6"
+    }
+  },
+  {
+    "id": "rp-2025-3-08",
+    "typeId": "r-money",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Ken buys these three items."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Item",
+          "Price"
+        ],
+        "rows": [
+          [
+            "Milk",
+            "80p"
+          ],
+          [
+            "Cereal",
+            "£2.50"
+          ],
+          [
+            "Bread",
+            "£1.15"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "He pays with a £20 note.\nHow much **change** does Ken get?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "311/20",
+    "explain": "80p + £2.50 + £1.15 = £4.45\n£20.00 − £4.45 = **£15.55** change",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "8"
+    }
+  },
+  {
+    "id": "rp-2025-3-09a",
+    "typeId": "r-number-line",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here is part of a number line."
+      },
+      {
+        "b": "numberline",
+        "ticks": 17,
+        "labels": [
+          {
+            "at": 9,
+            "text": "0"
+          },
+          {
+            "at": 14,
+            "text": "5"
+          }
+        ],
+        "arrow": 3
+      },
+      {
+        "b": "text",
+        "text": "Write the number that the arrow is pointing to."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "negative": true
+        }
+      ]
+    },
+    "answer": "-6/1",
+    "explain": "There are 5 steps between 0 and 5, so each step is 1\nThe arrow is 6 steps to the left of 0\nIt points to **−6**",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "9a"
+    }
+  },
+  {
+    "id": "rp-2025-3-09b",
+    "typeId": "r-negative",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the number that is 16 **less than** 7"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "negative": true
+        }
+      ]
+    },
+    "answer": "-9/1",
+    "explain": "Count back 16 from 7\nCounting back 7 gets to 0, and there are 9 more to count back.\n0 − 9 = **−9**",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "9b"
+    }
+  },
+  {
+    "id": "rp-2025-3-10",
+    "typeId": "r-table",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here is some information about four animals in a zoo."
+      },
+      {
+        "b": "table",
+        "head": [
+          "",
+          "Elephant",
+          "Hippo",
+          "Rhino",
+          "Giraffe"
+        ],
+        "rows": [
+          [
+            "Mass",
+            "6,300 kg",
+            "1,100 kg",
+            "2,400 kg",
+            "1,200 kg"
+          ],
+          [
+            "Height",
+            "3.4 m",
+            "1.5 m",
+            "1.7 m",
+            "6.0 m"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "Tick **true** or **false** for each statement."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "The elephant is exactly **three times** heavier than the rhino.",
+        "The hippo is a **quarter** of the height of the giraffe.",
+        "The rhino is **20 cm** taller than the hippo.",
+        "The tallest animal is also the heaviest."
+      ]
+    },
+    "answer": "0,1,1,0",
+    "explain": "3 × 2,400 kg = 7,200 kg, not 6,300 kg, so the first statement is false.\nThe giraffe is the tallest, but the elephant is the heaviest, so the last statement is false.\n6.0 m ÷ 4 = 1.5 m, so **the hippo is a quarter of the height of the giraffe**.\n1.7 m − 1.5 m = 0.2 m = 20 cm, so **the rhino is 20 cm taller than the hippo**.",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "10"
+    }
+  },
+  {
+    "id": "rp-2025-3-11",
+    "typeId": "r-fdp",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the number sentence that is correct.\nTick **one**."
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "0.304  =  [[4/10]]  +  [[3/1000]]",
+        "0.43  =  [[43/1000]]",
+        "0.403  =  [[4/10]]  +  [[3/1000]]",
+        "0.034  =  [[3/10]]  +  [[4/1000]]"
+      ],
+      "pick": 1
+    },
+    "answer": "2",
+    "explain": "[[4/10]] = 0.4 and [[3/1000]] = 0.003\n[[43/1000]] = 0.043 and [[3/10]] + [[4/1000]] = 0.304\n0.4 + 0.003 = 0.403, so **0.403 = [[4/10]] + [[3/1000]]** is correct.",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "11"
+    }
+  },
+  {
+    "id": "rp-2025-3-13",
+    "typeId": "r-order-fdp",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write these numbers in order, starting with the **least**."
+      }
+    ],
+    "input": {
+      "kind": "order",
+      "items": [
+        "[[9/100]]",
+        "0.999",
+        "[[99/100]]",
+        "0.009"
+      ],
+      "first": "least"
+    },
+    "answer": "3,0,2,1",
+    "explain": "Write them all as decimals.\n[[9/100]] = 0.09 and [[99/100]] = 0.99\nIn order: 0.009, 0.09, 0.99, 0.999\nSo the order is **0.009, [[9/100]], [[99/100]], 0.999**",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "13"
+    }
+  },
+  {
+    "id": "rp-2025-3-14a",
+    "typeId": "r-equation",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Look at this expression.\n**y + 4**\nTick the value for y that gives a **prime** number value for y + 4"
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "y = 8",
+        "y = 9",
+        "y = 10"
+      ],
+      "pick": 1
+    },
+    "answer": "1",
+    "explain": "8 + 4 = 12, 9 + 4 = 13 and 10 + 4 = 14\n12 and 14 are even, so they are not prime.\n13 is prime, so the answer is **y = 9**",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "14a"
+    }
+  },
+  {
+    "id": "rp-2025-3-14b",
+    "typeId": "r-equation",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Look at this expression.\n**y + 4**\nTick the value for y that gives a **square** number value for y + 4"
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "y = 5",
+        "y = 6",
+        "y = 7"
+      ],
+      "pick": 1
+    },
+    "answer": "0",
+    "explain": "5 + 4 = 9, 6 + 4 = 10 and 7 + 4 = 11\n9 = 3 × 3, so 9 is a square number.\nThe answer is **y = 5**",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "14b"
+    }
+  },
+  {
+    "id": "rp-2025-3-15a",
+    "typeId": "r-multistep",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "A factory makes T-shirts and dresses.\nThey pack them in boxes.\nThere are **50** T-shirts in a box.\nHow many T-shirts are there in **250** boxes?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "12500/1",
+    "explain": "Multiply the number of boxes by the T-shirts in each box.\n250 × 5 = 1,250\n250 × 50 = **12,500** T-shirts",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "15a"
+    }
+  },
+  {
+    "id": "rp-2025-3-15b",
+    "typeId": "r-multistep",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "A factory makes T-shirts and dresses.\nThey pack them in boxes.\nThere are **40** dresses in a box.\nHow many boxes are needed for **3,000** dresses?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "75/1",
+    "explain": "Divide the dresses by the number in each box.\n3,000 ÷ 10 = 300\n300 ÷ 4 = **75** boxes",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "15b"
+    }
+  },
+  {
+    "id": "rp-2025-3-18a",
+    "typeId": "r-convert",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Convert **5.65 km** to metres."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "m",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "5650/1",
+    "explain": "There are 1,000 metres in 1 kilometre.\n5.65 × 1,000 = **5,650** m",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "18a"
+    }
+  },
+  {
+    "id": "rp-2025-3-18b",
+    "typeId": "r-convert",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Convert **35.5 cm** to metres."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "m",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "71/200",
+    "explain": "There are 100 centimetres in 1 metre.\n35.5 ÷ 100 = **0.355** m",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "18b"
+    }
+  },
+  {
+    "id": "rp-2025-3-19",
+    "typeId": "r-multistep",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Jacob has some wooden blocks that are all the same size.\nHe uses the blocks to make two towers.\nThe taller tower is made of 5 blocks. The smaller tower is made of 3 blocks.\nThe height of the taller tower is 22 centimetres.\nWhat is the height of the smaller tower?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "cm",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "66/5",
+    "explain": "5 blocks are 22 cm tall, so 1 block is 22 ÷ 5 = 4.4 cm\nThe smaller tower has 3 blocks.\n3 × 4.4 = **13.2** cm",
+    "source": {
+      "year": 2025,
+      "paper": 3,
+      "question": "19"
+    }
+  },
+  {
+    "id": "rp-2026-2-01",
+    "typeId": "r-order-numbers",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write these numbers in order.\nStart with the least."
+      }
+    ],
+    "input": {
+      "kind": "order",
+      "items": [
+        "1,505",
+        "1,050",
+        "1,005",
+        "1,500"
+      ],
+      "first": "least"
+    },
+    "answer": "2,1,3,0",
+    "explain": "All four numbers have 1 thousand, so compare the hundreds, then the tens and ones.\n1,005 and 1,050 have no hundreds: 1,005 is less than 1,050\n1,500 and 1,505 have 5 hundreds: 1,500 is less than 1,505\nIn order: **1,005, 1,050, 1,500, 1,505**",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "1"
+    }
+  },
+  {
+    "id": "rp-2026-2-04",
+    "typeId": "r-table",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "This table shows the numbers of children in each year in a school.\nOne number is missing."
+      },
+      {
+        "b": "table",
+        "head": [
+          "",
+          "Year 3",
+          "Year 4",
+          "Year 5",
+          "Year 6"
+        ],
+        "rows": [
+          [
+            "Children",
+            "119",
+            "?",
+            "118",
+            "117"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "There are **468** children in the school altogether.\nHow many children are in Year 4?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "114/1",
+    "explain": "119 + 118 + 117 = 354 children in Years 3, 5 and 6\n468 − 354 = **114** children in Year 4",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "4"
+    }
+  },
+  {
+    "id": "rp-2026-2-05",
+    "typeId": "r-money",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Jack buys a book for £11.79\nHe pays for the book with a £10 note and a £5 note.\nHow much **change** does he get?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "321/100",
+    "explain": "£10 + £5 = £15\n£15.00 − £11.79 = **£3.21** change",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "5"
+    }
+  },
+  {
+    "id": "rp-2026-2-06",
+    "typeId": "r-multistep",
+    "difficulty": 1,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Ken has 14 comics.\nMaria has one more comic than Ken.\nStefan has 3 times as many comics as Maria.\nHow many comics do Ken, Maria and Stefan have **altogether**?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "comics"
+        }
+      ]
+    },
+    "answer": "74/1",
+    "explain": "Maria has 14 + 1 = 15 comics.\nStefan has 3 × 15 = 45 comics.\n14 + 15 + 45 = **74** comics",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "6"
+    }
+  },
+  {
+    "id": "rp-2026-2-09",
+    "typeId": "r-factors",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are some statements about multiples.\nTick **true** or **false** for each statement."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "All multiples of 9 are multiples of 6",
+        "All multiples of 20 are multiples of 10",
+        "All multiples of 5 are multiples of 10",
+        "All multiples of 10 are multiples of 5"
+      ]
+    },
+    "answer": "0,1,0,1",
+    "explain": "9 is a multiple of 9 but not of 6, and 5 is a multiple of 5 but not of 10: both false.\n20 = 2 × 10, so **all multiples of 20 are multiples of 10**.\n10 = 2 × 5, so **all multiples of 10 are multiples of 5**.",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "9"
+    }
+  },
+  {
+    "id": "rp-2026-2-10",
+    "typeId": "r-ratio-share",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Amir makes a necklace with blue and red beads.\nFor every 5 blue beads there are 3 red beads.\nThere are 30 **blue** beads in the necklace.\nWhat is the **total** number of beads in the necklace?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "48/1",
+    "explain": "30 ÷ 5 = 6, so there are 6 groups of 5 blue beads.\nEach group has 3 red beads: 6 × 3 = 18 red beads.\n30 + 18 = **48** beads",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "10"
+    }
+  },
+  {
+    "id": "rp-2026-2-11",
+    "typeId": "r-perimeter-area",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "This rectangle has a length of 16 centimetres.\nThe **perimeter** of the rectangle is **50** centimetres."
+      },
+      {
+        "b": "rect",
+        "labels": [
+          "16 cm",
+          "width"
+        ]
+      },
+      {
+        "b": "text",
+        "text": "What is the **width** of the rectangle?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "cm"
+        }
+      ]
+    },
+    "answer": "9/1",
+    "explain": "The two lengths are 16 + 16 = 32 cm\n50 − 32 = 18 cm for the two widths.\n18 ÷ 2 = **9** cm",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "11"
+    }
+  },
+  {
+    "id": "rp-2026-2-12",
+    "typeId": "r-rounding",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Round **349,909**"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "to the nearest 10"
+        },
+        {
+          "label": "to the nearest 100"
+        },
+        {
+          "label": "to the nearest 1,000"
+        }
+      ]
+    },
+    "answer": "349910/1;349900/1;350000/1",
+    "explain": "Nearest 10: the ones digit is 9, so round up to **349,910**\nNearest 100: the tens digit is 0, so round down to **349,900**\nNearest 1,000: the hundreds digit is 9, so round up to **350,000**",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "12"
+    }
+  },
+  {
+    "id": "rp-2026-2-14",
+    "typeId": "r-money",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "**3** oranges and **2** pineapples cost **£4.06** altogether.\nOranges cost **36p** each.\nWhat is the cost of **one** pineapple?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "149/100",
+    "explain": "3 oranges cost 3 × 36p = £1.08\n£4.06 − £1.08 = £2.98 for the 2 pineapples.\n£2.98 ÷ 2 = **£1.49**",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "14"
+    }
+  },
+  {
+    "id": "rp-2026-2-15",
+    "typeId": "r-decimal-context",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing numbers to make these divisions correct.\n**24 ÷ A = 2.4**\n**24 ÷ B = 1.2**\n**2.4 ÷ C = 1.2**"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A",
+          "decimal": true
+        },
+        {
+          "label": "B",
+          "decimal": true
+        },
+        {
+          "label": "C",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "10/1;20/1;2/1",
+    "explain": "24 ÷ 10 = 2.4, so A = **10**\n1.2 is half of 2.4, so divide 24 by twice as much: 24 ÷ 20 = 1.2 and B = **20**\n1.2 is half of 2.4, so C = **2**",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "15"
+    }
+  },
+  {
+    "id": "rp-2026-2-16a",
+    "typeId": "r-compare-fractions",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the fractions that are **less than** [[2/3]]\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "[[5/9]]",
+        "[[4/9]]",
+        "[[7/9]]",
+        "[[8/9]]",
+        "[[3/9]]"
+      ]
+    },
+    "answer": "1,1,0,0,1",
+    "explain": "[[2/3]] = [[6/9]]\n[[7/9]] and [[8/9]] are greater than [[6/9]]\n**[[5/9]], [[4/9]] and [[3/9]]** are less than [[6/9]]",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "16a"
+    }
+  },
+  {
+    "id": "rp-2026-2-16b",
+    "typeId": "r-compare-fractions",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the fractions that are **greater than** [[2/5]]\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "[[5/8]]",
+        "[[3/8]]",
+        "[[2/8]]",
+        "[[6/8]]",
+        "[[4/8]]"
+      ]
+    },
+    "answer": "1,0,0,1,1",
+    "explain": "[[2/5]] = [[16/40]], and one eighth is [[5/40]]\n[[3/8]] = [[15/40]] is less than [[16/40]], and [[2/8]] is smaller still.\n[[4/8]] = [[20/40]], so **[[4/8]], [[5/8]] and [[6/8]]** are greater than [[2/5]]",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "16b"
+    }
+  },
+  {
+    "id": "rp-2026-2-17",
+    "typeId": "r-convert",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Amina is on holiday in France.\nShe sees this road sign.\n**PARIS 320 km**\nHow many **miles** does Amina need to travel to get to Paris?\nUse the conversion: **5 miles = 8 kilometres**"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "miles"
+        }
+      ]
+    },
+    "answer": "200/1",
+    "explain": "320 ÷ 8 = 40, so 320 km is 40 lots of 8 km\nEach 8 km is 5 miles.\n40 × 5 = **200** miles",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "17"
+    }
+  },
+  {
+    "id": "rp-2026-2-19",
+    "typeId": "r-multistep",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Megan buys 6 cans of beans.\nThe total mass of the cans is 2.49 kilograms.\nWhat is the mass of one can, in **grams**?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "g"
+        }
+      ]
+    },
+    "answer": "415/1",
+    "explain": "2.49 kilograms = 2,490 grams\n2,490 ÷ 6 = **415** g",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "19"
+    }
+  },
+  {
+    "id": "rp-2026-2-21",
+    "typeId": "r-fraction-context",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Kirsty mixes blue paint and yellow paint.\n[[2/5]] of her mixture is blue paint.\nShe uses **3.5** litres of blue paint.\nHow many litres of **yellow** paint does Kirsty use?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "litres",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "21/4",
+    "explain": "[[2/5]] of the mixture is 3.5 litres, so [[1/5]] is 3.5 ÷ 2 = 1.75 litres\nThe yellow paint is the other [[3/5]] of the mixture.\n3 × 1.75 = **5.25** litres",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "21"
+    }
+  },
+  {
+    "id": "rp-2026-2-22a",
+    "typeId": "r-number-line",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "On this number line, 3 is **halfway** between the missing number and 10\nThe arrow points to the missing number."
+      },
+      {
+        "b": "numberline",
+        "ticks": 4,
+        "labels": [
+          {
+            "at": 2,
+            "text": "3"
+          },
+          {
+            "at": 3,
+            "text": "10"
+          }
+        ],
+        "arrow": 1
+      },
+      {
+        "b": "text",
+        "text": "Write the missing number."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "negative": true
+        }
+      ]
+    },
+    "answer": "-4/1",
+    "explain": "From 3 to 10 is 7\nThe missing number is 7 below 3\n3 − 7 = **−4**",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "22a"
+    }
+  },
+  {
+    "id": "rp-2026-2-22b",
+    "typeId": "r-negative",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "What number is **halfway** between 20 and −100?"
+      },
+      {
+        "b": "numberline",
+        "ticks": 2,
+        "labels": [
+          {
+            "at": 0,
+            "text": "−100"
+          },
+          {
+            "at": 2,
+            "text": "20"
+          }
+        ],
+        "arrow": 1
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "negative": true
+        }
+      ]
+    },
+    "answer": "-40/1",
+    "explain": "From −100 to 20 is 120\nHalf of 120 is 60\n−100 + 60 = **−40**",
+    "source": {
+      "year": 2026,
+      "paper": 2,
+      "question": "22b"
+    }
+  },
+  {
+    "id": "rp-2026-3-01",
+    "typeId": "r-order-numbers",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are five numbers.\nTick **all** the numbers that are **greater than 1.05**\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "1.03",
+        "1.2",
+        "0.95",
+        "1.51",
+        "0.15"
+      ]
+    },
+    "answer": "0,1,0,1,0",
+    "explain": "Write each number with two decimal places: 1.03, 1.20, 0.95, 1.51, 0.15\n1.03, 0.95 and 0.15 are less than 1.05\n**1.2** and **1.51** are greater than 1.05",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "1"
+    }
+  },
+  {
+    "id": "rp-2026-3-02",
+    "typeId": "r-time",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "This table shows the times that some children wake up one morning."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Name",
+          "Time"
+        ],
+        "rows": [
+          [
+            "Ken",
+            "7:08"
+          ],
+          [
+            "Jacob",
+            "7:45"
+          ],
+          [
+            "Stefan",
+            "7:37"
+          ],
+          [
+            "Marie",
+            "7:23"
+          ],
+          [
+            "Lara",
+            "6:30"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "How much later does Jacob wake up than Lara?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "minutes"
+        }
+      ]
+    },
+    "answer": "75/1",
+    "explain": "Lara wakes up at 6:30 and Jacob wakes up at 7:45\nFrom 6:30 to 7:30 is 60 minutes, and from 7:30 to 7:45 is 15 minutes.\n60 + 15 = **75** minutes (1 hour 15 minutes)",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "2"
+    }
+  },
+  {
+    "id": "rp-2026-3-03a",
+    "typeId": "r-negative",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are some temperatures recorded in New Zealand in July."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Place",
+          "Temperature"
+        ],
+        "rows": [
+          [
+            "Auckland",
+            "11°C"
+          ],
+          [
+            "Wellington",
+            "7°C"
+          ],
+          [
+            "Christchurch",
+            "5°C"
+          ],
+          [
+            "Queenstown",
+            "−2°C"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "What is the **difference** between the temperatures in Auckland and Queenstown?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "°C"
+        }
+      ]
+    },
+    "answer": "13/1",
+    "explain": "Auckland is 11°C and Queenstown is −2°C\nFrom −2 up to 0 is 2 degrees, and from 0 up to 11 is 11 degrees.\n2 + 11 = **13**°C",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "3a"
+    }
+  },
+  {
+    "id": "rp-2026-3-03b",
+    "typeId": "r-negative",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are some temperatures recorded in New Zealand in July."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Place",
+          "Temperature"
+        ],
+        "rows": [
+          [
+            "Auckland",
+            "11°C"
+          ],
+          [
+            "Wellington",
+            "7°C"
+          ],
+          [
+            "Christchurch",
+            "5°C"
+          ],
+          [
+            "Queenstown",
+            "−2°C"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "The temperature in Christchurch **falls** by 6 degrees.\nWhat is the new temperature?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "°C",
+          "negative": true
+        }
+      ]
+    },
+    "answer": "-1/1",
+    "explain": "The temperature in Christchurch is 5°C\nCount down 6 degrees: 5 down to 0 is 5 degrees, then 1 more.\n5 − 6 = **−1**°C",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "3b"
+    }
+  },
+  {
+    "id": "rp-2026-3-04",
+    "typeId": "r-missing-digits",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write the missing digits to make this subtraction correct."
+      },
+      {
+        "b": "column",
+        "op": "−",
+        "rows": [
+          "7A8",
+          "16B"
+        ],
+        "total": "546"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ]
+    },
+    "answer": "0/1;2/1",
+    "explain": "Ones: 8 − B = 6, so B = **2**\nHundreds: 7 − 1 = 6, but the answer has 5 hundreds, so 1 hundred was exchanged.\nTens: 10 + A − 6 = 4, so A = **0** (check: 708 − 162 = 546)",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "4"
+    }
+  },
+  {
+    "id": "rp-2026-3-05",
+    "typeId": "r-money",
+    "difficulty": 1,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Adam buys **6** apples and **7** peaches."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Fruit",
+          "Price"
+        ],
+        "rows": [
+          [
+            "apples",
+            "28p each"
+          ],
+          [
+            "peaches",
+            "32p each"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "How much does he pay?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "98/25",
+    "explain": "6 × 28p = 168p for the apples.\n7 × 32p = 224p for the peaches.\n168p + 224p = 392p = **£3.92**",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "5"
+    }
+  },
+  {
+    "id": "rp-2026-3-06",
+    "typeId": "r-mixed-numbers",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Write these numbers in order, starting with the **least**."
+      }
+    ],
+    "input": {
+      "kind": "order",
+      "items": [
+        "[[15/8]]",
+        "[[1 3/8]]",
+        "[[9/8]]",
+        "[[1 5/8]]"
+      ],
+      "first": "least"
+    },
+    "answer": "2,1,3,0",
+    "explain": "Change the mixed numbers into eighths.\n[[1 3/8]] = [[11/8]] and [[1 5/8]] = [[13/8]]\nIn order: [[9/8]], [[11/8]], [[13/8]], [[15/8]]\nSo the order is **[[9/8]], [[1 3/8]], [[1 5/8]], [[15/8]]**",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "6"
+    }
+  },
+  {
+    "id": "rp-2026-3-07",
+    "typeId": "r-factors",
+    "difficulty": 1,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Dev chooses a one-digit number.\nHe multiplies his number by 6\nThe **tens** digit of his answer is 5\nWhat was the one-digit number he chose?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "9/1",
+    "explain": "The answer is in the 6 times table and it is in the fifties.\n6 × 8 = 48 and 6 × 9 = 54\n54 has 5 tens, so Dev chose **9**",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "7"
+    }
+  },
+  {
+    "id": "rp-2026-3-08a",
+    "typeId": "r-line-graph",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "This graph shows the height of a growing plant."
+      },
+      {
+        "b": "line",
+        "title": "Height of a growing plant",
+        "labels": [
+          "1 Jan",
+          "1 Feb",
+          "1 Mar",
+          "1 Apr",
+          "1 May",
+          "1 Jun",
+          "1 Jul",
+          "1 Aug",
+          "1 Sep"
+        ],
+        "values": [
+          2,
+          6,
+          8.75,
+          11.75,
+          16,
+          18,
+          19,
+          20,
+          20
+        ],
+        "axis": "Height of plant in cm",
+        "min": 0,
+        "max": 22,
+        "step": 2,
+        "dots": false
+      },
+      {
+        "b": "text",
+        "text": "How much did the plant grow between 1st January and 1st May?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "cm"
+        }
+      ]
+    },
+    "answer": "14/1",
+    "explain": "On 1st January the plant was 2 cm tall.\nOn 1st May it was 16 cm tall.\n16 − 2 = **14** cm",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "8a"
+    }
+  },
+  {
+    "id": "rp-2026-3-08b",
+    "typeId": "r-line-graph",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "This graph shows the height of a growing plant."
+      },
+      {
+        "b": "line",
+        "title": "Height of a growing plant",
+        "labels": [
+          "1 Jan",
+          "1 Feb",
+          "1 Mar",
+          "1 Apr",
+          "1 May",
+          "1 Jun",
+          "1 Jul",
+          "1 Aug",
+          "1 Sep"
+        ],
+        "values": [
+          2,
+          6,
+          8.75,
+          11.75,
+          16,
+          18,
+          19,
+          20,
+          20
+        ],
+        "axis": "Height of plant in cm",
+        "min": 0,
+        "max": 22,
+        "step": 2,
+        "dots": false
+      },
+      {
+        "b": "text",
+        "text": "During which month did the plant reach **half** of its final height?\nTick **one**."
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August"
+      ],
+      "pick": 1
+    },
+    "answer": "2",
+    "explain": "The final height is 20 cm, and half of 20 cm is 10 cm\nThe plant was below 10 cm on 1st March and above 10 cm on 1st April.\nSo it reached 10 cm during **March**.",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "8b"
+    }
+  },
+  {
+    "id": "rp-2026-3-10",
+    "typeId": "r-estimate",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the **two** numbers below that have the **total nearest to 40**"
+      }
+    ],
+    "input": {
+      "kind": "choice",
+      "options": [
+        "16",
+        "17",
+        "25",
+        "28"
+      ],
+      "pick": 2
+    },
+    "answer": "0,2",
+    "explain": "Try the pairs: 16 + 17 = 33, 16 + 25 = 41 and 16 + 28 = 44\n17 + 25 = 42, 17 + 28 = 45 and 25 + 28 = 53\n41 is nearest to 40, so the numbers are **16** and **25**.",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "10"
+    }
+  },
+  {
+    "id": "rp-2026-3-11",
+    "typeId": "r-multistep",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "John packs boxes of toys to sell in his shop."
+      },
+      {
+        "b": "table",
+        "head": [
+          "Box",
+          "Toys in each box"
+        ],
+        "rows": [
+          [
+            "large box",
+            "14 toys"
+          ],
+          [
+            "medium box",
+            "10 toys"
+          ],
+          [
+            "small box",
+            "6 toys"
+          ]
+        ]
+      },
+      {
+        "b": "text",
+        "text": "He packs **46** large boxes, **62** medium boxes and **70** small boxes.\nHow many toys does John pack **altogether**?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {}
+      ]
+    },
+    "answer": "1684/1",
+    "explain": "Large boxes: 46 × 14 = 644 toys\nMedium boxes: 62 × 10 = 620 toys. Small boxes: 70 × 6 = 420 toys\n644 + 620 + 420 = **1,684** toys",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "11"
+    }
+  },
+  {
+    "id": "rp-2026-3-12a",
+    "typeId": "r-coordinates",
+    "difficulty": 2,
+    "marks": 1,
+    "body": [
+      {
+        "b": "coords",
+        "min": 0,
+        "max": 12,
+        "points": [
+          {
+            "label": "A",
+            "x": 4,
+            "y": 8
+          },
+          {
+            "label": "B",
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "join": true
+      },
+      {
+        "b": "text",
+        "text": "Write the coordinates of point **B**."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "negative": true
+        },
+        {
+          "negative": true
+        }
+      ],
+      "layout": "coord"
+    },
+    "answer": "4/1;2/1",
+    "explain": "Read across (x) first: B is above 4 on the x-axis.\nThen read up (y): B is level with 2 on the y-axis.\nB is at (**4**, **2**)",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "12a"
+    }
+  },
+  {
+    "id": "rp-2026-3-13",
+    "typeId": "r-two-unknowns",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Ally has two boxes.\nBox B is **three times heavier than** Box A.\nThe **total** mass of the boxes is **600** grams.\nWhat is the mass of each box?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "label": "Box A",
+          "suffix": "g"
+        },
+        {
+          "label": "Box B",
+          "suffix": "g"
+        }
+      ]
+    },
+    "answer": "150/1;450/1",
+    "explain": "Box B is 3 times Box A, so the two boxes together are 4 times Box A.\n600 ÷ 4 = 150, so Box A = **150** g\n3 × 150 = 450, so Box B = **450** g",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "13"
+    }
+  },
+  {
+    "id": "rp-2026-3-15",
+    "typeId": "r-multistep",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "A machine in a bakery makes **1,250** loaves of bread in one hour.\nThe machine runs for **8** hours in one day.\nThe loaves of bread are packed into boxes of **40**\nHow many boxes are filled in one day?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "suffix": "boxes"
+        }
+      ]
+    },
+    "answer": "250/1",
+    "explain": "1,250 × 8 = 10,000 loaves in one day.\n10,000 ÷ 40 = **250** boxes",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "15"
+    }
+  },
+  {
+    "id": "rp-2026-3-16",
+    "typeId": "r-factors",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Here are some digit cards.\n**6**  **3**  **2**\nYou can use each card **more than once**.\nUse the cards to make:\n**A**: a **prime** number\n**B**: a **square** number\n**C**: a **multiple of 7**\nEach answer is a two-digit number."
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "layout": "row",
+      "boxes": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C"
+        }
+      ]
+    },
+    "answer": "23/1;36/1;63/1",
+    "explain": "The two-digit numbers you can make are 22, 23, 26, 32, 33, 36, 62, 63 and 66\nA: **23** is the only prime number.\nB: **36** = 6 × 6 is the only square number.\nC: **63** = 9 × 7 is the only multiple of 7",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "16"
+    }
+  },
+  {
+    "id": "rp-2026-3-17",
+    "typeId": "r-true-false",
+    "difficulty": 2,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Tick the number sentences that are **correct**.\nTick **true** or **false** for each one."
+      }
+    ],
+    "input": {
+      "kind": "tf",
+      "statements": [
+        "[[1/2]] = 0.5",
+        "[[2/5]] = 0.2",
+        "[[7/10]] = 0.07",
+        "[[9/20]] = 0.45",
+        "[[27/100]] = 0.27"
+      ]
+    },
+    "answer": "1,0,0,1,1",
+    "explain": "[[2/5]] = [[4/10]] = 0.4, not 0.2, and [[7/10]] = 0.7, not 0.07\n[[9/20]] = [[45/100]] = 0.45\nSo **[[1/2]] = 0.5**, **[[9/20]] = 0.45** and **[[27/100]] = 0.27** are correct.",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "17"
+    }
+  },
+  {
+    "id": "rp-2026-3-18",
+    "typeId": "r-ratio-share",
+    "difficulty": 3,
+    "marks": 2,
+    "body": [
+      {
+        "b": "text",
+        "text": "Layla is saving to buy a game.\nIt costs **£60**\nFor every **£4** that Layla saves, her mum gives her **£1**\nHow much must Layla save to reach her target?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "prefix": "£",
+          "decimal": true
+        }
+      ]
+    },
+    "answer": "48/1",
+    "explain": "Every £4 Layla saves becomes £4 + £1 = £5\n£60 ÷ £5 = 12 lots of £5\nLayla saves 12 × £4 = **£48** (and her mum gives £12)",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "18"
+    }
+  },
+  {
+    "id": "rp-2026-3-20a",
+    "typeId": "r-angles-triangle",
+    "difficulty": 3,
+    "marks": 1,
+    "body": [
+      {
+        "b": "text",
+        "text": "The triangle in this diagram is **isosceles**. The diagram is **not drawn to scale**."
+      },
+      {
+        "b": "angles",
+        "shape": "triangle",
+        "labels": [
+          "a",
+          "",
+          "90°"
+        ]
+      },
+      {
+        "b": "text",
+        "text": "What is the size of angle **a**?"
+      }
+    ],
+    "input": {
+      "kind": "number",
+      "boxes": [
+        {
+          "label": "a",
+          "suffix": "°"
+        }
+      ]
+    },
+    "answer": "45/1",
+    "explain": "The angles in a triangle add up to 180°\n180° − 90° = 90° for the other two angles.\nThe triangle is isosceles, so these two angles are equal: 90° ÷ 2 = **45**°",
+    "source": {
+      "year": 2026,
+      "paper": 3,
+      "question": "20a"
+    }
+  }
+]
