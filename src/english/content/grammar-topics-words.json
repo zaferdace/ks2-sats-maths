@@ -3,7 +3,7 @@
     "id": "nouns-adjectives",
     "title": "Nouns and adjectives",
     "group": "word-classes",
-    "blurb": "TODO",
+    "blurb": "Nouns name people, places, things and ideas. Adjectives describe them: the dusty, narrow path.",
     "typeIds": [
       "g-find-word",
       "g-word-class",
@@ -13,15 +13,91 @@
       "noun",
       "adj"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Circle the four nouns in the sentence below' (athletes, pride, medals, judges), 'Circle the three adjectives in the passage below' (crumbling, rocky, glorious), 'In which sentence is right an adjective?' and 'What is the word class of the underlined words?' (drink, swim, pool → nouns). For noun phrases: 'What is the grammatical term for the underlined words?' (a noun phrase) and 'Underline the longest noun phrase in the sentence below'.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **noun** names a person, an animal, a place, a thing or an idea: athlete, fox, Cardiff, medal, pride. An **adjective** tells you more about a noun: what kind it is, or what it is like. A noun together with the words that belong to it makes a **noun phrase**: the crumbling castle.",
+        "examples": [
+          "The crumbling **castle** stood high on the rocky **hill**. (nouns)",
+          "The **crumbling** castle stood high on the **rocky** hill. (adjectives)",
+          "**the crumbling castle** · **the rocky hill** (noun phrases)"
+        ]
+      },
+      {
+        "heading": "Spotting nouns",
+        "text": "Most nouns can go after **the**, **a** or **my**: the judges, a medal, my pride. Try 'the' in front of the word. A noun can name something you can touch (piano, medals) or something you cannot (pride, confidence, enthusiasm). Names of people, places, days and months are nouns as well, and they start with a capital letter: Maya, Cardiff, Friday, July. A plural (athletes, children) is still a noun.",
+        "examples": [
+          "The successful **athletes** were full of **pride** when they accepted their **medals** from the **judges**.",
+          "They were so excited about going to **Cardiff** that they wouldn't let the bad **weather** dampen their **enthusiasm**.",
+          "We had a **drink** after our **swim** in the **pool**."
+        ]
+      },
+      {
+        "heading": "Spotting adjectives",
+        "text": "An adjective has two usual places. Before its noun: the **rocky** hill. Or after the verb be (is, are, was, were) or a verb like feel, look or seem: the views were **glorious**; the water looks **calm**. Some adjectives are made from verbs: a **broken** swing, the **folded** letter, an **exciting** story. Adjectives can take -er and -est: a **bigger** dog, the **tallest** tree.",
+        "examples": [
+          "The **crumbling** castle stood high on the **rocky** hill.",
+          "The views over the countryside were **glorious**.",
+          "Although the water looks **calm**, always swim between the **red** and **yellow** flags.",
+          "One person turned the **hand-operated** wheel."
+        ]
+      },
+      {
+        "heading": "Noun phrases",
+        "text": "A **noun phrase** is a noun plus every word that tells you about it. An **expanded noun phrase** has extra detail: adjectives or another noun in front of the main noun, or a group of words starting with a preposition (of, with, in, behind) after it. The determiner at the start (the, a, my, some) is part of the phrase. To find all of it, find the main noun, then collect the words on both sides that belong to it.",
+        "examples": [
+          "**the bright moon** (determiner + adjective + noun)",
+          "**a new swimming pool** (swimming says what kind of pool)",
+          "**the huge skeleton of a dinosaur** (detail after the noun)",
+          "We discovered **the dusty, narrow pathway behind the house**."
+        ]
+      },
+      {
+        "heading": "Same word, different class",
+        "text": "Many words can do more than one job, so read the whole sentence and ask what the word is doing here. Is it naming something? Then it is a noun. Is it describing a noun? Then it is an adjective. Is it what somebody does? Then it is a verb. **Right** is an adjective in 'the right decision' but a noun in 'you have the right to fair treatment'.",
+        "examples": [
+          "He **folds** the letter carefully. (verb)",
+          "The **folded** letter was put in the envelope. (adjective)",
+          "The letter had **folds** in it. (noun)",
+          "The **dance** involved moving very quickly. (noun) · He could not **dance**. (verb)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Questions like the ones in the test, each with its answer and the reason.",
+        "examples": [
+          "**Question:** Circle the three nouns in the sentence below.\nHe played the piano with great confidence and rarely made mistakes. (2025 test)\n**Answer:** piano, confidence, mistakes. Each one names a thing or an idea and could follow 'the'. Great is an adjective and rarely is an adverb.",
+          "**Question:** Circle the three adjectives in the passage below.\nThe crumbling castle stood high on the rocky hill. The views over the countryside were glorious. (2025 test)\n**Answer:** crumbling, rocky, glorious. Crumbling and rocky come before their nouns (castle, hill). Glorious comes after were and describes the views.",
+          "**Question:** In which sentence is __right__ an adjective? Tick one.\nRani wanted to make the right decision.\nWe went right to the top of the tower.\nYou have the right to fair treatment.\nKyle tried to right his mistakes. (2026 test)\n**Answer:** Rani wanted to make the right decision. Here right describes the noun decision. In the other sentences it is an adverb, a noun and a verb.",
+          "**Question:** Underline the longest noun phrase in the sentence below.\nThe beautiful grey elephants walked slowly through the forest. (2026 test)\n**Answer:** The beautiful grey elephants. The main noun is elephants, and the, beautiful and grey all belong to it. 'The forest' is a noun phrase too, but it is shorter.",
+          "**Question:** What is the word class of the underlined word?\nThe sea was __cold__ but beautifully calm.\n**Answer:** adjective. Cold comes after was and describes the noun sea."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Not every describing word is an adjective. A word that says how something is done is an adverb: 'the crowd cheered **loudly**'. Number words, and my, your, his, her, its, our, their in front of a noun, are determiners: **three** dogs, **my** hat. A noun can sit in front of another noun and it stays a noun: the **football** pitch. He, she, it and they are pronouns, not nouns. When you mark a noun phrase, do not forget the determiner at the start.",
+        "examples": [
+          "The **lively** crowd cheered **loudly**. (lively: adjective; loudly: adverb)",
+          "**Three** dogs chased **my** hat. (determiners, not adjectives)",
+          "the **football** pitch (football is a noun here)",
+          "**They** accepted their medals. (they is a pronoun, not a noun)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): noun, adjective, noun phrase, modify, word class",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 2 and 4",
+      "Oak National Academy: Word class revision (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G1.1, G1.3, G3.2",
+      "KS2 English GPS Paper 1, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "adverbs",
     "title": "Adverbs and adverbials",
     "group": "word-classes",
-    "blurb": "TODO",
+    "blurb": "Words and phrases that say how, when, where or how often: slowly, soon, at the weekend.",
     "typeIds": [
       "g-adverbials",
       "g-find-word",
@@ -33,15 +109,93 @@
     "ownTypes": [
       "g-adverbials"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Circle the adverb in the sentence below' (almost), 'Circle the two adverbs in the passage below' (always, jubilantly), 'In which sentence is fast an adverb?', 'Underline the adverbial in the sentence below' (before the match; at the weekend) and 'Which sentence starts with an adverbial?'. Punctuation questions ask 'Which sentence uses a comma after a fronted adverbial?'",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "An **adverb** is a word that tells you more about a verb: how, when, where or how often something happens. 'The crowd cheered **loudly**.' An adverb can also add to an adjective (**very** cold), to another adverb (**quite** slowly) or to a whole sentence (**Luckily**, it stayed dry). An **adverbial** is any word or group of words that does the same job as an adverb: 'We put on our PE kits **before the match**.'",
+        "examples": [
+          "The alarm rang and Jamal **immediately** jumped out of bed. (when)",
+          "We played **indoors** because it was raining. (where)",
+          "We have visited the museum **twice**. (how often)"
+        ]
+      },
+      {
+        "heading": "Kinds of adverb",
+        "text": "How: carefully, loudly, fast, hard, well.\nWhen: soon, yesterday, already, now, then.\nWhere: here, outside, indoors, upstairs.\nHow often: always, often, sometimes, never, twice.\nHow much: very, quite, almost, really, too.\nHow likely: perhaps, maybe, possibly (it might happen), probably (it is likely), definitely, certainly (it is sure).\nMany adverbs are an adjective plus **-ly**: quiet → quietly, happy → happily, gentle → gently. Plenty of others have no -ly.",
+        "examples": [
+          "Jane was **almost** beaten in the race. (how much)",
+          "Priya will **probably** be late for the party. (how likely)",
+          "I'll **always** remember the day that we won the cup. (how often)",
+          "careful → **carefully** · happy → **happily** · gentle → **gently**"
+        ]
+      },
+      {
+        "heading": "Adverbial phrases",
+        "text": "An adverbial can be one adverb or a whole phrase. The phrase often starts with a preposition (**at** the weekend, **in** the park, **with** big smiles) or is a noun phrase about time (**last week**, **every summer**). It answers the same questions as an adverb: when? where? how? how often? why? To find it, find the verb and ask those questions. Then mark the whole phrase and nothing else.",
+        "examples": [
+          "I'm going to visit my uncle **at the weekend**. (when)",
+          "The children played **in the park**. (where)",
+          "We visit our cousins **every summer**. (how often)",
+          "**Because of the snow**, the school was closed. (why)"
+        ]
+      },
+      {
+        "heading": "Fronted adverbials",
+        "text": "A **fronted adverbial** is an adverbial that has been moved to the front of the sentence, before the verb. Put a **comma** after it. 'We went to the beach later that day.' → '**Later that day,** we went to the beach.' It can be one word (Suddenly,), a phrase (After dinner,) or a subordinate clause (When the waitress came over,).",
+        "examples": [
+          "**After dinner,** Kal is going to her room.",
+          "**Last week,** Ruby went swimming and played football.",
+          "**With big smiles on our faces,** we lined up for the class photo.",
+          "**When the waitress came over,** I asked which flavours were the most popular."
+        ]
+      },
+      {
+        "heading": "Adverb or adjective?",
+        "text": "Some words can be either. An adjective describes a noun; an adverb tells you about a verb. **Fast** is an adjective in 'a fast runner' (it describes the runner) and an adverb in 'he ran fast' (it says how he ran). Hard, late, early, high and straight work the same way. And some words ending in -ly are adjectives, because they describe nouns: friendly, lovely, lonely, silly, curly, wobbly, lively.",
+        "examples": [
+          "Although he ran **fast**, Tom did not win the race. (adverb)",
+          "Although he was a **fast** runner, Tom did not win the race. (adjective)",
+          "It was raining **hard**. (adverb)",
+          "The clothes are folded **neatly**. (adverb) · Her brown hair is long and **curly**. (adjective)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Questions like the ones in the test, each with its answer and the reason.",
+        "examples": [
+          "**Question:** Circle the adverb in the sentence below.\nAlthough Jane was a speedy runner, she was almost beaten in the race. (2025 test)\n**Answer:** almost. It tells you how nearly she was beaten. Speedy describes the noun runner, so it is an adjective.",
+          "**Question:** In which sentence is __fast__ an adverb? Tick one.\nAlthough he ran fast, Tom did not win the race.\nAlthough he was a fast runner, Tom did not win the race.\nTom did not win the race, despite his fast time.\nTom's time was fast, but he did not win. (2024 test)\n**Answer:** Although he ran fast, Tom did not win the race. Fast says how he ran, so it goes with the verb. In the others it describes a noun: runner, time.",
+          "**Question:** Underline the adverbial in the sentence below.\nWe put on our PE kits before the match. (2024 test)\n**Answer:** before the match. These three words together say when we put on our kits.",
+          "**Question:** Which sentence starts with an adverbial? Tick one.\nShe is feeling tired, so Kal is going to her room.\nAfter dinner, Kal is going to her room.\nArun told me that Kal is going to her room.\nI wonder when Kal is going to her room. (2025 test)\n**Answer:** After dinner, Kal is going to her room. After dinner says when, comes at the front and has a comma after it. The other sentences start with their subject (She, Arun, I).",
+          "**Question:** Circle the two adverbs in the passage below.\nI'll always remember the day that we won the cup. Dad and I sang jubilantly as we walked through the park. (2026 test)\n**Answer:** always and jubilantly. Always says how often; jubilantly says how they sang."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Do not rely on -ly. Soon, often, always, never, almost, quite and very are adverbs; lovely and friendly are not. Before, after and until start an adverbial phrase when a noun follows (before **the match**) and a subordinate clause when a verb follows (before the match **started**). When you mark an adverbial, take the whole phrase: 'at the weekend', not just 'weekend'. And a fronted adverbial needs its comma.",
+        "examples": [
+          "Karl's little brother liked the cuddly rabbit **best**. (adverb with no -ly)",
+          "The spring garden looks **lovely**. (adjective)",
+          "each one **quite** different from the others (adverb: it adds to the adjective different)",
+          "**Before the match,** we put on our PE kits. (comma after the fronted adverbial)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): adverb, adverbial, fronting, preposition phrase",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 2, 3, 4 and 5",
+      "Oak National Academy: Fronted adverbials: single words, phrases and clauses (OGL v3.0)",
+      "Oak National Academy: Synonyms, antonyms, prepositions and adverbs (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G1.6, G1.6a, G5.6b",
+      "KS2 English GPS Paper 1, 2016 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "pronouns",
     "title": "Pronouns",
     "group": "word-classes",
-    "blurb": "TODO",
+    "blurb": "Words that stand in for nouns: he, them, it. Possessive pronouns show who owns something: mine, yours.",
     "typeIds": [
       "g-pronouns",
       "g-find-word"
@@ -52,15 +206,91 @@
     "ownTypes": [
       "g-pronouns"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Circle the possessive pronoun in each sentence below' (his, mine), 'Which pronoun could replace the underlined words?', 'Look at the underlined pronoun in the sentence below. Circle the noun that it refers to' (themselves → riders) and 'Explain why the word they makes the meaning of the sentence unclear'.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **pronoun** stands in place of a noun or noun phrase, so that you do not have to say the noun again. 'Jack bought a game. **He** played **it** all day.' He stands for Jack; it stands for the game. The ones you use most are the **personal pronouns**: I, you, he, she, it, we, they, and me, him, her, us, them.",
+        "examples": [
+          "Josef's friends rushed to meet **him**. (him = Josef)",
+          "Maggie and Helena wanted to visit the museum, so **they** tried to go there after school.",
+          "The kittens were hungry, so Isla fed **them**."
+        ]
+      },
+      {
+        "heading": "Subject and object forms",
+        "text": "Most personal pronouns have two forms. Use **I, he, she, we, they** for the subject (who does the action). Use **me, him, her, us, them** for the object, and after a preposition such as to, for or with. You and it stay the same. When there are two people, take the other one away to hear which form is right: 'Amir and **I** built a den' (I built a den); 'She gave it to Ava and **me**' (she gave it to me).",
+        "examples": [
+          "**He** used his money to buy a game. (subject)",
+          "His grandmother gave **him** some money. (object)",
+          "**She** and **I** went to the cinema.",
+          "The coach thanked Finn and **me**. → The coach thanked **us**."
+        ]
+      },
+      {
+        "heading": "Possessive pronouns",
+        "text": "A **possessive pronoun** shows who something belongs to, and it stands on its own with no noun after it: **mine, yours, his, hers, ours, theirs**. 'That helmet is **mine**' means 'that helmet is my helmet'. Compare **my, your, her, our, their**: these go in front of a noun (my helmet), so they are determiners, not pronouns. **His** can be either: 'his coat' (determiner), 'the coat is **his**' (possessive pronoun).",
+        "examples": [
+          "That red cycle helmet is **mine**.",
+          "My bike goes much faster than **yours**.",
+          "Our school is bigger than **theirs**.",
+          "She asked to borrow Zak's pencil because **hers** were all blunt."
+        ]
+      },
+      {
+        "heading": "Avoiding repetition",
+        "text": "Writers use pronouns so that they do not repeat a noun. Choose the pronoun that matches the noun: one or more than one, a person or a thing, subject or object. It must be clear which noun a pronoun points to. In 'Sam told Leo that he had won', he could be Sam or Leo, so the meaning is unclear. Use the name instead.",
+        "examples": [
+          "Maggie and Helena wanted to visit the museum, but **it** was closed. (it = the museum)",
+          "I picked up the books and put **them** on the shelf. (them = the books)",
+          "When Kate and Ravi met the other tennis players, **they** were excited. (unclear: who was excited?)"
+        ]
+      },
+      {
+        "heading": "Other pronouns",
+        "text": "These are pronouns too. Words ending in -self or -selves: myself, herself, themselves. Words for people or things you do not name: everyone, nobody, anyone, something. **This, that, these, those** when they stand alone: '**This** is my house.' And the **relative pronouns** who, which, that and whose, which start relative clauses (see the topic Relative clauses). When a question says 'tap the pronouns', count all of these.",
+        "examples": [
+          "Riders had to push **themselves** along using their feet.",
+          "When Sam laughs, **everyone** laughs with **him**.",
+          "**We** met a farmer **who** had forty sheep.",
+          "**This** is my house. (pronoun) · This house is mine. (determiner)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Questions like the ones in the test, each with its answer and the reason.",
+        "examples": [
+          "**Question:** Circle the possessive pronoun in each sentence below.\nDad told me that Mum's favourite sport is cycling and his is cricket.\nTennis is Karen's favourite sport and mine is football. (2025 test)\n**Answer:** his and mine. Each stands on its own, with no noun after it: his (favourite sport), mine (my favourite sport). Mum's and Karen's are nouns with an apostrophe, and me is a personal pronoun.",
+          "**Question:** Look at the underlined pronoun in the sentence below. Circle the noun that it refers to.\nEarly bicycles did not have pedals, so riders had to push __themselves__ along using their feet. (2024 test)\n**Answer:** riders. The riders are the ones doing the pushing, and themselves points back to them.",
+          "**Question:** Explain why the word __they__ makes the meaning of the sentence unclear.\nWhen Kate and Ravi met the other tennis players, they were excited. (2025 test)\n**Answer:** We cannot tell who they refers to: it could be Kate and Ravi, or it could be the other tennis players.",
+          "**Question:** Tick one box in each row to show whether the underlined word is a possessive pronoun or a relative pronoun.\nThat red cycle helmet is __mine__.\nI wear it when I ride the new bike __which__ my uncle gave me.\nMy bike goes much faster than __yours__. (2024 test)\n**Answer:** mine: possessive pronoun (my helmet). which: relative pronoun (it starts a clause about the bike). yours: possessive pronoun (your bike).",
+          "**Question:** Which pronoun completes the sentence? Tick one.\nThe teacher gave the prize to Ava and ___.\nI / myself / mine / me\n**Answer:** me. The pronoun comes after the preposition to, so it needs the object form. Take Ava away to check: 'gave the prize to me', not 'to I'."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "My, your, her, our and their are determiners in the test, not possessive pronouns, because a noun follows them. Possessive pronouns never have an apostrophe: hers, ours, yours, theirs. **Her** is a pronoun in 'I gave **her** a pen' but a determiner in 'her pen'. Say 'Ravi and **I** went' but 'she saw Ravi and **me**'. 'Me and Ravi went' and 'her and me went' are not Standard English.",
+        "examples": [
+          "**My** bag is heavier than **yours**. (my: determiner; yours: possessive pronoun)",
+          "I gave **her** one of **mine**. (her: pronoun; mine: possessive pronoun)",
+          "**Her** pencils were all blunt. (her: determiner)",
+          "Ravi and **I** met the players. · The players met Ravi and **me**."
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): pronoun, possessive, determiner",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 4",
+      "Oak National Academy: Further word-level revision (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G1.5, G1.5a, G1.5b",
+      "KS2 English GPS Paper 1, 2016 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "sentence-types",
     "title": "Sentence types",
     "group": "sentences",
-    "blurb": "TODO",
+    "blurb": "Statement, question, command or exclamation, and the punctuation mark that ends each one.",
     "typeIds": [
       "g-sentence-type",
       "g-end-punctuation"
@@ -68,43 +298,260 @@
     "ownTypes": [
       "g-end-punctuation"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Which sentence is a command?', 'Which sentence is an exclamation?', 'Tick one box in each row to show whether each sentence is a statement, a command or an exclamation' and 'Draw a line to match each sentence to its form'. For punctuation: 'Which sentence must end with a question mark?' and 'Insert capital letters and full stops in the correct places in the passage below'.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "Every sentence has one of four forms. A **statement** tells you something. A **question** asks something. A **command** tells someone to do something. An **exclamation** shows strong feeling and starts with What or How. You can tell the form from the words and their order, even when the punctuation mark at the end has been taken away.",
+        "examples": [
+          "You are my friend. (statement)",
+          "Are you my friend? (question)",
+          "Be my friend! (command)",
+          "What a good friend you are! (exclamation)"
+        ]
+      },
+      {
+        "heading": "Statements and questions",
+        "text": "A **statement** tells you something and ends with a **full stop**. The subject comes before the verb: '**You are** coming.' A **question** asks for an answer and ends with a **question mark**. A verb such as is, are, do, did, have, can or will moves in front of the subject: '**Are you** coming?' Many questions start with who, what, where, when, why or how. A short tag on the end makes a question too: 'You are coming, **aren't you?**'",
+        "examples": [
+          "There will be another one next term. (statement)",
+          "Are you coming to the film night at school? (question)",
+          "When are your cousins expected to arrive? (question)",
+          "You have fed the cat, haven't you? (question)"
+        ]
+      },
+      {
+        "heading": "Spotting a command",
+        "text": "A **command** tells someone to do something. The verb gives the order (hold, sit, stop, do not touch) and there is no subject in front of it: '**Hold** the handrail.' The verb often comes first, but please, always, never, do not, or a fronted adverbial with its comma, can come before it. A command ends with a full stop, or with an exclamation mark when it is urgent or said with feeling.",
+        "examples": [
+          "**Hold** the handrail to keep yourself steady.",
+          "**Do not watch** too much television.",
+          "Before we go out on our bikes, **help** me tidy my bedroom.",
+          "**Look** at that horse!"
+        ]
+      },
+      {
+        "heading": "Spotting an exclamation",
+        "text": "In the test, an **exclamation** is a sentence that starts with **What** or **How**, has a **verb** in it and ends with an **exclamation mark**. The subject comes before the verb: 'What a brilliant song **this is**!' A question puts them the other way round: 'What **is this** song?' A statement or a command can end with an exclamation mark to show strong feeling or a loud voice, but that does not turn it into an exclamation.",
+        "examples": [
+          "What a brilliant song this is! (exclamation)",
+          "How strange some deep-sea creatures look! (exclamation)",
+          "How I hate tidying my bedroom! (exclamation)",
+          "We are going swimming tomorrow! (a statement said with strong feeling)"
+        ]
+      },
+      {
+        "heading": "Where a sentence ends",
+        "text": "Every sentence starts with a **capital letter** and ends with a full stop, a question mark or an exclamation mark. In a passage with no punctuation, look for the place where one complete idea ends and the next begins: each sentence has its own subject and verb. A new sentence often starts with a pronoun (they, it, we) or a word like however or then. In direct speech, the question mark or exclamation mark goes inside the inverted commas.",
+        "examples": [
+          "We packed our bags**.** **T**hen we walked to the station.",
+          "Frogs are amphibians**.** **T**hey live on land but they lay their eggs in water.",
+          "'Have you finished eating your lunch**?**' asked Hannah.",
+          "'Did you see that goal**?** I thought it was incredible**!**' exclaimed Elle."
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Questions like the ones in the test, each with its answer and the reason.",
+        "examples": [
+          "**Question:** Which sentence is a command? Tick one.\nThe nurse will bandage your sprained ankle.\nYou have been told to stay at home and rest.\nPutting an ice pack on it should help.\nHold the handrail to keep yourself steady. (2024 test)\n**Answer:** Hold the handrail to keep yourself steady. It starts with the verb hold, with no subject in front: it tells you what to do. The other three tell you something, so they are statements.",
+          "**Question:** Which sentence is an exclamation? The punctuation at the end of each sentence has been removed. Tick one.\nThat's my favourite band\nThis music is too loud\nWhat a brilliant song this is\nLet's dance (2026 test)\n**Answer:** What a brilliant song this is. It starts with What and has the verb is after its subject this. None of the others starts with What or How.",
+          "**Question:** Which sentence must end with a question mark? Tick one.\nOrla wants to know when you are coming to the cinema with us\nWill Orla buy tickets for all of us\nI will ask Mum if I can come today\nI need to find out what time the film starts (2026 test)\n**Answer:** Will Orla buy tickets for all of us. The verb will comes before the subject Orla, so it asks a question directly. The others are statements about wanting to know or planning to ask.",
+          "**Question:** Tick one box in each row to show whether each sentence is a statement, a command or an exclamation.\nHow I hate tidying my bedroom\nYour bedroom is always neat and tidy\nBefore we go out on our bikes, help me tidy my bedroom (2026 test)\n**Answer:** Exclamation: it starts with How and has the verb hate. Statement: it tells you something. Command: after the comma comes the order, help me.",
+          "**Question:** Insert capital letters and full stops in the correct places in the passage below.\ncamels live in the desert they can survive extremes of temperature and manage without food for a long time although some camels have one hump, others have two (2026 test)\n**Answer:** Camels live in the desert. They can survive extremes of temperature and manage without food for a long time. Although some camels have one hump, others have two.\nThere are three complete ideas, so three sentences: each needs a capital letter and a full stop."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "A sentence that only tells you about a question is a statement, so it ends with a full stop: 'He asked why his parents wanted to move house.' 'I wonder what time the next train arrives.' What and How can start a question or an exclamation, so check the word order. 'You really must wear a coat' has a subject (You), so it is a statement, not a command. 'Could you close the window?' is polite, but it is still a question.",
+        "examples": [
+          "I will ask Mum if I can come today. (statement: full stop)",
+          "Do you know if Jay is coming on Tuesday? (question: Do you know)",
+          "How tall is the tallest tree in the world? (question) · How tall you have grown! (exclamation)",
+          "Ask me what we ate for dinner. (command: full stop)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): sentence, punctuation",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 1, 2 and 6",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G2.1, G2.2, G2.3, G2.4, G5.1, G5.2, G5.3, G5.4",
+      "KS2 English GPS Paper 1, 2016 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "clauses",
     "title": "Main and subordinate clauses",
     "group": "sentences",
-    "blurb": "TODO",
+    "blurb": "A main clause makes sense alone. A subordinate clause (because..., when..., who...) leans on one.",
     "typeIds": [
       "g-clauses",
       "g-main-clause"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'What is the grammatical term for the underlined words in the sentence below?' (a subordinate clause, a main clause, a relative clause, a noun phrase), 'Tick one box in each row to show if the underlined clause is a main clause or a subordinate clause' and 'Underline the relative clause in the sentence below'.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **clause** is a group of words built round a **verb**, usually with a subject: 'it was raining'. A sentence can be one clause or several. A **main clause** makes sense on its own as a sentence. A **subordinate clause** adds to a main clause and cannot stand alone: 'because it was raining' leaves you waiting for the rest.",
+        "examples": [
+          "It was raining. (one main clause)",
+          "We played indoors **because it was raining**. (main clause, then subordinate clause)",
+          "It was raining but we were indoors. (two main clauses)"
+        ]
+      },
+      {
+        "heading": "Main clauses",
+        "text": "A main clause has a subject and a verb and is a complete idea: 'Maya cycled to the top.' Every sentence needs at least one. Two main clauses can be joined by a co-ordinating conjunction (and, but, or). Each half could be a sentence by itself, so both are main clauses.",
+        "examples": [
+          "**Maya cycled to the top.** (one main clause)",
+          "**Susan got a bus** but **Amra walked**. (two main clauses)",
+          "**We would like to stay longer**, but **we must leave**. (two main clauses)"
+        ]
+      },
+      {
+        "heading": "Subordinate clauses",
+        "text": "A subordinate clause starts with a **subordinating conjunction**: because, when, if, although, while, until, before, after, as, since, unless, once. The clause is the conjunction and all the words that go with it, up to the comma or the end of the sentence. It can come after the main clause, or before it with a comma: 'We played indoors **because it was raining**.' '**Because it was raining**, we played indoors.'",
+        "examples": [
+          "**If you get tired on the cycle ride**, stop and have a break.",
+          "You cannot borrow books from the local library **unless you are a member**.",
+          "I walked to school with Hazel **as we live on the same road**.",
+          "**Although the hill was steep**, Maya cycled to the top."
+        ]
+      },
+      {
+        "heading": "Relative clauses",
+        "text": "A **relative clause** is one kind of subordinate clause. It tells you more about a noun and starts with a **relative pronoun**: who, which, that or whose. It comes straight after its noun, so it can sit in the middle of the main clause or at the end of the sentence. The relative clause is the relative pronoun and the words that go with it.",
+        "examples": [
+          "The cat **that was stuck in the tree** belongs to my sister.",
+          "The boy **who sits beside me in class** always shares his pencils.",
+          "Dad is mending the gate, **which is creaking noisily**."
+        ]
+      },
+      {
+        "heading": "Finding the main clause",
+        "text": "Find the subordinate clause first: look for the subordinating conjunction or relative pronoun and the words that belong to it. Cover those words up. What is left is the main clause, and it should make sense as a sentence by itself. The comma between two clauses belongs to neither of them.",
+        "examples": [
+          "When Sam laughs, **everyone laughs with him**.",
+          "**We waited patiently** until the bus came.",
+          "**The baby cried** because she was hungry.",
+          "**The cat** that was stuck in the tree **belongs to my sister**."
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Questions like the ones in the test, each with its answer and the reason.",
+        "examples": [
+          "**Question:** Tick one box in each row to show if the underlined clause is a main clause or a subordinate clause.\nI walked to school with Hazel __as we live on the same road__.\n__Hazel uses a wheelchair__ so we went up the ramp.\n__Before we entered the classroom__, we greeted our friends. (2025 test)\n**Answer:** Subordinate clause: it starts with as and cannot stand alone. Main clause: 'Hazel uses a wheelchair' is a sentence by itself. Subordinate clause: it starts with before and leaves you waiting for the rest.",
+          "**Question:** What is the grammatical term for the underlined part of the sentence below? Tick one.\nYou cannot borrow books from the local library __unless you are a member__.\na preposition phrase / a subordinate clause / a main clause / a noun phrase (2026 test)\n**Answer:** a subordinate clause. It has a verb (are), starts with the subordinating conjunction unless and does not make sense alone.",
+          "**Question:** Underline the relative clause in the sentence below.\nAfter her dance class, Jamila has a strawberry milkshake, which she buys from the local cafe. (2025 test)\n**Answer:** which she buys from the local cafe. It starts with the relative pronoun which and tells you more about the milkshake. 'After her dance class' has no verb, so it is not a clause at all.",
+          "**Question:** Tap every word of the main clause.\nAlthough the hill was steep, Maya cycled to the top.\n**Answer:** Maya cycled to the top. Cover the subordinate clause 'Although the hill was steep' and the comma. What is left makes sense alone."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "The main clause does not always come first: a subordinate clause can start the sentence. A clause must have a verb. 'After her dance class' and 'behind the house' have no verb, so they are phrases, not clauses. Before, after, until and since start a clause only when a verb follows. Two clauses joined by and, but or or are both main clauses: neither one is subordinate. When you mark a clause, include its conjunction or relative pronoun, but not the comma.",
+        "examples": [
+          "**Before we entered the classroom**, we greeted our friends. (subordinate clause first)",
+          "**before the storm** (a phrase: no verb) · **before the storm began** (a clause)",
+          "It was raining **but** the sun was shining. (two main clauses: neither is subordinate)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): clause, main clause, subordinate clause, relative clause, sentence, phrase",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Years 2, 3 and 5",
+      "Oak National Academy: Two types of clause (OGL v3.0)",
+      "Oak National Academy: Clause structure (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G3.1, G3.1a, G3.4",
+      "KS2 English GPS Paper 1, 2024 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "relative-clauses",
     "title": "Relative clauses",
     "group": "sentences",
-    "blurb": "TODO",
+    "blurb": "A clause that tells you more about a noun. It starts with who, which, that or whose.",
     "typeIds": [
       "g-relative-pronouns"
     ],
     "ownTypes": [
       "g-relative-pronouns"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Underline the relative clause in the sentence below', 'Insert a relative pronoun to complete the sentence below' (who), 'Use the information in the box to complete the sentence below with a relative clause' and 'What is the grammatical term for the underlined words?' (a relative clause). When you write the answer yourself, the spelling and punctuation must be right to get the mark.",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "A **relative clause** is a kind of subordinate clause that tells you more about a noun. It comes straight after that noun and starts with a **relative pronoun**: who, which, that or whose. The relative pronoun points back to the noun. 'That's the boy **who lives near school**.' Who points back to the boy.",
+        "examples": [
+          "The cat **that was stuck in the tree** belongs to my sister.",
+          "My uncle, **who lives on a farm**, is going to plant potatoes.",
+          "One of the greatest inventions was the wheel, **which first appeared over 5000 years ago**."
+        ]
+      },
+      {
+        "heading": "Choosing the relative pronoun",
+        "text": "**who** is for people: the gymnast who won.\n**which** is for animals and things: the music which was played.\n**that** can replace who or which when there are no commas: the artefacts that he found.\n**whose** shows belonging: the boy whose bag was lost.\nA relative clause can also begin with **where** for a place or **when** for a time: the park where we play, the day when we moved. The questions here count where and when as relative pronouns too.",
+        "examples": [
+          "The gymnast, **who** has represented his country at the Olympics, will visit our sports club next week.",
+          "Everyone loved the music **which** was played last night.",
+          "The children **whose** drawings were chosen will visit the gallery.",
+          "This is the park **where** we play football."
+        ]
+      },
+      {
+        "heading": "Where the clause goes",
+        "text": "The relative clause sits right after its noun. If that noun is at the end of the sentence, the relative clause runs on to the full stop. If the noun is in the middle, the relative clause splits the main clause in two: 'The boy **who knocked on our door** was at the wrong house.' To mark it, start at the relative pronoun. Stop at the closing comma or, when there are no commas, just before the verb of the main clause (here, was).",
+        "examples": [
+          "The children **who were going swimming** had their lunch earlier than we did.",
+          "Some of the artefacts **that he found** are on display in museums.",
+          "Jamila has a strawberry milkshake, **which she buys from the local cafe**."
+        ]
+      },
+      {
+        "heading": "Commas or no commas",
+        "text": "Some relative clauses give extra information that you could lift out of the sentence. Put a **comma before and after** these: 'My grandma, **who loves travelling**, went on holiday to Spain.' At the end of a sentence, the full stop takes the place of the second comma. Use who or which after the comma, not that. Other relative clauses tell you which one is meant. These have no commas: 'The boy **who knocked on our door** was at the wrong house.'",
+        "examples": [
+          "Swimming, **which strengthens muscles in the arms and legs**, is great exercise.",
+          "The mountain, **which could be seen in the distance**, had snow on top of it.",
+          "The coat **that I bought** is blue. (no commas: it says which coat)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Questions like the ones in the test, each with its answer and the reason.",
+        "examples": [
+          "**Question:** Underline the relative clause in the sentence below.\nOne of the greatest inventions was the wheel, which first appeared over 5000 years ago. (2026 test)\n**Answer:** which first appeared over 5000 years ago. It starts with the relative pronoun which and tells you more about the wheel.",
+          "**Question:** Insert a relative pronoun to complete the sentence below.\nThe gymnast, ___ has represented his country at the Olympics, will visit our sports club next week. (2026 test)\n**Answer:** who. The gymnast is a person and the clause sits between commas, so it must be who, not which or that. Spell it correctly, with no capital letter.",
+          "**Question:** Use the information in the box to complete the sentence below with a relative clause. Remember to punctuate your answer correctly.\nIn the box: My uncle lives on a farm.\nMy uncle, ___, is going to plant potatoes. (2025 test)\n**Answer:** My uncle, who lives on a farm, is going to plant potatoes. Swap 'My uncle' for who and keep the rest of the words in the box: who lives on a farm.",
+          "**Question:** What is the grammatical term for the underlined words in the sentence below? Tick one.\nThe cat __that was stuck in the tree__ belongs to my sister.\na noun phrase / a relative clause / a co-ordinating conjunction / a main clause (2024 test)\n**Answer:** a relative clause. It starts with that, it has a verb (was stuck) and it tells you which cat.",
+          "**Question:** In which sentence is __who__ a relative pronoun? Tick one.\nWho is at the door?\nThe boy who ate the last biscuit felt sick.\nWho wants a biscuit?\n**Answer:** The boy who ate the last biscuit felt sick. Here who comes after the noun boy and starts a clause about him. In the other two sentences who asks a question."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "Who, which, that, where and when are relative pronouns only when they come after a noun and start a clause about it. In 'Who is at the door?' who asks a question. In 'That coat is blue' that is a determiner. In 'We cheered when the team scored' when is a conjunction. Do not use which for a person, and never use what: 'the film **that** I saw', not 'the film what I saw'. Sometimes the relative pronoun is left out, and the clause is still a relative clause.",
+        "examples": [
+          "The coat **that** I bought is blue. (relative pronoun) · **That** coat is blue. (determiner)",
+          "I remember the day **when** we moved house. (relative) · We cheered **when** the team scored. (conjunction)",
+          "My grandma, **who** loves travelling, went on holiday to Spain. (who, not which)",
+          "The prize **I won** was a book. (the same as: the prize that I won)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): relative clause, subordinate clause, pronoun",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 5",
+      "Oak National Academy: New subordinating conjunctions and relative pronouns (OGL v3.0)",
+      "Oak National Academy: Two types of clause (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G3.1a, G1.5b",
+      "KS2 English GPS Paper 1, 2016 to 2026 (OGL v3.0)"
+    ]
   },
   {
     "id": "subject-object",
     "title": "Subject and object",
     "group": "sentences",
-    "blurb": "TODO",
+    "blurb": "The subject does the verb. The object has it done to it: Maya (subject) kicked the ball (object).",
     "typeIds": [
       "g-subject",
       "g-object"
@@ -112,8 +559,76 @@
     "ownTypes": [
       "g-object"
     ],
-    "inTheTest": "TODO",
-    "learn": [],
-    "sources": []
+    "inTheTest": "'Circle the subject of the sentence below' (Mum), 'Tick one box to show the subject of the sentence below' (Nadim) and 'Label each box with subject (S) or object (O)' (Seema S, playground O, she S, friends O).",
+    "learn": [
+      {
+        "heading": "What it is",
+        "text": "The **subject** is the person or thing that does the verb, or that is something: '**Maya** kicked', '**the baby** is happy'. The **object** is the person or thing the verb is done to. In 'Maya kicked the ball', Maya is the subject and the ball is the object. Each one can be a noun, a pronoun or a whole noun phrase. In a statement the subject comes just before the verb and the object comes straight after it.",
+        "examples": [
+          "**Sam** baked **cakes** for charity. (Sam: subject; cakes: object)",
+          "**The hungry fox** chased **a rabbit**. (subject, then object)",
+          "**The loud thunder** frightened **me**. (subject, then object)"
+        ]
+      },
+      {
+        "heading": "Finding the subject",
+        "text": "Find the verb, then ask **who or what** does it. 'Mum decided not to water the garden.' Who decided? Mum. The subject is not always at the start: an adverbial or a subordinate clause can come in front of it. In a question the subject comes after the first verb: 'Will **the team** play?' When the subject is a noun phrase, give all of it.",
+        "examples": [
+          "After the heavy rain, **Mum** decided not to water the garden.",
+          "Every Saturday, **Nadim** takes his dog for a walk in the park.",
+          "**The old clock in the hall** chimes every hour.",
+          "Did **you** hear the loud thunder?"
+        ]
+      },
+      {
+        "heading": "Finding the object",
+        "text": "Find the verb, then ask **who or what** after it. 'The children built a huge sandcastle on the beach.' Built what? A huge sandcastle. That is the object. Words that say where, when or how are not the object: 'on the beach' is an adverbial. Not every verb has an object. In 'The baby laughed' and 'The baby is happy', nothing has anything done to it.",
+        "examples": [
+          "The children built **a huge sandcastle** on the beach.",
+          "Priya put **the books** on the shelf. (on the shelf says where)",
+          "After lunch, Leo lost **his favourite hat**.",
+          "The baby slept soundly. (no object)"
+        ]
+      },
+      {
+        "heading": "Pronouns and two clauses",
+        "text": "Pronouns change with the job they do. **I, he, she, we, they** are subjects; **me, him, her, us, them** are objects. In 'he sold them', he is the subject and them is the object. When a sentence has two clauses, each verb has its own subject and may have its own object. If a question asks for the subject of the main clause, leave the subordinate clause out.",
+        "examples": [
+          "Sam baked cakes for charity and **he** sold **them** at breaktime. (he: subject; them: object)",
+          "When **Seema** reached the playground, **she** greeted her friends. (two subjects)",
+          "When Seema reached **the playground**, she greeted **her friends**. (two objects)",
+          "Because the path was icy, **we** walked slowly. (subject of the main clause)"
+        ]
+      },
+      {
+        "heading": "Worked examples",
+        "text": "Questions like the ones in the test, each with its answer and the reason.",
+        "examples": [
+          "**Question:** Circle the subject of the sentence below.\nAfter the heavy rain, Mum decided not to water the garden. (2025 test)\n**Answer:** Mum. The verb is decided, and Mum is the one who decided. 'After the heavy rain' is a fronted adverbial.",
+          "**Question:** Tick one box to show the subject of the sentence below.\nEvery Saturday, Nadim takes his dog for a walk in the park.\nThe boxes are under: Saturday / Nadim / dog / walk (2024 test)\n**Answer:** Nadim. He is the one who takes. His dog is the object, and Saturday and walk belong to adverbials.",
+          "**Question:** Label each box with subject (S) or object (O).\nWhen Seema reached the playground, she greeted her friends.\nThe boxes are under: Seema / playground / she / friends (2026 test)\n**Answer:** Seema S, playground O, she S, friends O. There are two clauses, so two verbs: Seema reached the playground; she greeted her friends.",
+          "**Question:** Tap the object in this sentence.\nThe goalkeeper caught the ball with both hands.\n**Answer:** the ball. Caught what? The ball. 'With both hands' says how, so it is an adverbial, not the object.",
+          "**Question:** What is the subject of this sentence?\nThe heavy parcels were delivered by the postman.\n**Answer:** The heavy parcels. The verb is were delivered, and the noun phrase in front of it is the subject. The sentence is passive, so the one who did the delivering comes after by."
+        ]
+      },
+      {
+        "heading": "Watch out",
+        "text": "The subject is not always the first words: skip a fronted adverbial. It is not always the doer either. In a passive sentence the subject has the action done to it: '**The mug** was broken by Rabia.' A noun after a preposition (in the park, for a walk, by the postman) is not the object. When am, is, are, was or were is the only verb, there is no object: 'The baby is happy.'",
+        "examples": [
+          "Every morning, **my little brother** feeds our two goldfish. (subject after the adverbial)",
+          "**The meal** was enjoyed by everyone. (passive: the meal is the subject)",
+          "Sam ran **to school**. (no object: to school says where)",
+          "The ball hit **Sam**. (Sam is the object here)"
+        ]
+      }
+    ],
+    "sources": [
+      "National Curriculum English glossary (OGL v3.0): subject, object, transitive verb, intransitive verb, passive",
+      "National Curriculum English Appendix 2: Vocabulary, grammar and punctuation (OGL v3.0): Year 6",
+      "Oak National Academy: Subject and object (OGL v3.0)",
+      "Oak National Academy: Subject, object, active voice and passive voice revision (OGL v3.0)",
+      "KS2 English GPS test framework 2016 (OGL v3.0): G1.9",
+      "KS2 English GPS Paper 1, 2016 to 2026 (OGL v3.0)"
+    ]
   }
 ]
