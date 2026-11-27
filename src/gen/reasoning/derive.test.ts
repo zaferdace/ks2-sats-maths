@@ -279,31 +279,105 @@ const DERIVE: Record<string, (q: ItemQuestion) => string> = {
       return String(options.indexOf(kindOf(Math.min(a, 360 - a))));
     }
     const compass = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-    const turn = /facing \*\*([\w-]+)\*\*\. .* until facing \*\*([\w-]+)\*\*/.exec(t);
+    const turn = /facing \*\*([\w-]+)\*\*\. .* turns \*\*(clockwise|anticlockwise)\*\* until facing \*\*([\w-]+)\*\*/.exec(t);
     if (turn) {
-      const steps = (compass.indexOf(turn[2]) - compass.indexOf(turn[1]) + 8) % 8;
+      const clockwise = (compass.indexOf(turn[3]) - compass.indexOf(turn[1]) + 8) % 8;
+      const steps = turn[2] === 'clockwise' ? clockwise : 8 - clockwise;
       return String(options.indexOf(kindOf(steps * 45)));
     }
     throw new Error('unknown angle-type question');
   },
 
   'r-regular-polygon': (q) => {
-    const b = block(q, 'polygon');
     const t = textOf(q);
+    const SIDES: Record<string, number> = { ...POLYGON_SIDES, 'equilateral triangle': 3, square: 4, dodecagon: 12 };
+    const sidesOf = (name: string) => SIDES[name.replace(/^regular /, '')];
+    const sumOf = (n: number) => rat((n - 2) * 180);
+    const insideOf = (n: number) => rat((n - 2) * 180, n);
+
+    if (q.body.some((b) => b.b === 'angles')) {
+      // Regular shapes round a point: the angles there make a full turn, and each shape is there as often as the text says.
+      const b = block(q, 'angles');
+      if (b.shape !== 'point') return 'not angles at a point';
+      const known = b.labels.filter((l) => l !== 'a').map((l) => Number(l.slice(0, -1)));
+      const unknown = b.labels.length - known.length;
+      const a = rat(360 - known.reduce((s, v) => s + v, 0), unknown);
+      const asked = /angle inside (?:each|the) regular (\w+)\./.exec(t)![1];
+      if (!eq(a, insideOf(sidesOf(asked)))) return `not the angle of a regular ${asked}`;
+      const COUNTS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4 };
+      const shapes = [...t.split(' fit together')[0].matchAll(/\*\*(\w+)\*\* ([a-z ]+?)s?(?=,| and|$)/g)];
+      if (shapes.reduce((s, m) => s + COUNTS[m[1].toLowerCase()], 0) !== b.labels.length) return 'the diagram has the wrong number of angles';
+      for (const [, count, shape] of shapes) {
+        const angle = insideOf(sidesOf(shape));
+        const there = sidesOf(shape) === sidesOf(asked) ? unknown : known.filter((k) => eq(rat(k), angle)).length;
+        if (there !== COUNTS[count.toLowerCase()]) return `the diagram does not show ${count} ${shape}`;
+      }
+      for (const [, shape, angle] of t.matchAll(/Each angle inside a ([a-z ]+) is \*\*(\d+)°\*\*/g)) {
+        if (!eq(value(angle), insideOf(sidesOf(shape)))) return `the stated angle of a ${shape} is wrong`;
+      }
+      return nums(a);
+    }
+
+    const totals = [...t.matchAll(/The angles inside an? \*\*([a-z ]+)\*\* add up to \*\*([\d,]+)°\*\*/g)];
+    if (totals.length === 2) {
+      // Two regular shapes: each one's total shared between its angles, then the difference.
+      const each: Record<string, Rational> = {};
+      for (const [, shape, total] of totals) {
+        if (!eq(value(total), sumOf(sidesOf(shape)))) return 'a stated total is wrong';
+        each[shape] = div(value(total), rat(sidesOf(shape)));
+      }
+      const [, bigger, smaller] = /How much bigger is each angle of the ([a-z ]+) than each angle of the ([a-z ]+)\?/.exec(t)!;
+      return nums(sub(each[bigger], each[smaller]));
+    }
+
+    const total = /add up to \*\*([\d,]+)°\*\*/.exec(t);
+    const eachInside = /Each angle inside it is \*\*(\d+)°\*\*/.exec(t);
+    const atCentre = /Each angle at the centre is \*\*([\d.]+)°\*\*/.exec(t);
+
+    if (!q.body.some((b) => b.b === 'polygon')) {
+      // In words: the number of sides is stated, or it is an equilateral triangle or a square.
+      if (atCentre && /How many sides does the polygon have\?/.test(t)) return nums(div(rat(360), value(atCentre[1])));
+      // Walking round the polygon: the turn at a corner makes a straight line with the angle inside, and the turns make 360°.
+      const walked = /Each angle inside the polygon is \*\*(\d+)°\*\*\. At each corner \w+ turns through the angle that makes a straight line with it\. Altogether \w+ turns through \*\*360°\*\*/.exec(t);
+      if (walked && /How many sides does the polygon have\?/.test(t)) return nums(div(rat(360), sub(rat(180), value(walked[1]))));
+      const stated = /has \*\*(\d+)\*\* sides/.exec(t);
+      const n = stated ? Number(stated[1]) : /\*\*equilateral triangle\*\*/.test(t) ? 3 : /\*\*square\*\*/.test(t) ? 4 : 0;
+      if (!n) throw new Error('unknown regular polygon');
+      if (total && !eq(value(total[1]), sumOf(n))) return 'the stated total is wrong';
+      if (eachInside && !eq(value(eachInside[1]), insideOf(n))) return 'the stated angle is wrong';
+      if (total && /What is the size of \*\*each\*\* angle\?/.test(t)) return nums(div(value(total[1]), rat(n)));
+      if (eachInside && /What do all the angles inside it add up to\?/.test(t)) return nums(mul(value(eachInside[1]), rat(n)));
+      if (/Straight lines join each corner to the centre/.test(t) && /each angle at the centre\?/.test(t)) return nums(rat(360, n));
+      throw new Error('unknown regular polygon question');
+    }
+
+    const b = block(q, 'polygon');
     const named = /regular \*\*(\w+)\*\*/.exec(t)![1];
-    if (POLYGON_SIDES[named] !== b.sides) return `a ${named} does not have ${b.sides} sides`;
-    const total = (b.sides - 2) * 180;
-    const stated = /add up to \*\*([\d,]+)°\*\*/.exec(t);
-    if (stated && !eq(value(stated[1]), rat(total))) return 'the stated total is wrong';
-    const inside = rat(total, b.sides);
-    if (b.label !== 'a') return b.label === `${total / b.sides}°` && /What do all the angles/.test(t) ? nums(total) : 'bad label';
+    if (sidesOf(named) !== b.sides) return `a ${named} does not have ${b.sides} sides`;
+    const inside = insideOf(b.sides);
+    const outside = sub(rat(180), inside);
+    if (total && !eq(value(total[1]), sumOf(b.sides))) return 'the stated total is wrong';
+    if (eachInside && !eq(value(eachInside[1]), inside)) return 'the stated angle is wrong';
+    if (atCentre && !eq(value(atCentre[1]), rat(360, b.sides))) return 'the stated angle at the centre is wrong';
+    const triangles = /cut it into \*\*(\d+)\*\* triangles/.exec(t);
+    if (triangles && Number(triangles[1]) !== b.sides - 2) return 'the number of triangles is wrong';
+    // The words say what the figure draws.
+    const drawn = { interior: /./, exterior: /One side has been extended/, diagonal: /A straight line joins two of its corners/, centre: /join each corner to the centre/, spoke: /join each corner to the centre/ };
+    if (!drawn[b.mark].test(t)) return 'the words do not match the figure';
+    if (b.label !== 'a') {
+      // A printed angle on the figure: the total from one angle, or the angle inside from the one outside.
+      const printed = value(b.label.slice(0, -1));
+      if (b.mark === 'interior' && eq(printed, inside) && /What do all the angles/.test(t)) return nums(mul(printed, rat(b.sides)));
+      if (b.mark === 'exterior' && eq(printed, outside) && /size of \*\*each\*\* angle inside/.test(t)) return nums(sub(rat(180), printed));
+      return 'bad label';
+    }
     switch (b.mark) {
       case 'interior':
         return nums(inside);
       case 'exterior':
-        return nums(sub(rat(180), inside));
+        return nums(outside);
       case 'diagonal':
-        return nums(div(sub(rat(180), inside), rat(2)));
+        return nums(div(outside, rat(2)));
       case 'centre':
         return nums(rat(360, b.sides));
       case 'spoke':
