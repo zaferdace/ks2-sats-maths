@@ -2197,25 +2197,6 @@
     }
   },
   {
-    "id": "gi-determiners-037",
-    "type": "g-determiners",
-    "topic": "determiners",
-    "level": 1,
-    "prompt": "Which type of determiner are the following words? my, your, its, our, their, his, her",
-    "input": {
-      "kind": "choice",
-      "options": ["possessive pronouns", "adjectives", "articles"],
-      "pick": 1
-    },
-    "answer": [0],
-    "explain": "Possessive pronouns help us know who the noun we are talking about belongs to.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 4,
-      "question": "determiners-articles-and-possessive-pronouns"
-    }
-  },
-  {
     "id": "gi-determiners-038",
     "type": "g-determiners",
     "topic": "determiners",
@@ -2247,25 +2228,6 @@
     },
     "answer": [0, 1, 3],
     "explain": "Determiners introduce nouns. Find the three nouns, then find the three determiners before them.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 4,
-      "question": "determiners-articles-and-possessive-pronouns"
-    }
-  },
-  {
-    "id": "gi-determiners-040",
-    "type": "g-determiners",
-    "topic": "determiners",
-    "level": 1,
-    "prompt": "Are the determiners in this sentence articles or possessive pronouns? 'I asked my uncle to drive our family to his house'.",
-    "input": {
-      "kind": "choice",
-      "options": ["possessive pronouns", "articles"],
-      "pick": 1
-    },
-    "answer": [0],
-    "explain": "Possessive pronouns tell us who the noun belongs to.",
     "source": {
       "paper": "Oak National Academy",
       "year": 4,
@@ -2387,25 +2349,6 @@
     }
   },
   {
-    "id": "gi-determiners-047",
-    "type": "g-determiners",
-    "topic": "determiners",
-    "level": 2,
-    "prompt": "Which of the following are types of determiner?",
-    "input": {
-      "kind": "choice",
-      "options": ["articles (a, an, the)", "adjectives (soft, warm, cold)", "nouns (shop, planet, ball)", "possessive pronouns (my, your, our)"],
-      "pick": 2
-    },
-    "answer": [0, 3],
-    "explain": "Determiners introduce nouns in a sentence.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 5,
-      "question": "determiners-quantifiers-and-demonstratives"
-    }
-  },
-  {
     "id": "gi-determiners-048",
     "type": "g-determiners",
     "topic": "determiners",
@@ -2437,25 +2380,6 @@
     },
     "answer": [1, 2],
     "explain": "Possessive pronouns are a type of determiner that show who a noun belongs to.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 5,
-      "question": "determiners-quantifiers-and-demonstratives"
-    }
-  },
-  {
-    "id": "gi-determiners-050",
-    "type": "g-determiners",
-    "topic": "determiners",
-    "level": 2,
-    "prompt": "Tick the sentences that contain a possessive pronoun.",
-    "input": {
-      "kind": "choice",
-      "options": ["This is my stop.", "We hoped you'd find your coat.", "This was a mistake.", "We'll need our wellies."],
-      "pick": 3
-    },
-    "answer": [0, 1, 3],
-    "explain": "Possessive pronouns introduce nouns to show who they belong to like 'its', 'their' and 'his'.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -2536,25 +2460,6 @@
       "paper": "Oak National Academy",
       "year": 5,
       "question": "determiners-quantifiers-and-demonstratives"
-    }
-  },
-  {
-    "id": "gi-determiners-055",
-    "type": "g-determiners",
-    "topic": "determiners",
-    "level": 2,
-    "prompt": "Tick the words that are types of determiner.",
-    "input": {
-      "kind": "choice",
-      "options": ["demonstrative", "noun", "article", "possessive pronoun", "quantifier"],
-      "pick": 4
-    },
-    "answer": [0, 2, 3, 4],
-    "explain": "The purpose of determiners is to introduce nouns.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 5,
-      "question": "fronted-adverbials-single-words-phrases-and-clauses"
     }
   },
   {
@@ -3337,25 +3242,6 @@
     }
   },
   {
-    "id": "gi-determiners-057",
-    "type": "g-determiners",
-    "topic": "determiners",
-    "level": 1,
-    "prompt": "Which word in this sentence is a possessive pronoun? 'We went to our local shops.'",
-    "input": {
-      "kind": "choice",
-      "options": ["we", "our", "local", "to"],
-      "pick": 1
-    },
-    "answer": [1],
-    "explain": "Possessive pronouns are determiners that help to show who a noun 'belongs to'.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 4,
-      "question": "prepositions"
-    }
-  },
-  {
     "id": "gi-determiners-058",
     "type": "g-determiners",
     "topic": "determiners",
@@ -3565,25 +3451,6 @@
     }
   },
   {
-    "id": "gi-verb-forms-158",
-    "type": "g-verb-forms",
-    "topic": "present-perfect",
-    "level": 1,
-    "prompt": "The main verb in the perfect tense is always in which tense?",
-    "input": {
-      "kind": "choice",
-      "options": ["present", "past", "future"],
-      "pick": 1
-    },
-    "answer": [1],
-    "explain": "'I have eaten.' is written in the perfect tense. Which tense is the main verb ('eaten') in?",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 3,
-      "question": "progressive-and-perfect-tense"
-    }
-  },
-  {
     "id": "gi-verb-forms-159",
     "type": "g-verb-forms",
     "topic": "present-perfect",
@@ -3746,25 +3613,6 @@
     },
     "answer": [1],
     "explain": "This sentence is in the past progressive tense: 'She was trying to open the present carefully'.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 4,
-      "question": "sentences-in-the-perfect-present-past-and-future-tense"
-    }
-  },
-  {
-    "id": "gi-verb-forms-168",
-    "type": "g-verb-forms",
-    "topic": "future-progressive",
-    "level": 1,
-    "prompt": "Which sentence shows the future progressive tense version of this simple present sentence: 'Andeep wants to win the match'.",
-    "input": {
-      "kind": "choice",
-      "options": ["Andeep will want to win the match.", "Andeep will be wanting to win the match.", "Andeep was wanting to win the match.", "Andeep is wanting to win the match."],
-      "pick": 1
-    },
-    "answer": [1],
-    "explain": "The simple future tense uses the auxiliary verb 'will', but it does not use a second auxiliary verb based on the infinitive 'to be'.",
     "source": {
       "paper": "Oak National Academy",
       "year": 4,
@@ -4587,25 +4435,6 @@
     }
   },
   {
-    "id": "gi-determiners-062",
-    "type": "g-determiners",
-    "topic": "determiners",
-    "level": 3,
-    "prompt": "Select all the clauses that contain a possessive pronoun.",
-    "input": {
-      "kind": "choice",
-      "options": ["this is our house", "because they took his shoes", "we saw many people there", "my sister rushed in"],
-      "pick": 3
-    },
-    "answer": [0, 1, 3],
-    "explain": "Possessive pronouns are used to show who the noun belongs to.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 6,
-      "question": "single-words-phrases-and-clauses-in-fronted-adverbials"
-    }
-  },
-  {
     "id": "gi-determiners-063",
     "type": "g-determiners",
     "topic": "determiners",
@@ -4865,25 +4694,6 @@
     },
     "answer": [0],
     "explain": "Use the word 'position' within the word 'preposition' to help you.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 3,
-      "question": "subordination-with-as-in-adverbial-complex-sentences"
-    }
-  },
-  {
-    "id": "gi-conjunctions-045",
-    "type": "g-conjunctions",
-    "topic": "conjunctions",
-    "level": 1,
-    "prompt": "What is the subordinating conjunction that is useful for stating **simultaneous** action?",
-    "input": {
-      "kind": "choice",
-      "options": ["when", "because", "so", "as"],
-      "pick": 1
-    },
-    "answer": [3],
-    "explain": "Different subordinating conjunctions have different purposes.",
     "source": {
       "paper": "Oak National Academy",
       "year": 3,
@@ -5193,25 +5003,6 @@
     }
   },
   {
-    "id": "gi-active-passive-042",
-    "type": "g-active-passive",
-    "topic": "active-passive",
-    "level": 3,
-    "prompt": "How do we know this sentence is in the passive voice? 'The photo was taken by Sam.'",
-    "input": {
-      "kind": "choice",
-      "options": ["It contains the preposition 'by'.", "The verb is 'done to' the subject.", "The subject is doing the verb.", "It includes an auxiliary verb from 'to be' along with a past tense main verb."],
-      "pick": 3
-    },
-    "answer": [0, 1, 3],
-    "explain": "'Was' is an auxiliary verb in this sentence and it is paired with the main verb 'taken'.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 6,
-      "question": "using-the-active-and-passive-voice"
-    }
-  },
-  {
     "id": "gi-active-passive-043",
     "type": "g-active-passive",
     "topic": "active-passive",
@@ -5243,25 +5034,6 @@
     },
     "answer": [1],
     "explain": "Make the object of this sentence the subject of a passive sentence.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 6,
-      "question": "using-the-active-and-passive-voice"
-    }
-  },
-  {
-    "id": "gi-active-passive-045",
-    "type": "g-active-passive",
-    "topic": "active-passive",
-    "level": 3,
-    "prompt": "What do we need to do to change an active sentence to a passive one?",
-    "input": {
-      "kind": "choice",
-      "options": ["make the old object the subject of the new sentence", "use the preposition 'by'", "use an auxiliary verb based on 'to be' and a past tense main verb", "remove the object"],
-      "pick": 3
-    },
-    "answer": [0, 1, 2],
-    "explain": "An example of a conversion would be 'Mr Martinez played the guitar' > 'The guitar was played by Mr Martinez.'",
     "source": {
       "paper": "Oak National Academy",
       "year": 6,
@@ -5395,25 +5167,6 @@
     },
     "answer": [0, 2],
     "explain": "Look carefully at the auxiliary verbs based on 'to be' and decide whether they are in the past or present tense.",
-    "source": {
-      "paper": "Oak National Academy",
-      "year": 5,
-      "question": "writing-sentences-in-the-perfect-present-tense"
-    }
-  },
-  {
-    "id": "gi-verb-forms-212",
-    "type": "g-verb-forms",
-    "topic": "present-perfect",
-    "level": 2,
-    "prompt": "Which of the following would always be found in a perfect tense sentence?",
-    "input": {
-      "kind": "choice",
-      "options": ["A main verb with an -ing suffix.", "A past tense form of a main verb.", "An auxiliary verb based on the infinitive 'to be'.", "An auxiliary verb based on the infinitive 'to have'."],
-      "pick": 2
-    },
-    "answer": [1, 3],
-    "explain": "An example of a perfect present tense sentence is \"I have known this for years.\"",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
