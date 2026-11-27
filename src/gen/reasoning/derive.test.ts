@@ -204,10 +204,14 @@ const DERIVE: Record<string, (q: ItemQuestion) => string> = {
     if (/mixed number/.test(t) && (q.input.kind !== 'fraction' || q.input.form !== 'mixed')) return 'not asked as a mixed number';
     const improper = /Write \[\[(\d+)\/(\d+)\]\] as a \*\*mixed number\*\*/.exec(t);
     if (improper) return Number(improper[1]) > Number(improper[2]) ? nums(rat(Number(improper[1]), Number(improper[2]))) : 'not improper';
-    const slices = /cut into \*\*(\d+)\*\* equal slices\. At the end, \*\*(\d+)\*\* slices/.exec(t);
-    if (slices) return nums(rat(Number(slices[2]), Number(slices[1])));
-    const drink = /drinks \[\[(\d+)\/(\d+)\]\] of a litre[^]*in \*\*(\d+)\*\* days/.exec(t);
-    if (drink) return nums(rat(Number(drink[1]) * Number(drink[3]), Number(drink[2])));
+    // The same fraction of a unit several times: "[[3/4]] of a metre of ribbon ... for **5** bows".
+    const repeated = /\[\[(\d+)\/(\d+)\]\] of an? (?:litre|metre|mile|cup|hour|kilogram)\b[^]*\*\*(\d+)\*\* (?:days|bows|laps|cakes|tins)/.exec(t);
+    if (repeated) return nums(rat(Number(repeated[1]) * Number(repeated[3]), Number(repeated[2])));
+    // Wholes cut into equal parts, and a number of those parts: "**8** equal slices ... **19** slices are left".
+    const cut = /\*\*(\d+)\*\* equal (?:slices|pieces)/.exec(t);
+    const perWhole = cut ? Number(cut[1]) : /cut into quarters/.test(t) ? 4 : null;
+    const count = /\*\*(\d+)\*\* (?:slices|pieces|quarters)/.exec(t);
+    if (perWhole && count) return nums(rat(Number(count[1]), perWhole));
     throw new Error('unknown mixed-number question');
   },
 
