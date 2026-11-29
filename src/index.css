@@ -826,10 +826,8 @@ tr.clickable:active {
 
 /* Result */
 .result-hero {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
+  gap: 0;
+  align-self: start;
 }
 
 .result-pct {

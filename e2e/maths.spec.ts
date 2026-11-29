@@ -41,6 +41,10 @@ test('arithmetic daily paper: the answer typed on the keypad scores 1 / 8', asyn
   await finish(page, 1, 8);
   await expect(page.getByRole('heading', { name: 'Arithmetic · Day 1' })).toBeVisible();
   await expect(resultScore(page)).toHaveText('1 / 8');
+  await expect(page.getByRole('heading', { name: 'Back to the example' })).toBeVisible();
+  await expect(page.locator('.eraser-scene .openbook')).toHaveCSS('animation-name', 'eraser-openBook');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.eraser-scene .openbook')).toHaveCSS('animation-name', 'none');
   await expectMarkedRight(page, 0);
   await expectMarkedBlank(page, 1);
 });

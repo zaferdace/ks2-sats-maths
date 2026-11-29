@@ -52,7 +52,7 @@ type Screen =
   | { name: 'profiles' }
   | { name: 'home'; panel?: HomePanel }
   | { name: 'test'; attemptId: string }
-  | { name: 'result'; attemptId: string; at: number }
+  | { name: 'result'; attemptId: string; at: number; justFinished?: boolean }
   | { name: 'report' }
   | { name: 'settings' }
   | { name: 'topic'; id: GrammarTopicId }
@@ -186,7 +186,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         key={attempt.id}
         attempt={attempt}
         edit={editTest}
-        onFinished={(at) => setScreen({ name: 'result', attemptId: attempt.id, at })}
+        onFinished={(at) => setScreen({ name: 'result', attemptId: attempt.id, at, justFinished: true })}
         onExit={goHome}
       />
     ) : null;
@@ -196,6 +196,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
       <ResultScreen
         attempt={attempt}
         at={screen.at}
+        justFinished={screen.justFinished === true}
         onHome={goHome}
         onReport={() => setScreen({ name: 'report' })}
         onContinue={() => openTest(attempt)}

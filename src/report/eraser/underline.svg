@@ -1,0 +1,57 @@
+<svg viewBox="0 0 410 162" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="204" cy="145" rx="76" ry="6" fill="#343455" opacity=".11" />
+  <g transform="translate(186 91) rotate(0)">
+    <path d="M-15 24q-5 13-3 23M14 24q7 13 4 23" fill="none" stroke="#333451" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-18 43q-8-5-15 3q-4 7 8 7h13v-7z" fill="#333451" stroke="#333451" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M17 44q9-5 16 2q5 6-9 7H12v-6z" fill="#333451" stroke="#333451" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-31-38l9-9q2-2 7-2h45q8 0 8 8v59l-9 12-60-5z" fill="#dd8a82" stroke="#333451" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-32-34q0-7 7-7h47q8 0 8 8v55q0 7-7 7h-47q-8 0-8-8z" fill="#ffada0" stroke="#333451" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-31 1q30 5 60 0v21q0 7-7 7h-46q-8 0-8-8z" fill="#46557d" stroke="#333451" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M30 1l9-10v28L30 29z" fill="#334060" stroke="#333451" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-26-32v13M-26-14v1" fill="none" stroke="#ffe1bf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-29 6q25 4 56 0" fill="none" stroke="#92b2bd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M28-37l6-7" fill="none" stroke="#ffd0b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-8 13l6 2 8-4-5 8-7 1z" fill="#f9e5b3" stroke="#efe0b3" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    <ellipse cx="-12" cy="-17" rx="6" ry="8.5" fill="#fff9e8" stroke="#333451" stroke-width="1.6" />
+    <g class="pupil balance">
+      <circle cx="-12" cy="-18" r="3.35" fill="#333451" stroke="none" stroke-width="2" />
+      <circle cx="-11" cy="-19" r="1" fill="white" stroke="none" stroke-width="2" />
+    </g>
+    <ellipse cx="9" cy="-17" rx="6" ry="8.5" fill="#fff9e8" stroke="#333451" stroke-width="1.6" />
+    <g class="pupil balance">
+      <circle cx="9" cy="-18" r="3.35" fill="#333451" stroke="none" stroke-width="2" />
+      <circle cx="10" cy="-19" r="1" fill="white" stroke="none" stroke-width="2" />
+    </g>
+    <path d="M-18-28q5-3 9-1M6-28q5-3 10 0" fill="none" stroke="#333451" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-7-5q7 4 14-1" fill="none" stroke="#333451" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M-22-8l4 1m35 0 4-1" fill="none" stroke="#d87771" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M28 3q12-8 30 7" fill="none" stroke="#333451" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+    <g transform="translate(69 3) rotate(0)">
+      <path d="M-24-32h38l11 10v53h-49z" fill="#fff9de" stroke="#333451" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M14-32v11h11" fill="none" stroke="#333451" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-11 7V-9m-5 5 5-6 5 6" fill="none" stroke="#597d67" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-13 14H13m-26 6H6" fill="none" stroke="#b3b5a8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <text x="3" y="-5" font-family="sans-serif" font-size="11" fill="#484a60">Q1</text>
+    </g>
+    <g transform="translate(61 19) rotate(0)">
+      <g class="inkline">
+        <path d="M-4 0h21" fill="none" stroke="#6f68ad" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" />
+      </g>
+    </g>
+    <g transform="translate(56 19) rotate(0)">
+      <g class="penmove">
+        <g transform="translate(0 0) rotate(145)">
+          <g transform="scale(.5)">
+            <path d="M-54-3h92l12 4-12 4h-92z" fill="#f4bd57" stroke="#333451" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            <path d="M33-3h5l12 4-12 4h-5z" fill="#ead6b5" stroke="#333451" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+            <path d="M43-1l7 2-7 2z" fill="#333451" stroke="#333451" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+            <path d="M-55-3h8v8h-8q-4-3 0-8z" fill="#eb9689" stroke="#333451" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(46 10) rotate(0)">
+      <path d="M-6 5Q-12 2-9-5Q-8-8-5-7Q-4-13 0-10Q4-11 5-7Q10-8 10-3Q12 3 6 6Q1 10-6 5Z" fill="#fff9df" stroke="#333451" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+  </g>
+</svg>

@@ -6,14 +6,10 @@ import {
   House,
   PenLine,
   RotateCcw,
-  Sparkles,
-  Target,
-  ThumbsUp,
   Timer,
-  Trophy,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { awaitingMark, formatCorrect, formatInput, formNote, isBlank, maxMarks } from '../answer/answer';
 import { Button } from '../components/ui/button';
 import { Card, CardTitle } from '../components/ui/card';
@@ -29,7 +25,8 @@ import { MathText } from '../ui/MathText';
 import { Passage } from '../ui/Passage';
 import { ReasoningAnswer, ReasoningBody } from '../ui/ReasoningView';
 import { cn } from '../lib/utils';
-import { Confetti } from '../report/Confetti';
+import { resultAward } from '../report/eraser/awards';
+import '../report/eraser/scene.css';
 import { ScoreRing } from '../report/ScoreRing';
 import { RichText } from '../ui/RichText';
 import { formatDateTime, formatDuration, formatSeconds } from '../ui/time';
@@ -38,6 +35,7 @@ import { gpsPractice, mathsPractice } from './practiceRequests';
 interface Props {
   attempt: Attempt;
   at: number;
+  justFinished: boolean;
   onHome: () => void;
   onReport: () => void;
   onContinue: () => void;
@@ -52,16 +50,7 @@ interface Props {
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-function praise(pct: number): string {
-  if (pct >= 90) return 'Brilliant work!';
-  if (pct >= 75) return 'Great work!';
-  if (pct >= 50) return 'Good effort. Check the ones to fix below.';
-  return 'Keep practising. Go through the corrections below.';
-}
-
-export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
-  // Confetti only when the session has just been marked, not on a later visit.
-  const [justMarked] = useState(() => Date.now() - at < 20_000);
+export function ResultScreen({ attempt, at, justFinished, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
   const first = attempt.markedAt.indexOf(at);
   if (first === -1) {
     return (
@@ -124,8 +113,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
     };
   }).filter((t) => t.total > 0);
 
-  const Praise = pct >= 90 ? Trophy : pct >= 75 ? Sparkles : pct >= 50 ? ThumbsUp : Target;
-  const celebrate = justMarked && pct >= 85 && total > 0;
+  const award = pending === 0 && total > 0 ? resultAward(pct) : undefined;
   const note = (tone: 'info' | 'good' | 'warn', icon: LucideIcon, children: ReactNode) => {
     const Icon = icon;
     return (
@@ -143,7 +131,6 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
 
   return (
     <div className="page gap-5">
-      {celebrate && <Confetti />}
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="m-0 min-w-0 flex-1 text-3xl font-black text-ink">
           {paperName} · {sessionTitle(attempt, session.day)}
@@ -155,20 +142,29 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
       </header>
 
       <div className="result-spread">
-      <Card className="result-hero flex-row flex-wrap items-center gap-6">
-        <ScoreRing pct={pct} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="hero text-5xl font-black text-ink">
-            {score} / {total}
+      <Card className="result-hero overflow-hidden p-0">
+        {award && (
+          <div
+            key={award.title}
+            className={cn('eraser-scene', justFinished && 'is-playing')}
+            style={{ backgroundColor: award.background }}
+            aria-hidden="true"
+            dangerouslySetInnerHTML={{ __html: award.drawing }}
+          />
+        )}
+        <div className="flex w-full flex-wrap items-center gap-4 p-5">
+          <ScoreRing pct={pct} size={96} />
+          <div className="flex min-w-[min(12rem,100%)] flex-1 flex-col gap-1">
+            <div className="hero text-4xl font-black text-ink">
+              {score} / {total}
+            </div>
+            <CardTitle>{award?.title ?? 'Score so far'}</CardTitle>
+            {award && <p className="m-0 text-base text-ink">{award.tip}</p>}
+            <p className="m-0 text-sm text-muted">
+              {total !== indexes.length ? 'Marks, not questions · ' : ''}Paper {attempt.paperCode} · {formatDateTime(at)}
+              {attempt.level !== undefined && ` · ${LEVEL_NAME[attempt.level]}`}
+            </p>
           </div>
-          <p className="praise m-0 flex items-center gap-2 text-xl font-extrabold text-ink">
-            <Praise className={cn('size-6 shrink-0', pct >= 75 ? 'text-warn' : 'text-brand')} aria-hidden />
-            {praise(pct)}
-          </p>
-          <p className="m-0 text-sm text-muted">
-            {total !== indexes.length ? 'Marks, not questions · ' : ''}Paper {attempt.paperCode} · {formatDateTime(at)}
-            {attempt.level !== undefined && ` · ${LEVEL_NAME[attempt.level]}`}
-          </p>
         </div>
       </Card>
 
