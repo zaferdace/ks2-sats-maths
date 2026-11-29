@@ -10,17 +10,16 @@ import {
   ChevronRight,
   FileText,
   Flame,
+  ArrowLeft,
   Library,
   Lightbulb,
   ListChecks,
   PenLine,
-  Settings,
   Shapes,
   SpellCheck,
   Target,
   Timer,
   Trophy,
-  Users,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
@@ -70,15 +69,17 @@ import {
 } from './practiceRequests';
 import { formatDateTime } from '../ui/time';
 
+export type HomePanel = 'today' | 'papers' | 'topics';
+
 interface Props {
+  panel: HomePanel;
+  onPanel: (panel: HomePanel) => void;
   data: StoreData;
   profile: Profile;
   onStart: (request: StartRequest) => void;
   onContinue: (attemptId: string) => void;
   onOpenResult: (attemptId: string, at: number) => void;
   onReport: () => void;
-  onSettings: () => void;
-  onSwitchProfile: () => void;
   /** Opens a grammar topic's explanation and practice (English). */
   onTopic: (id: GrammarTopicId) => void;
   /** Opens a reasoning topic's explanation and practice (maths). */
@@ -282,6 +283,7 @@ export function HomeScreen(props: Props) {
   const [confirm, setConfirm] = useState<StartRequest | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [subject, setSubject] = useState<Subject>(() => loadPref<Subject>(SUBJECT_KEY, 'maths', ['maths', 'english']));
+  const [selectedPaper, setSelectedPaper] = useState<PaperKind | null>(null);
   const [level, setLevel] = useState<LevelChoice>(englishLevel);
   const attempts = useMemo(() => data.attempts.filter((a) => a.profileId === profile.id), [data.attempts, profile.id]);
   const sessions = collectSessions(attempts);
@@ -326,6 +328,7 @@ export function HomeScreen(props: Props) {
 
   const chooseSubject = (s: Subject) => {
     setSubject(s);
+    setSelectedPaper(null);
     savePref(SUBJECT_KEY, s);
   };
   const chooseLevel = (l: LevelChoice) => {
@@ -335,42 +338,45 @@ export function HomeScreen(props: Props) {
 
   const cards = subject === 'maths' ? MATHS : ENGLISH;
 
+  const { panel, onPanel } = props;
+  const today = panel === 'today';
+  const unfinished = attempts
+    .filter((a) => SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
+  const session = unfinished ? openSession(unfinished) : null;
+  const daily: StartRequest = subject === 'maths'
+    ? { paper: 'reasoning', mode: 'daily' }
+    : { paper: 'reading', mode: 'full', size: 1, level };
+  const art = subject === 'maths' ? 'pencil-boat' : 'book-lighthouse';
+  const paperChoice = cards.find((p) => p.paper === selectedPaper) ?? cards[0];
+  const PaperIcon = paperChoice.icon;
+  const active = activeAttempt(data, profile.id, paperChoice.paper);
+  const mock = activeAttempt(data, profile.id, paperChoice.paper, true);
+  const content = bank[paperChoice.paper];
+  const empty = content !== undefined && content.have === 0;
+  const heroTitle = unfinished?.topic ?? PAPER_NAME[unfinished?.paper ?? daily.paper];
+  const heroDetail = unfinished && session
+    ? [session.day ? `Day ${session.day} of ${DAYS}` : sessionTitle(unfinished, null), `${session.to - session.from} questions`].join(' · ')
+    : subject === 'maths' ? 'Day 1 of 5 · 5 questions' : `One text · ${LEVEL_NAME[level]}`;
+
   const finished = attempts.filter((a) => a.completedAt !== null && a.mode !== 'practice').length;
   const weekPct = lastWeek.total ? `${Math.round((lastWeek.correct / lastWeek.total) * 100)}%` : '—';
 
   return (
-    <div className="page gap-5">
-      <header className="flex flex-wrap items-center gap-3">
+    <div className="page studio-home gap-5">
+      {!today && <Button className="self-start" variant="ghost" onClick={() => onPanel('today')}><ArrowLeft aria-hidden /> Today</Button>}
+      <header className="studio-heading">
         <div className="min-w-0 flex-1">
-          <h1 className="m-0 text-3xl font-black text-ink">Hi, {profile.name}</h1>
-          <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-muted">
+          <h1 className="m-0 text-3xl font-black text-ink">{today ? `Hi, ${profile.name}` : panel === 'papers' ? 'Choose a paper' : 'Choose a topic'}</h1>
+          {today && <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-muted">
             <CalendarDays className="size-4.5 shrink-0" aria-hidden />
             {toGo > 0
               ? `${toGo} ${toGo === 1 ? 'day' : 'days'} to the SATs (Monday 10 May 2027)`
               : toGo > -4
                 ? 'It is SATs week. You have practised for this: good luck!'
                 : 'The SATs are done. Well done for all the practice!'}
-          </p>
+          </p>}
         </div>
-        <Button variant="ghost" onClick={props.onSwitchProfile}>
-          <Users aria-hidden />
-          Switch
-        </Button>
-        <Button onClick={props.onSettings}>
-          <Settings aria-hidden />
-          Settings
-        </Button>
-      </header>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Flame} tone="bg-orange-50 text-orange-500" label="Practice streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} />
-        <Stat icon={ListChecks} tone="bg-brand-soft text-brand" label="Questions this week" value={lastWeek.total} />
-        <Stat icon={Target} tone="bg-good-soft text-good" label="Correct this week" value={weekPct} />
-        <Stat icon={Trophy} tone="bg-warn-soft text-warn" label="Papers finished" value={finished} />
-      </div>
-
-      {finished > 0 && <Readiness attempts={attempts} compact />}
-
       <div
         className="grid grid-cols-2 gap-1.5 rounded-full border border-line bg-card p-1.5 shadow-[var(--shadow-card)] sm:max-w-md"
         role="radiogroup"
@@ -402,6 +408,27 @@ export function HomeScreen(props: Props) {
         })}
       </div>
 
+      </header>
+      {today && <>
+        <section className={`today-hero ${subject}`}>
+          <div className="today-copy">
+            <p>Today’s practice</p>
+            <h2>{heroTitle}</h2>
+            <p>{heroDetail}</p>
+            <Button variant="primary" size="lg" onClick={() => unfinished ? onContinue(unfinished.id) : start(daily)}>
+              {unfinished ? 'Continue practice' : 'Start practice'} <ArrowRight aria-hidden />
+            </Button>
+          </div>
+          <img src={`${import.meta.env.BASE_URL}art/${art}.webp`} alt="" />
+        </section>
+        <div className="studio-explore">
+          <h2>Explore</h2>
+          <div>
+            <button type="button" onClick={() => onPanel('topics')}><Shapes aria-hidden /><span>Practise a topic</span><ChevronRight aria-hidden /></button>
+            <button type="button" onClick={() => onPanel('papers')}><FileText aria-hidden /><span>Try a paper</span><ChevronRight aria-hidden /></button>
+          </div>
+        </div>
+      </>}
       {subject === 'english' && (
         <Card className="gap-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -426,65 +453,60 @@ export function HomeScreen(props: Props) {
         </Card>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {cards.map((p) => {
-          const active = activeAttempt(data, profile.id, p.paper);
-          const mock = activeAttempt(data, profile.id, p.paper, true);
-          const content = bank[p.paper];
-          const empty = content !== undefined && content.have === 0;
-          const english = SUBJECT_OF[p.paper] === 'english';
-          const Icon = p.icon;
-          return (
-            <Card key={p.paper}>
-              <div className="flex items-start gap-3">
-                <span className={cn('grid size-12 shrink-0 place-items-center rounded-2xl', english ? 'bg-english-soft text-english' : 'bg-maths-soft text-maths')}>
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <CardTitle>{p.title}</CardTitle>
-                  <CardDescription className="mt-1">{p.about}</CardDescription>
-                </div>
-              </div>
-              {active && <Progress attempt={active} onContinue={() => onContinue(active.id)} />}
-              {mock && <Progress attempt={mock} onContinue={() => onContinue(mock.id)} />}
-              {empty ? (
-                <p className="banner small">Questions for this paper are on their way.</p>
-              ) : (
-                <div className="grid gap-2">
-                  {p.options.map((o) => {
-                    const OptionIcon = o.icon;
-                    const isMock = o.request.mock === true;
-                    return (
-                      <button
-                        key={o.title}
-                        type="button"
-                        onClick={() => start({ ...o.request, ...(english && { level }) })}
-                        className={cn(
-                          'flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-transform active:scale-[0.99]',
-                          isMock ? 'border-warn/40 bg-warn-soft/60' : 'border-line bg-page/70',
-                        )}
-                      >
-                        <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-card shadow-sm', isMock ? 'text-warn-ink' : english ? 'text-english' : 'text-brand')}>
-                          <OptionIcon className="size-5" aria-hidden />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <strong className="block text-lg leading-tight font-extrabold text-ink">{o.title}</strong>
-                          <span className="block text-sm text-muted">{o.about}</span>
-                        </span>
-                        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              {content && !empty && <p className="m-0 text-sm text-muted">{content.note}</p>}
-            </Card>
-          );
-        })}
-      </div>
+      {panel === 'papers' && <div className="studio-papers">
+        <div className="paper-choices" role="group" aria-label="Paper type">
+          {cards.map((p) => <button type="button" key={p.paper} aria-pressed={paperChoice.paper === p.paper} onClick={() => setSelectedPaper(p.paper)}>
+            <p.icon aria-hidden /> {PAPER_NAME[p.paper]}
+          </button>)}
+        </div>
+        <Card key={paperChoice.paper}>
+          <div className="flex items-start gap-3">
+            <span className={cn('grid size-12 shrink-0 place-items-center rounded-2xl', subject === 'english' ? 'bg-english-soft text-english' : 'bg-maths-soft text-maths')}>
+              <PaperIcon className="size-6" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <CardTitle>{paperChoice.title}</CardTitle>
+              <CardDescription className="mt-1">{paperChoice.about}</CardDescription>
+            </div>
+          </div>
+          {active && <Progress attempt={active} onContinue={() => onContinue(active.id)} />}
+          {mock && <Progress attempt={mock} onContinue={() => onContinue(mock.id)} />}
+          {empty ? (
+            <p className="banner small">Questions for this paper are on their way.</p>
+          ) : (
+            <div className="grid gap-2">
+              {paperChoice.options.map((o) => {
+                const OptionIcon = o.icon;
+                const isMock = o.request.mock === true;
+                return (
+                  <button
+                    key={o.title}
+                    type="button"
+                    onClick={() => start({ ...o.request, ...(subject === 'english' && { level }) })}
+                    className={cn(
+                      'flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-transform active:scale-[0.99]',
+                      isMock ? 'border-warn/40 bg-warn-soft/60' : 'border-line bg-page/70',
+                    )}
+                  >
+                    <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-card shadow-sm', isMock ? 'text-warn-ink' : subject === 'english' ? 'text-english' : 'text-brand')}>
+                      <OptionIcon className="size-5" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-lg leading-tight font-extrabold text-ink">{o.title}</strong>
+                      <span className="block text-sm text-muted">{o.about}</span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {content && !empty && <p className="m-0 text-sm text-muted">{content.note}</p>}
+        </Card>
+      </div>}
 
-      {subject === 'maths' && (
-        <Card>
+      {panel === 'topics' && subject === 'maths' && (
+        <Card className="topic-directory">
           <div className="flex items-start gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-maths-soft text-maths">
               <GraduationCap className="size-6" aria-hidden />
@@ -516,8 +538,8 @@ export function HomeScreen(props: Props) {
         </Card>
       )}
 
-      {subject === 'english' && (
-        <Card>
+      {panel === 'topics' && subject === 'english' && (
+        <Card className="topic-directory">
           <div className="flex items-start gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-english-soft text-english">
               <GraduationCap className="size-6" aria-hidden />
@@ -551,7 +573,7 @@ export function HomeScreen(props: Props) {
         </Card>
       )}
 
-      <Card>
+      {panel === 'topics' && <Card>
         <div className="flex items-start gap-3">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-good-soft text-good">
             <Shapes className="size-6" aria-hidden />
@@ -601,12 +623,22 @@ export function HomeScreen(props: Props) {
           </span>
           <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
         </button>
-      </Card>
+      </Card>}
+
+      {today && <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Flame} tone="bg-orange-50 text-orange-500" label="Practice streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} />
+        <Stat icon={ListChecks} tone="bg-brand-soft text-brand" label="Questions this week" value={lastWeek.total} />
+        <Stat icon={Target} tone="bg-good-soft text-good" label="Correct this week" value={weekPct} />
+        <Stat icon={Trophy} tone="bg-warn-soft text-warn" label="Papers finished" value={finished} />
+      </div>
+
+      {finished > 0 && <Readiness attempts={attempts} compact />}
 
       <Card>
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="flex-1">Recent results</CardTitle>
-          <Button variant="primary" onClick={props.onReport}>
+          <Button onClick={props.onReport}>
             <ChartColumn aria-hidden />
             Report and heat maps
           </Button>
@@ -625,7 +657,7 @@ export function HomeScreen(props: Props) {
                     <tr key={`${s.attemptId}-${s.at}`} className="clickable" onClick={() => onOpenResult(s.attemptId, s.at)}>
                       <td className="text-muted">{formatDateTime(s.at)}</td>
                       <td className="font-bold">
-                        {PAPER_NAME[s.paper]} · {attempt ? sessionTitle(attempt, s.day) : s.day ? `Day ${s.day}` : 'Full paper'}
+                        <button type="button" className="result-link" onClick={(e) => { e.stopPropagation(); onOpenResult(s.attemptId, s.at); }}>{PAPER_NAME[s.paper]} · {attempt ? sessionTitle(attempt, s.day) : s.day ? `Day ${s.day}` : 'Full paper'}</button>
                       </td>
                       <td className="num">
                         {s.score} / {s.total}
@@ -641,6 +673,7 @@ export function HomeScreen(props: Props) {
         )}
       </Card>
 
+      </>}
       {choosing && (
         <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="choose-title" onClick={() => setChoosing(false)}>
           <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>

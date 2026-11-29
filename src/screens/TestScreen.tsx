@@ -325,11 +325,11 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
   ].join(' ');
 
   return (
-    <div className={`page test-page ${passage ? 'reading-page' : ''} ${passage && keyboard === 'letters' ? 'fit-screen' : ''}`}>
+    <div className={`page test-page paper-${attempt.paper} ${passage ? 'reading-page' : ''} ${passage && keyboard === 'letters' ? 'fit-screen' : ''}`}>
       <header className="topbar test-top">
         <button type="button" className="btn btn-ghost" onClick={onExit} aria-label="Save and go home">
           <ArrowLeft aria-hidden />
-          Home
+          Save and exit
         </button>
         <div className="grow">
           <div className="test-title">

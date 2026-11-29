@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release:
+        description: Version to publish
+        type: choice
+        default: current
+        options: [current, v1, v2]
 
 permissions:
   contents: read
@@ -20,6 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release == 'v1' && 'refs/tags/v1' || inputs.release == 'v2' && 'refs/tags/v2' || github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: 24

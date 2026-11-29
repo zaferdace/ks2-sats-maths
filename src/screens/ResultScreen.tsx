@@ -94,6 +94,8 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
   const paperName = PAPER_NAME[attempt.paper];
   const limit = attempt.timeLimitMs;
   // Question types that went wrong, to practise straight away (maths and grammar questions come in types).
+  const revisit = indexes.find((i) => attempt.marks[i] !== maxMarks(attempt.questions[i]) && !awaitingMark(attempt.questions[i], attempt.answers[i]));
+  const reviewQuestion = revisit === undefined ? null : attempt.questions[revisit];
   const wrongTypes = [
     ...new Set(
       indexes
@@ -152,6 +154,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
         </Button>
       </header>
 
+      <div className="result-spread">
       <Card className="result-hero flex-row flex-wrap items-center gap-6">
         <ScoreRing pct={pct} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -168,6 +171,18 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
           </p>
         </div>
       </Card>
+
+      {revisit !== undefined && <Card className="result-revisit">
+        <CardTitle>One to revisit</CardTitle>
+        <p>Question {revisit + 1} · {typeInfo(attempt.questions[revisit].typeId)?.label ?? paperName}</p>
+        {reviewQuestion && !isItem(reviewQuestion) && <div className="result-example">
+          <MathText parts={reviewQuestion.parts} box={<span>□</span>} />
+          <span>Your answer: <strong>{isBlank(attempt.answers[revisit]) ? 'Blank' : formatInput(attempt.answers[revisit], reviewQuestion)}</strong></span>
+          <span>Correct answer: <strong>{formatCorrect(reviewQuestion)}</strong></span>
+        </div>}
+        <a className="btn" href={`#review-${revisit}`}>Review this question <ArrowRight aria-hidden /></a>
+      </Card>}
+      </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <div className="tile">
@@ -285,7 +300,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
             const note = right ? null : formNote(q, given);
             const acceptable = isItem(q) && q.input.kind === 'text' && attempt.paper === 'reading' && !isBlank(given);
             return (
-              <li key={i} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
+              <li key={i} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
                 <span className="q-number small-num">
                   {i + 1}
                   {attempt.flagged[i] && (

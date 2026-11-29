@@ -124,23 +124,15 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
     replacedBy(data, profile.id, request.paper, request.mode) ? setConfirm(request) : onPractise(request);
 
   return (
-    <div className="page gap-5">
+    <div className="page studio-report gap-5">
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="m-0 min-w-0 flex-1 text-3xl font-black text-ink">Report · {profile.name}</h1>
+        <h1 className="m-0 min-w-0 flex-1 text-3xl font-black text-ink">My progress · {profile.name}</h1>
+        <a className="btn studio-school-link" href="#school-tests">School tests</a>
         <Button onClick={onBack}>
           <House aria-hidden />
           Home
         </Button>
       </header>
-
-      <Readiness attempts={data.attempts.filter((a) => a.profileId === profile.id)} />
-
-      <SchoolTests
-        profileId={profile.id}
-        tests={(data.schoolTests ?? []).filter((t) => t.profileId === profile.id)}
-        onSave={onSaveSchoolTest}
-        onRemove={onRemoveSchoolTest}
-      />
 
       <div className="flex flex-wrap items-center gap-2">
         <Segmented
@@ -218,6 +210,17 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
             </div>
 
             <Card>
+              <CardTitle>Score per session</CardTitle>
+              <ScoreHistory
+                sessions={view.sessions}
+                onOpen={(s) => onOpenResult(s.attemptId, s.at)}
+                titleOf={(s) => {
+                  const attempt = findAttempt(data, s.attemptId);
+                  return attempt ? sessionTitle(attempt, s.day) : s.day ? `Day ${s.day}` : 'Full paper';
+                }}
+              />
+            </Card>
+            <Card>
               <div className="flex items-start gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warn-soft text-warn-ink">
                   <Target className="size-5.5" aria-hidden />
@@ -267,17 +270,6 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
               )}
             </Card>
 
-            <Card>
-              <CardTitle>Score per session</CardTitle>
-              <ScoreHistory
-                sessions={view.sessions}
-                onOpen={(s) => onOpenResult(s.attemptId, s.at)}
-                titleOf={(s) => {
-                  const attempt = findAttempt(data, s.attemptId);
-                  return attempt ? sessionTitle(attempt, s.day) : s.day ? `Day ${s.day}` : 'Full paper';
-                }}
-              />
-            </Card>
           </TabsContent>
 
           <TabsContent value="topics">
@@ -366,6 +358,15 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
           </TabsContent>
         </Tabs>
       )}
+
+      <Readiness attempts={data.attempts.filter((a) => a.profileId === profile.id)} />
+
+      <div id="school-tests"><SchoolTests
+        profileId={profile.id}
+        tests={(data.schoolTests ?? []).filter((t) => t.profileId === profile.id)}
+        onSave={onSaveSchoolTest}
+        onRemove={onRemoveSchoolTest}
+      /></div>
 
       {confirm && (
         <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="practise-title">

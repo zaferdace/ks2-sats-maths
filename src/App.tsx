@@ -1,3 +1,4 @@
+import { ChartColumn, Sailboat, Settings } from 'lucide-react';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { buildGpsPaper, buildGpsPractice } from './english/gps/paper';
 import { englishHistory } from './english/history';
@@ -11,7 +12,7 @@ import { seenReasoningItems } from './gen/reasoning/bank';
 import { generateReasoningPaper } from './gen/reasoning/paper';
 import { isItem, SUBJECT_OF, type AnyQuestion } from './gen/types';
 import { newPaperCode } from './gen/rng';
-import { HomeScreen } from './screens/HomeScreen';
+import { HomeScreen, type HomePanel } from './screens/HomeScreen';
 import { ProfilesScreen } from './screens/ProfilesScreen';
 import { ReportScreen } from './screens/ReportScreen';
 import { ResultScreen } from './screens/ResultScreen';
@@ -49,7 +50,7 @@ import { useStore, type Update } from './useStore';
 // Screens live in memory: no URL routing, so the home-screen app never loses its place.
 type Screen =
   | { name: 'profiles' }
-  | { name: 'home' }
+  | { name: 'home'; panel?: HomePanel }
   | { name: 'test'; attemptId: string }
   | { name: 'result'; attemptId: string; at: number }
   | { name: 'report' }
@@ -218,9 +219,9 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   } else if (screen.name === 'settings') {
     body = <SettingsScreen data={data} update={update} onBack={goHome} />;
   } else if (screen.name === 'topic') {
-    body = <TopicScreen topic={grammarTopicView(screen.id, englishLevel())} onBack={goHome} onPractise={startPaper} />;
+    body = <TopicScreen topic={grammarTopicView(screen.id, englishLevel())} onBack={() => setScreen({ name: 'home', panel: 'topics' })} onPractise={startPaper} />;
   } else if (screen.name === 'maths-topic') {
-    body = <TopicScreen topic={mathsTopicView(screen.id)} onBack={goHome} onPractise={startPaper} />;
+    body = <TopicScreen topic={mathsTopicView(screen.id)} onBack={() => setScreen({ name: 'home', panel: 'topics' })} onPractise={startPaper} />;
   } else {
     body = (
       <HomeScreen
@@ -233,11 +234,8 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         }}
         onOpenResult={(attemptId, at) => setScreen({ name: 'result', attemptId, at })}
         onReport={() => setScreen({ name: 'report' })}
-        onSettings={() => setScreen({ name: 'settings' })}
-        onSwitchProfile={() => {
-          update((d) => selectProfile(d, null));
-          setScreen({ name: 'profiles' });
-        }}
+        panel={screen.panel ?? 'today'}
+        onPanel={(panel) => setScreen({ name: 'home', panel })}
         onTopic={(id) => setScreen({ name: 'topic', id })}
         onMathsTopic={(id) => setScreen({ name: 'maths-topic', id })}
       />
@@ -248,6 +246,17 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
 
   return (
     <div className="app">
+      {screen.name !== 'test' && <header className="studio-mast">
+        <span className="studio-wordmark"><Sailboat aria-hidden /> SATs Studio</span>
+        {profile && screen.name !== 'profiles' && <nav aria-label="Studio">
+          {screen.name !== 'report' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}
+          {screen.name !== 'settings' && <button type="button" aria-label="Settings" title="Settings" onClick={() => setScreen({ name: 'settings' })}><Settings aria-hidden /></button>}
+          <button className="studio-avatar" type="button" aria-label="Switch" title="Switch profile" onClick={() => {
+            update((d) => selectProfile(d, null));
+            setScreen({ name: 'profiles' });
+          }}>{[...profile.name][0]?.toUpperCase()}</button>
+        </nav>}
+      </header>}
       {homeScreenTip && onStartScreen && (
         <div className="banner page tip" role="note">
           <span>

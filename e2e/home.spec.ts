@@ -6,14 +6,16 @@ test('a new pupil makes a profile and gets Home with Maths and English', async (
 
   const subject = page.getByRole('radiogroup', { name: 'Subject' });
   await expect(subject.getByRole('radio', { name: 'Maths' })).toBeChecked();
-  for (const heading of ['Paper 1: Arithmetic', 'Papers 2 & 3: Reasoning', 'Practise a topic']) {
-    await expect(card(page, heading)).toBeVisible();
-  }
+  await expect(page.getByRole('button', { name: 'Start practice' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Practise a topic' })).toBeVisible();
 
   await chooseSubject(page, 'English');
   await expect(page.getByRole('radiogroup', { name: 'Level' })).toBeVisible();
-  for (const heading of ['Grammar, punctuation & vocabulary', 'Spelling', 'Reading']) {
-    await expect(card(page, heading)).toBeVisible();
+  await page.getByRole('button', { name: 'Try a paper' }).tap();
+  const choices = page.getByRole('group', { name: 'Paper type' });
+  for (const name of ['Grammar & punctuation', 'Spelling', 'Reading']) {
+    await choices.getByRole('button', { name, exact: true }).tap();
+    await expect(card(page, name === 'Grammar & punctuation' ? 'Grammar, punctuation & vocabulary' : name)).toBeVisible();
   }
 
   // Once saved, the profile is there after the app is closed and opened again.

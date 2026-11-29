@@ -2,7 +2,6 @@ import {
   answerArithmetic,
   answerBox,
   arithmetic,
-  card,
   createProfile,
   decimal,
   expectAnswered,
@@ -31,7 +30,7 @@ test('resume: a typed answer is still there after the app is closed and opened a
     .toBe(typed);
   await page.reload();
 
-  await card(page, 'Paper 1: Arithmetic').getByRole('button', { name: 'Continue Day 1 (1/8 answered)' }).tap();
+  await page.getByRole('button', { name: 'Continue practice' }).tap();
   await expect(page.getByText(`Paper ${paper.paperCode} · 1 of 8`)).toBeVisible();
   await expect(questionChip(page, 0)).toHaveAttribute('aria-current', 'true');
   await expect(answerBox(page, 'Answer')).toHaveText(shown(typed));
@@ -72,7 +71,7 @@ test('backup: a new iPad restores it from the first screen, with no profile to m
   await expect(fresh.getByRole('row').filter({ hasText: 'Arithmetic · Day 1' })).toContainText('1 / 8');
 
   // The restored paper carries on at Day 2.
-  await card(fresh, 'Paper 1: Arithmetic').getByRole('button', { name: 'Start Day 2' }).tap();
+  await fresh.getByRole('button', { name: 'Continue practice' }).tap();
   await expect(fresh.getByText(`Paper ${paper.paperCode} · 1 of 8 today`)).toBeVisible();
   await expect(questionChip(fresh, 8)).toHaveAttribute('aria-current', 'true');
 });

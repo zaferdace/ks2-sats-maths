@@ -42,7 +42,7 @@ export function SettingsScreen({ data, update, onBack }: Props) {
   const unreadable = data.unreadable?.length ?? 0;
 
   return (
-    <div className="page narrow">
+    <div className="page settings-page">
       <header className="topbar">
         <h1>Settings</h1>
         <button type="button" className="btn" onClick={onBack}>

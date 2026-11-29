@@ -1,4 +1,4 @@
-import { ArchiveRestore, GraduationCap, Pencil, UserPlus, Users } from 'lucide-react';
+import { ArchiveRestore, Pencil, UserPlus, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { StoreData } from '../store/model';
 import { RestoreBackup } from '../ui/RestoreBackup';
@@ -32,15 +32,13 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
   const papers = (id: string) => data.attempts.filter((a) => a.profileId === id).length;
 
   return (
-    <div className="page narrow">
+    <div className="page profiles-page">
       <header className="brand">
-        <div className="brand-mark shadow-[0_4px_0_var(--color-brand-dark)]" aria-hidden="true">
-          <GraduationCap className="size-9" />
-        </div>
         <div>
-          <h1 className="font-black">KS2 SATs</h1>
+          <h1 className="font-black">Who’s practising?</h1>
           <p className="muted">Maths and English practice papers, a little every day</p>
         </div>
+        <img src={`${import.meta.env.BASE_URL}art/pencil-boat.webp`} alt="" />
       </header>
 
       {data.profiles.length > 0 && (
@@ -48,7 +46,7 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
           <div className="row">
             <h2 className="grow flex items-center gap-2">
               <Users className="size-6 text-brand" aria-hidden />
-              Who is practising?
+              Choose your profile
             </h2>
             <button type="button" className="btn btn-ghost" onClick={() => setEditing(!editing)} aria-pressed={editing}>
               {!editing && <Pencil aria-hidden />}

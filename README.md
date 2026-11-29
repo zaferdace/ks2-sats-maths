@@ -126,3 +126,9 @@ nothing when left blank.
 Every push to `main` lints, runs the tests, builds the app, runs the browser smoke tests
 (`e2e/`) on that build and only then publishes it to GitHub Pages
 (`.github/workflows/deploy.yml`). The design notes are in `docs/superpowers/specs/`.
+
+## SATs Studio releases
+
+The original live app is tagged `v1`. The SATs Studio release is developed on `feat/sats-studio-v2`. Both releases use the same Pages address, PWA scope and local data schema.
+
+To publish a saved version, open **Actions → Deploy to GitHub Pages → Run workflow**, select the branch **feat/sats-studio-v2**, then choose **v1** or **v2** under **Version to publish**. The workflow checks out that tag, runs the release tests and deploys it to the existing address. Choose **current** to deploy the head of the selected branch. A push to **main** also deploys that branch. Reopen the online app to pick up the service worker update.
