@@ -168,7 +168,9 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
   useEffect(() => {
     const map = document.querySelector<HTMLElement>('.qmap-scroll');
     const chip = map?.querySelector<HTMLElement>('.qchip.current');
-    if (map && chip) map.scrollTo({ left: chip.offsetLeft - map.offsetLeft - (map.clientWidth - chip.offsetWidth) / 2 });
+    if (map && chip && map.scrollWidth > map.clientWidth) {
+      map.scrollTo({ left: chip.offsetLeft - map.offsetLeft - (map.clientWidth - chip.offsetWidth) / 2 });
+    }
   }, [index]);
 
   const goTo = useCallback(

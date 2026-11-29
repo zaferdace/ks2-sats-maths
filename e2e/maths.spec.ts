@@ -148,6 +148,17 @@ test('mock arithmetic paper: the real format (36 questions, 40 marks) and a 30-m
   await expect(page.getByText('Arithmetic · Mock test')).toBeVisible();
   await expect(page.getByLabel('Time left in the mock test')).toContainText(/(30:00|29:5\d) left/);
   await expect(questionMap(page).getByRole('button')).toHaveCount(36);
+  if (await page.evaluate(() => matchMedia('(orientation: landscape)').matches)) {
+    const fits = await questionMap(page).evaluate((map) => {
+      const width = document.documentElement.clientWidth;
+      return map.scrollWidth <= map.clientWidth + 1 && document.documentElement.scrollWidth <= width + 1 &&
+        [...map.querySelectorAll('button')].every((button) => {
+          const box = button.getBoundingClientRect();
+          return box.left >= 0 && box.right <= width;
+        });
+    });
+    expect(fits, 'every question number fits without a sideways swipe').toBe(true);
+  }
 });
 
 

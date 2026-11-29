@@ -105,3 +105,34 @@ body { background: var(--page); color: var(--ink); }
 .result-example { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
 .result-example> :first-child { width:100%; }
 .studio-school-link { color:var(--ink); text-decoration:none; }
+
+@media (orientation: landscape) and (min-width: 740px) {
+  .studio-mast, .page:not(.test-page) {
+    width: min(calc(100% - 16px), 1056px);
+  }
+
+  /* A full paper has up to 50 questions. Let each number stay in view. */
+  .qmap-scroll {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+    gap: 5px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .qmap-scroll .qchip {
+    min-width: 0;
+    height: 44px;
+  }
+
+  .studio-heading h1, .source-tag, .heat-table .heat-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .test-body > *, .lesson-spread > *, .question-card, .review-main {
+    min-width: 0;
+  }
+  .fig-table th, .fig-table td {
+    padding-inline: clamp(6px, 1vw, 14px);
+  }
+}
