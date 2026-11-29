@@ -11,17 +11,20 @@
   --shadow-card: 0 2px 0 #252c5610;
 }
 body { background: var(--page); color: var(--ink); }
+.app { box-sizing:border-box; width:min(100%, var(--studio-window, 100%)); }
+
 .studio-mast, .page { width: min(100%, 1120px); }
-.studio-mast { margin: 0 auto 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:2px solid #333c70; padding:0 2px 10px; }
+.studio-mast { margin: 0 auto 22px; display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-start; gap:4px clamp(12px, 4vw, 48px); border-bottom:2px solid #333c70; padding:0 2px 10px; }
 .studio-wordmark { display:inline-flex; align-items:center; gap:9px; font-weight:950; font-size:clamp(21px,2.1vw,30px); white-space:nowrap; }
 .studio-wordmark svg { width:34px; height:34px; color:#364689; }
-.studio-mast nav { display:flex; align-items:center; gap:8px; }
+.studio-mast nav { display:flex; flex-wrap:wrap; max-width:100%; align-items:center; gap:8px; }
 .studio-mast button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:5px 10px; min-height:44px; min-width:44px; border:0; border-radius:10px; background:transparent; color:var(--ink); font-weight:800; }
 .studio-mast button:hover { background:var(--accent-soft); }
 .studio-mast button.studio-avatar { border-radius:50%; background:#d5e39e; font-size:20px; }
-.studio-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+.studio-heading { display:flex; flex-wrap:wrap; align-items:center; gap:12px clamp(16px, 4vw, 48px); }
+.studio-heading > :first-child { flex:0 1 auto; max-width:100%; overflow-wrap:anywhere; }
 .studio-heading h1, .studio-report h1, .profiles-page .brand h1, .settings-page h1 { font-size:clamp(30px,4vw,52px); line-height:1.1; letter-spacing:-.035em; }
-.studio-heading [role=radiogroup] { min-width:min(100%,240px); flex:0 1 315px; border:1.5px solid var(--ink); padding:3px; }
+.studio-heading [role=radiogroup] { box-sizing:border-box; min-width:0; max-width:100%; flex:0 1 285px; border:1.5px solid var(--ink); padding:3px; }
 .studio-heading [role=radio] { background:transparent; box-shadow:none; color:var(--ink); }
 .studio-heading [aria-checked=true] { background:#cfdf98; }
 .today-hero { position:relative; isolation:isolate; border-radius:22px; overflow:hidden; min-height:clamp(215px,23vw,282px); display:grid; grid-template-columns:1fr 46%; align-items:stretch; background:#dce7f9; border:1px solid #aebeda; }

@@ -4,6 +4,9 @@ import './fonts.css';
 import App from './App';
 import './index.css';
 import './studio.css';
+import { fitAppToViewport } from './ui/viewport';
+
+fitAppToViewport();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
