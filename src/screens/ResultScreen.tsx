@@ -1,3 +1,4 @@
+import { BAR, percent, scoreLevel } from '../report/levels';
 import {
   ArrowRight,
   ChartColumn,
@@ -26,7 +27,7 @@ import { Passage } from '../ui/Passage';
 import { ReasoningAnswer, ReasoningBody } from '../ui/ReasoningView';
 import { cn } from '../lib/utils';
 import { resultAward } from '../report/eraser/awards';
-import '../report/eraser/scene.css';
+import { EraserScene } from '../report/eraser/EraserScene';
 import { ScoreRing } from '../report/ScoreRing';
 import { RichText } from '../ui/RichText';
 import { formatDateTime, formatDuration, formatSeconds } from '../ui/time';
@@ -36,6 +37,7 @@ interface Props {
   attempt: Attempt;
   at: number;
   justFinished: boolean;
+  fromParent?: boolean;
   onHome: () => void;
   onReport: () => void;
   onContinue: () => void;
@@ -50,7 +52,7 @@ interface Props {
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-export function ResultScreen({ attempt, at, justFinished, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
+export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
   const first = attempt.markedAt.indexOf(at);
   if (first === -1) {
     return (
@@ -64,7 +66,7 @@ export function ResultScreen({ attempt, at, justFinished, onHome, onReport, onCo
   }
   const session = sessionAt(attempt, first);
   const { score, total, pending, pendingMarks } = scoreOf(attempt, session.from, session.to);
-  const pct = total ? Math.round((score / total) * 100) : 0;
+  const pct = percent(score, total);
   const indexes = Array.from({ length: session.to - session.from }, (_, k) => session.from + k);
   const timeMs = indexes.reduce((s, i) => s + attempt.timeMs[i], 0);
   const soFar = scoreOf(attempt);
@@ -143,20 +145,12 @@ export function ResultScreen({ attempt, at, justFinished, onHome, onReport, onCo
 
       <div className="result-spread">
       <Card className="result-hero overflow-hidden p-0">
-        {award && (
-          <div
-            key={award.title}
-            className={cn('eraser-scene', justFinished && 'is-playing')}
-            style={{ backgroundColor: award.background }}
-            aria-hidden="true"
-            dangerouslySetInnerHTML={{ __html: award.drawing }}
-          />
-        )}
+        {award && <EraserScene award={award} play={justFinished} />}
         <div className="flex w-full flex-wrap items-center gap-4 p-5">
-          <ScoreRing pct={pct} size={96} />
+          {total > 0 && pending === 0 && <ScoreRing pct={pct} size={96} />}
           <div className="flex min-w-[min(12rem,100%)] flex-1 flex-col gap-1">
             <div className="hero text-4xl font-black text-ink">
-              {score} / {total}
+              {total ? `${score} / ${total}` : 'To mark'}
             </div>
             <CardTitle>{award?.title ?? 'Score so far'}</CardTitle>
             {award && <p className="m-0 text-base text-ink">{award.tip}</p>}
@@ -249,7 +243,7 @@ export function ResultScreen({ attempt, at, justFinished, onHome, onReport, onCo
         )}
         <Button size="lg" onClick={onReport}>
           <ChartColumn aria-hidden />
-          See the report
+          {fromParent ? 'Parent report' : 'See the report'}
         </Button>
       </div>
 
@@ -267,7 +261,7 @@ export function ResultScreen({ attempt, at, justFinished, onHome, onReport, onCo
                 <Progress
                   className="col-span-2 h-2.5"
                   value={share * 100}
-                  indicatorClassName={share >= 0.85 ? 'bg-good' : share >= 0.7 ? 'bg-warn' : share >= 0.5 ? 'bg-orange-500' : 'bg-bad'}
+                  indicatorClassName={BAR[scoreLevel(percent(t.correct, t.total))]}
                   aria-label={`${t.label}: ${t.correct} of ${t.total}`}
                 />
               </li>

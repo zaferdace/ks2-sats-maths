@@ -39,14 +39,25 @@ export const LEVEL_ORDER: Level[] = ['good', 'warning', 'serious', 'critical', '
 /** Fewer answers than this and a cell is shown faded: too little evidence to judge. */
 export const LOW_DATA = 3;
 
-/** The band of a tally, judged on the whole percentage that is printed with it (11/13 shows 85%: Secure). */
-export function levelOf(t: Tally): Level {
-  if (!t.total) return 'none';
-  const pct = Math.round((t.correct / t.total) * 100);
+export const percent = (score: number, total: number) => total ? Math.round((score / total) * 100) : 0;
+
+export function scoreLevel(pct: number): Exclude<Level, 'none'> {
   if (pct >= 85) return 'good';
   if (pct >= 70) return 'warning';
   if (pct >= 50) return 'serious';
   return 'critical';
 }
 
-export const pctText = (t: Tally): string => (t.total ? `${Math.round((t.correct / t.total) * 100)}%` : '–');
+export const levelOf = (t: Tally): Level => t.total ? scoreLevel(percent(t.correct, t.total)) : 'none';
+export const pctText = (t: Tally): string => t.total ? `${percent(t.correct, t.total)}%` : '–';
+
+export const BAR = {
+  good: 'bg-good',
+  warning: 'bg-warn',
+  serious: 'bg-orange-500',
+  critical: 'bg-bad',
+  none: 'bg-line',
+};
+
+export const scoreTone = (pct: number) =>
+  ({ good: 'good', warning: 'warn', serious: 'bad', critical: 'bad' } as const)[scoreLevel(pct)];

@@ -1,3 +1,4 @@
+import { REFERENCE_YEAR, scaledScore, standardLabel, STANDARD } from '../gen/exam';
 import { GraduationCap } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
@@ -5,7 +6,7 @@ import { cn } from '../lib/utils';
 import type { Attempt } from '../store/model';
 import { readiness, RECENT_PAPERS } from '../stats/readiness';
 
-/** Estimated real-test marks from recent full papers, against the 2025 expected standard. */
+/** Estimated real-test marks from recent full papers, against the reference standard. */
 export function Readiness({ attempts, compact }: { attempts: Attempt[]; compact?: boolean }) {
   const rows = readiness(attempts);
   return (
@@ -18,13 +19,15 @@ export function Readiness({ attempts, compact }: { attempts: Attempt[]; compact?
           <CardTitle>SATs estimate</CardTitle>
           <CardDescription className="mt-1 text-sm">
             {compact
-              ? `From your last ${RECENT_PAPERS} full papers of each kind. The line marks the expected standard.`
-              : `From the last ${RECENT_PAPERS} full papers of each kind, scaled to the real tests. The line is the mark that reached the expected standard in 2025; it moves a little each year. Written answers are marked more strictly in the real test.`}
+              ? `From your last ${RECENT_PAPERS} full papers of each kind. The line shows the ${REFERENCE_YEAR} standard.`
+              : `From the last ${RECENT_PAPERS} full papers of each kind, scaled to the real tests. The line is the mark that reached the expected standard in ${REFERENCE_YEAR}. Only fully marked papers count. Scaled scores are estimates.`}
           </CardDescription>
         </div>
       </div>
       <ul className="m-0 grid list-none gap-4 p-0">
         {rows.map((r) => {
+          const gap = r.raw === null ? null : STANDARD[r.id].higher - r.raw;
+          const scaled = r.raw === null ? null : scaledScore(r.id, r.raw);
           const pct = r.raw === null ? 0 : Math.min(r.raw / r.max, 1) * 100;
           const line = (r.expected / r.max) * 100;
           const met = r.raw !== null && r.raw >= r.expected;
@@ -33,11 +36,12 @@ export function Readiness({ attempts, compact }: { attempts: Attempt[]; compact?
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <strong className="text-base font-extrabold text-ink">{r.label}</strong>
                 {r.raw === null ? (
-                  <span className="text-sm text-muted">Do {r.missing.join(' and ')} to see this</span>
+                  <span className="text-sm text-muted">Complete {r.missing.join(' and ')}</span>
                 ) : (
-                  <span className="flex items-center gap-2 text-sm font-semibold text-ink-2">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
                     about {r.raw} of {r.max}
-                    <Badge tone={met ? 'good' : 'warn'}>{met ? 'Above' : 'Below'} the expected standard ({r.expected})</Badge>
+                    {scaled !== null && <strong>≈ {scaled} scaled</strong>}
+                    <Badge tone={met ? 'good' : 'warn'}>{standardLabel(r.raw, r.expected)} the expected standard ({r.expected})</Badge>
                   </span>
                 )}
               </div>
@@ -47,6 +51,11 @@ export function Readiness({ attempts, compact }: { attempts: Attempt[]; compact?
                 )}
                 <div className="absolute -top-1 -bottom-1 w-0.5 rounded bg-ink" style={{ left: `${line}%` }} />
               </div>
+              {!compact && gap !== null && (
+                <span className="text-sm font-semibold text-ink-2">
+                  {gap > 0 ? `${gap} more ${gap === 1 ? 'mark' : 'marks'} to reach 110 scaled` : 'At or above 110 scaled'}
+                </span>
+              )}
             </li>
           );
         })}

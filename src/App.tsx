@@ -1,17 +1,9 @@
 import { ChartColumn, Sailboat, Settings } from 'lucide-react';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { buildGpsPaper, buildGpsPractice } from './english/gps/paper';
-import { englishHistory } from './english/history';
-import { buildReading } from './english/reading';
-import { buildSpellingTest } from './english/spelling';
-import { maxMarks } from './answer/answer';
-import { MOCK_MINUTES } from './gen/exam';
-import { generatePaper } from './gen/paper';
-import { buildMathsPractice } from './gen/practice';
-import { seenReasoningItems } from './gen/reasoning/bank';
-import { generateReasoningPaper } from './gen/reasoning/paper';
-import { isItem, SUBJECT_OF, type AnyQuestion } from './gen/types';
-import { newPaperCode } from './gen/rng';
+import { isItem } from './gen/types';
+import { makePaper } from './makePaper';
+import { PAPER_NAME } from './gen/catalog';
+import { ParentScreen } from './screens/ParentScreen';
 import { HomeScreen, type HomePanel } from './screens/HomeScreen';
 import { ProfilesScreen } from './screens/ProfilesScreen';
 import { ReportScreen } from './screens/ReportScreen';
@@ -26,7 +18,7 @@ import {
   addProfile,
   removeSchoolTest,
   saveSchoolTest,
-  createAttempt,
+  replacedBy,
   findAttempt,
   openSession,
   removeProfile,
@@ -52,8 +44,9 @@ type Screen =
   | { name: 'profiles' }
   | { name: 'home'; panel?: HomePanel }
   | { name: 'test'; attemptId: string }
-  | { name: 'result'; attemptId: string; at: number; justFinished?: boolean }
+  | { name: 'result'; attemptId: string; at: number; justFinished?: boolean; fromParent?: boolean; reviewIndex?: number }
   | { name: 'report' }
+  | { name: 'parent' }
   | { name: 'settings' }
   | { name: 'topic'; id: GrammarTopicId }
   | { name: 'maths-topic'; id: string };
@@ -79,7 +72,9 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   // A layout effect, so it runs before a new screen's own effects (e.g. the test screen bringing the
   // answer box into view) rather than undoing them.
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    if (screen.name === 'result' && screen.reviewIndex !== undefined) {
+      document.getElementById(`review-${screen.reviewIndex}`)?.scrollIntoView({ block: 'center' });
+    } else window.scrollTo(0, 0);
   }, [screen]);
 
   const editAttempt = useCallback(
@@ -106,50 +101,24 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     setScreen({ name: 'test', attemptId: attempt.id });
   };
 
+  const [replacement, setReplacement] = useState<StartRequest | null>(null);
   const startPaper = (request: StartRequest) => {
     if (!profile) return;
-    const { paper, mode, size, types, groups, topic, mock, grammarTopic } = request;
-    // A mock is the real test: mixed levels (easy to hard) and its full length.
-    const level = mock ? 'mixed' : (request.level ?? 'mixed');
-    const code = newPaperCode();
-    // English papers avoid what this pupil has already seen and bring back mistakes.
-    const history = () => englishHistory(data.attempts.filter((a) => a.profileId === profile.id));
-    let questions: AnyQuestion[];
-    switch (paper) {
-      case 'arithmetic':
-        questions = types ? buildMathsPractice(code, 'arithmetic', types) : generatePaper(code, { mock });
-        break;
-      case 'reasoning':
-        {
-          const seen = seenReasoningItems(data.attempts.filter((a) => a.profileId === profile.id));
-          questions = types ? buildMathsPractice(code, 'reasoning', types, undefined, seen) : generateReasoningPaper(code, { seen });
-        }
-        break;
-      case 'gps':
-        questions = types ? buildGpsPractice(code, types, level, history(), 10, grammarTopic) : buildGpsPaper(code, level, history());
-        break;
-      case 'spelling':
-        questions = buildSpellingTest(code, level, history(), size, groups);
-        break;
-      case 'reading':
-        questions = buildReading(code, level, history(), mock || size === 3 ? 3 : 1);
-        break;
+    if (replacedBy(data, profile.id, request.paper, request.mode, request.mock)) {
+      setReplacement(request);
+      return;
     }
-    if (!questions.length) {
+    begin(request);
+  };
+
+  const begin = (request: StartRequest) => {
+    if (!profile) return;
+    const now = Date.now();
+    const attempt = makePaper(profile.id, data.attempts.filter((a) => a.profileId === profile.id), request, now);
+    if (!attempt) {
       setNotice({ text: 'There are not enough questions for that yet. Try another topic or level.', on: screen });
       return;
     }
-    const english = SUBJECT_OF[paper] === 'english';
-    const now = Date.now();
-    const created = createAttempt(profile.id, mode, code, questions, now, undefined, paper, english ? level : undefined);
-    // Paper 1's time goes with its marks (30 minutes for the real 40), so any mock length is fair.
-    const marks = questions.reduce((sum, q) => sum + maxMarks(q), 0);
-    const minutes = !mock ? undefined : paper === 'arithmetic' ? Math.round((30 * marks) / 40) : MOCK_MINUTES[paper];
-    const attempt = {
-      ...created,
-      ...(topic && { topic }),
-      ...(minutes && { timeLimitMs: minutes * 60_000 }),
-    };
     update((d) => startAttempt(d, attempt, now));
     openTest(attempt);
   };
@@ -198,13 +167,27 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         at={screen.at}
         justFinished={screen.justFinished === true}
         onHome={goHome}
-        onReport={() => setScreen({ name: 'report' })}
+        onReport={() => setScreen(screen.fromParent ? { name: 'parent' } : { name: 'report' })}
+        fromParent={screen.fromParent}
         onContinue={() => openTest(attempt)}
         onSelfMark={(index, marks) => editAttempt(attempt.id)((a) => setSelfMark(a, index, marks))}
         onAccept={(index, accepted) => editAttempt(attempt.id)((a) => setAccepted(a, index, accepted))}
         onPractise={startPaper}
       />
     ) : null;
+  } else if (screen.name === 'parent') {
+    body = (
+      <ParentScreen
+        profile={profile}
+        attempts={data.attempts.filter((a) => a.profileId === profile.id)}
+        onBack={() => setScreen({ name: 'report' })}
+        onOpen={(attemptId, at, reviewIndex) => setScreen({ name: 'result', attemptId, at, reviewIndex, fromParent: true })}
+        onSave={(targets) => update((d) => ({
+          ...d,
+          profiles: d.profiles.map((p) => p.id === profile.id ? { ...p, targets, targetsUpdatedAt: Date.now() } : p),
+        }))}
+      />
+    );
   } else if (screen.name === 'report') {
     body = (
       <ReportScreen
@@ -213,6 +196,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         onBack={goHome}
         onPractise={startPaper}
         onOpenResult={(attemptId, at) => setScreen({ name: 'result', attemptId, at })}
+        onParent={() => setScreen({ name: 'parent' })}
         onSaveSchoolTest={(test) => update((d) => saveSchoolTest(d, test))}
         onRemoveSchoolTest={(id) => update((d) => removeSchoolTest(d, id))}
       />
@@ -250,7 +234,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
       {screen.name !== 'test' && <header className="studio-mast">
         <span className="studio-wordmark"><Sailboat aria-hidden /> SATs Studio</span>
         {profile && screen.name !== 'profiles' && <nav aria-label="Studio">
-          {screen.name !== 'report' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}
+          {screen.name !== 'report' && screen.name !== 'parent' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}
           {screen.name !== 'settings' && <button type="button" aria-label="Settings" title="Settings" onClick={() => setScreen({ name: 'settings' })}><Settings aria-hidden /></button>}
           <button className="studio-avatar" type="button" aria-label="Switch" title="Switch profile" onClick={() => {
             update((d) => selectProfile(d, null));
@@ -296,6 +280,23 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
           </div>
         )}
       </ErrorBoundary>
+      {replacement && (
+        <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="new-title">
+          <div className="modal">
+            <h2 id="new-title">Start a new {replacement.mode === 'practice' ? 'practice' : PAPER_NAME[replacement.paper].toLowerCase() + ' paper'}?</h2>
+            <p>You won’t be able to resume the current {replacement.mode === 'practice' ? 'practice' : 'paper'}. Your marked results will stay in the report.</p>
+            <div className="row">
+              <button type="button" className="btn grow" onClick={() => setReplacement(null)}>Cancel</button>
+              <button type="button" className="btn btn-primary grow" onClick={() => {
+                setReplacement(null);
+                begin(replacement);
+              }}>
+                {replacement.mode === 'practice' ? 'Start practice' : 'Start new paper'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

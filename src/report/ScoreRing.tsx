@@ -1,3 +1,4 @@
+import { scoreLevel } from './levels';
 import { motion, useReducedMotion } from 'motion/react';
 
 /** A ring filled to the score, with the percentage inside. */
@@ -6,7 +7,9 @@ export function ScoreRing({ pct, size = 132 }: { pct: number; size?: number }) {
   const stroke = 14;
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
-  const colour = pct >= 85 ? 'var(--color-good)' : pct >= 70 ? 'var(--color-warn)' : pct >= 50 ? '#f97316' : 'var(--color-bad)';
+  const colour = {
+    good: 'var(--color-good)', warning: 'var(--color-warn)', serious: '#f97316', critical: 'var(--color-bad)',
+  }[scoreLevel(pct)];
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-hidden="true">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">

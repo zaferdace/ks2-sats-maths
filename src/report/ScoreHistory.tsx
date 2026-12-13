@@ -1,3 +1,4 @@
+import { percent } from './levels';
 import { useState } from 'react';
 import { PAPER_NAME } from '../gen/catalog';
 import type { SessionRecord } from '../stats/stats';
@@ -9,7 +10,7 @@ const PAD = { l: 44, r: 16, t: 26, b: 30 };
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 const MAX_SESSIONS = 20;
 
-const pct = (s: SessionRecord) => s.score / s.total;
+const pct = (s: SessionRecord) => percent(s.score, s.total);
 const dayOrPaper = (s: SessionRecord) => (s.day ? `Day ${s.day}` : 'Full paper');
 
 /** Column path: 4px rounded data end, square at the baseline. */
@@ -40,9 +41,11 @@ export function ScoreHistory({
   const band = plotW / Math.max(shown.length, 1);
   const barW = Math.min(24, band * 0.6);
   const y = (p: number) => PAD.t + plotH * (1 - p);
-  const active = sel ?? shown.length - 1;
+  const active = Math.min(sel ?? shown.length - 1, shown.length - 1);
   const current = shown[active];
   const labelEvery = Math.ceil(shown.length / 5);
+
+  if (!shown.length) return <p>Finish marking to see your scores.</p>;
 
   return (
     <figure className="chart">
@@ -53,9 +56,7 @@ export function ScoreHistory({
       )}
       <p className="readout" aria-live="polite">
         {current
-          ? `${formatDateTime(current.at)} · ${name(current)} · ${current.score}/${current.total} (${Math.round(
-              pct(current) * 100,
-            )}%) · ${formatDuration(current.timeMs)}`
+          ? `${formatDateTime(current.at)} · ${name(current)} · ${current.score}/${current.total} (${pct(current)}%) · ${formatDuration(current.timeMs)}`
           : ''}
         {current && onOpen && (
           <>
@@ -77,7 +78,7 @@ export function ScoreHistory({
         ))}
         {shown.map((s, i) => {
           const x = PAD.l + band * i + (band - barW) / 2;
-          const top = y(pct(s));
+          const top = y(pct(s) / 100);
           const bottom = y(0);
           return (
             <g key={`${s.attemptId}-${s.at}`}>
@@ -88,7 +89,7 @@ export function ScoreHistory({
               )}
               {i === shown.length - 1 && (
                 <text x={x + barW / 2} y={top - 8} className="bar-label" textAnchor="middle">
-                  {Math.round(pct(s) * 100)}%
+                  {pct(s)}%
                 </text>
               )}
               {(i % labelEvery === 0 || i === shown.length - 1) && (
@@ -131,7 +132,7 @@ export function ScoreHistory({
                   {name(s)} · {s.paperCode}
                 </td>
                 <td className="num">
-                  {s.score}/{s.total} ({Math.round(pct(s) * 100)}%)
+                  {s.score}/{s.total} ({pct(s)}%)
                 </td>
                 <td className="num">{formatDuration(s.timeMs)}</td>
               </tr>

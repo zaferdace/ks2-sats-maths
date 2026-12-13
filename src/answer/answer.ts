@@ -24,6 +24,8 @@ export interface AnswerInput {
   self?: number;
   /** A grown-up accepted a typed reading answer the app marked wrong (a misspelling, say). */
   accepted?: boolean;
+  /** Last manual review, for merging marks from another device. */
+  reviewedAt?: number;
 }
 
 export type AnswerField = 'whole' | 'num' | 'den';

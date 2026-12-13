@@ -29,6 +29,7 @@ export function buildMathsPractice(
   typeIds: string[],
   count = PRACTICE_QUESTIONS,
   seenItems: ReadonlySet<string> = new Set(),
+  prioritise = false,
 ): AnyQuestion[] {
   const out: AnyQuestion[] = [];
   const seen = new Set<string>();
@@ -39,10 +40,10 @@ export function buildMathsPractice(
   for (let i = 0; out.length < count && i < count * 20; i++) {
     const seed = `P${code}#${i}`;
     const rng = createRng(seed);
-    const typeId = rng.pick(typeIds);
+    const typeId = prioritise && i < typeIds.length ? typeIds[i] : rng.pick(typeIds);
     const difficulty = RAMP[Math.floor((out.length * RAMP.length) / count)] ?? 3;
     // A real question of this difficulty, so the set still runs from easy to hard.
-    const next = rng.chance(REAL_SHARE) ? real.find((it) => it.difficulty === difficulty) : undefined;
+    const next = rng.chance(REAL_SHARE) ? real.find((it) => it.difficulty === difficulty && (!prioritise || it.typeId === typeId)) : undefined;
     if (next) {
       real.splice(real.indexOf(next), 1);
       const item = fromReasoningItem(next);

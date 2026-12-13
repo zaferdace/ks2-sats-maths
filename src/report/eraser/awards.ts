@@ -7,7 +7,15 @@ import shades from './shades.svg?raw';
 import medal from './medal.svg?raw';
 import trophy from './trophy.svg?raw';
 
-const awards = [
+export interface Award {
+  max: number;
+  title: string;
+  tip: string;
+  background: string;
+  drawing: string;
+}
+
+const awards: Award[] = [
   {
     max: 29,
     title: 'Back to the example',

@@ -3,7 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
-import { STANDARD } from '../gen/exam';
+import { percent, scoreTone } from './levels';
+import { REFERENCE_YEAR, STANDARD, standardLabel } from '../gen/exam';
 import { cn } from '../lib/utils';
 import { newId, SCHOOL_PAPERS, schoolSubjectMarks, type SchoolPaper, type SchoolSubject, type SchoolTest } from '../store/model';
 
@@ -39,12 +40,12 @@ function today(): string {
 /** Marks on one paper, coloured by the share that was right. */
 function PaperChip({ paper, marks }: { paper: SchoolPaper; marks: number }) {
   const { label, max } = SCHOOL_PAPERS[paper];
-  const pct = Math.round((marks / max) * 100);
+  const pct = percent(marks, max);
   return (
     <span
       className={cn(
         'inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-bold',
-        pct >= 75 ? 'bg-good-soft text-good-ink' : pct >= 50 ? 'bg-warn-soft text-warn-ink' : 'bg-bad-soft text-bad-ink',
+        scoreTone(pct) === 'good' ? 'bg-good-soft text-good-ink' : scoreTone(pct) === 'warn' ? 'bg-warn-soft text-warn-ink' : 'bg-bad-soft text-bad-ink',
       )}
     >
       {label}
@@ -85,7 +86,7 @@ function TestRow({ test, onEdit }: { test: SchoolTest; onEdit: () => void }) {
               )}
               {total && (
                 <Badge tone={total.marks >= expected ? 'good' : 'warn'}>
-                  {total.marks >= expected ? 'Above' : 'Below'} the expected standard ({expected})
+                  {standardLabel(total.marks, expected)} the expected standard ({expected})
                 </Badge>
               )}
               {scaled !== undefined && <Badge tone={scaled >= 100 ? 'good' : 'warn'}>Scaled score {scaled}</Badge>}
@@ -226,7 +227,7 @@ export function SchoolTests({ profileId, tests, onSave, onRemove }: Props) {
         <div className="min-w-0 flex-1">
           <CardTitle>School tests</CardTitle>
           <CardDescription className="mt-1 text-sm">
-            {tests.length ? 'Marks from tests sat at school, against the 2025 expected standard.' : 'Keep the marks from a mock test at school here, to see them beside the practice.'}
+            {tests.length ? `Marks from tests sat at school, against the ${REFERENCE_YEAR} expected standard.` : 'Keep the marks from a mock test at school here, to see them beside the practice.'}
           </CardDescription>
         </div>
         <Button onClick={() => setEditing('new')}>

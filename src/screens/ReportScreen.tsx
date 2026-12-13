@@ -9,13 +9,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { cn } from '../lib/utils';
 import { matchesFilter, PAPER_NAME, typesOf, type MathsPaper, type PaperFilter } from '../gen/catalog';
 import type { PaperKind, Subject } from '../gen/types';
-import { LEVELS, levelOf, pctText, type Level } from '../report/levels';
+import { BAR, LEVELS, levelOf, pctText, percent } from '../report/levels';
 import { Legend, PositionHeat, SkillMap, WeeklyHeat } from '../report/Heatmaps';
 import { Readiness } from '../report/Readiness';
 import { SchoolTests } from '../report/SchoolTests';
 import { ScoreHistory } from '../report/ScoreHistory';
 import { ScoreRing } from '../report/ScoreRing';
-import { findAttempt, replacedBy, type Profile, type SchoolTest, type StartRequest, type StoreData } from '../store/model';
+import { findAttempt, type Profile, type SchoolTest, type StartRequest, type StoreData } from '../store/model';
 import {
   byTopic,
   byType,
@@ -35,6 +35,7 @@ interface Props {
   data: StoreData;
   profile: Profile;
   onBack: () => void;
+  onParent: () => void;
   /** Starts a topic practice for a weak question type. */
   onPractise: (request: StartRequest) => void;
   /** Opens a session's results. */
@@ -42,9 +43,6 @@ interface Props {
   onSaveSchoolTest: (test: SchoolTest) => void;
   onRemoveSchoolTest: (id: string) => void;
 }
-
-/** Types at this accuracy or above are secure and not suggested for practice. */
-const SECURE = 0.85;
 
 const RANGES = [
   { value: 'all', label: 'All time', days: null },
@@ -71,18 +69,8 @@ type TabId = 'overview' | 'topics' | 'time';
 
 const TAB = 'min-h-12 justify-center text-base';
 
-/** Bar colour for each accuracy band. */
-const BAR: Record<Level, string> = {
-  good: 'bg-good',
-  warning: 'bg-warn',
-  serious: 'bg-orange-500',
-  critical: 'bg-bad',
-  none: 'bg-line',
-};
-
-export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, onSaveSchoolTest, onRemoveSchoolTest }: Props) {
+export function ReportScreen({ data, profile, onBack, onParent, onPractise, onOpenResult, onSaveSchoolTest, onRemoveSchoolTest }: Props) {
   const [range, setRange] = useState<RangeId>('all');
-  const [confirm, setConfirm] = useState<StartRequest | null>(null);
   const [subject, setSubject] = useState<'all' | Subject>('all');
   const [paperChoice, setPaperChoice] = useState<PaperKind | null>(null);
   const [now] = useState(() => Date.now());
@@ -107,7 +95,7 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
       topics: byTopic(records, typeList),
       types,
       weak: weakest(types)
-        .filter((row) => row.tally.correct / row.tally.total < SECURE)
+        .filter((row) => levelOf(row.tally) !== 'good')
         .slice(0, 5),
       weekly: weeklyGrid(records, now, typeList),
       positions: papers
@@ -117,17 +105,15 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
   }, [data.attempts, profile.id, range, filter, now]);
 
   const { summary } = view;
-  const accuracy = summary.accuracy === null ? null : Math.round(summary.accuracy * 100);
+  const accuracy = summary.accuracy === null ? null : percent(summary.correct, summary.questions);
   const untried = view.types.filter((r) => r.tally.total === 0).length;
-
-  const practise = (request: StartRequest) =>
-    replacedBy(data, profile.id, request.paper, request.mode) ? setConfirm(request) : onPractise(request);
 
   return (
     <div className="page studio-report gap-5">
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="m-0 min-w-0 flex-1 text-3xl font-black text-ink">My progress · {profile.name}</h1>
-        <a className="btn studio-school-link" href="#school-tests">School tests</a>
+        <Button variant="primary" onClick={onParent}><ChartColumn aria-hidden />Parent report</Button>
+        <a className="btn studio-school-link"  href="#school-tests">School tests</a>
         <Button onClick={onBack}>
           <House aria-hidden />
           Home
@@ -158,6 +144,11 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
         <Segmented label="Time range" options={RANGES} value={range} onChange={setRange} />
       </div>
 
+      {view.sessions.filter((session) => session.pending).map((session) => (
+        <Button key={session.attemptId + session.at} onClick={() => onOpenResult(session.attemptId, session.at)}>
+          {PAPER_NAME[session.paper]} · {session.pending} to mark · {new Date(session.at).toLocaleDateString('en-GB')}
+        </Button>
+      ))}
       {view.records.length === 0 ? (
         <Card className="flex-row items-center gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
@@ -212,7 +203,7 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
             <Card>
               <CardTitle>Score per session</CardTitle>
               <ScoreHistory
-                sessions={view.sessions}
+                sessions={view.sessions.filter((s) => !s.pending)}
                 onOpen={(s) => onOpenResult(s.attemptId, s.at)}
                 titleOf={(s) => {
                   const attempt = findAttempt(data, s.attemptId);
@@ -256,7 +247,7 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
                           {r.tally.correct}/{r.tally.total} · {pctText(r.tally)}
                         </span>
                         {request ? (
-                          <Button size="sm" onClick={() => practise({ ...request, level: englishLevel() })}>
+                          <Button size="sm" onClick={() => onPractise({ ...request, level: englishLevel() })}>
                             <RotateCcw aria-hidden />
                             Practise
                           </Button>
@@ -368,30 +359,6 @@ export function ReportScreen({ data, profile, onBack, onPractise, onOpenResult, 
         onRemove={onRemoveSchoolTest}
       /></div>
 
-      {confirm && (
-        <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="practise-title">
-          <div className="modal">
-            <h2 id="practise-title">Start a new practice?</h2>
-            <p>The practice in progress will be put aside. Its answers are kept.</p>
-            <div className="flex gap-3">
-              <Button className="flex-1" onClick={() => setConfirm(null)}>
-                Keep it
-              </Button>
-              <Button
-                variant="primary"
-                className="flex-1"
-                onClick={() => {
-                  const request = confirm;
-                  setConfirm(null);
-                  onPractise(request);
-                }}
-              >
-                Start the new one
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

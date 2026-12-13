@@ -31,20 +31,53 @@ export const PACE: Partial<Record<PaperKind, [number, number]>> = {
   reading: [50, 60],
 };
 
-export interface Standard {
-  /** Raw marks available in the real test. */
-  max: number;
-  /** Raw marks that reached the expected standard (a scaled score of 100) in 2025. */
-  expected: number;
+// Crown copyright, Open Government Licence v3.0. Index by raw marks, including zero.
+// https://www.gov.uk/government/publications/key-stage-2-tests-2026-scaled-scores/2026-key-stage-2-scaled-score-conversion-tables
+export const REFERENCE_YEAR = 2026;
+const scales = {
+  maths: [
+    null, null, null, 80, 80, 80, 80, 81, 82, 83, 83, 84,
+    85, 85, 86, 86, 87, 87, 88, 88, 89, 89, 90, 90,
+    90, 91, 91, 92, 92, 92, 93, 93, 93, 94, 94, 94,
+    94, 95, 95, 95, 96, 96, 96, 96, 97, 97, 97, 97,
+    98, 98, 98, 98, 99, 99, 99, 99, 100, 100, 100, 100,
+    101, 101, 101, 101, 101, 102, 102, 102, 102, 103, 103, 103,
+    103, 104, 104, 104, 104, 105, 105, 105, 106, 106, 106, 106,
+    107, 107, 107, 108, 108, 108, 108, 109, 109, 109, 110, 110,
+    111, 111, 112, 112, 113, 113, 114, 114, 115, 116, 117, 118,
+    119, 120, 120,
+  ],
+  reading: [
+    null, null, null, 81, 82, 84, 85, 86, 87, 88, 89, 90,
+    91, 92, 93, 93, 94, 95, 95, 96, 97, 98, 98, 99,
+    99, 100, 101, 101, 102, 103, 103, 104, 105, 106, 106, 107,
+    108, 109, 109, 110, 111, 112, 113, 114, 116, 117, 118, 120,
+    120, 120, 120,
+  ],
+  gps: [
+    null, null, null, 80, 81, 82, 83, 84, 85, 86, 87, 87,
+    88, 89, 90, 90, 91, 91, 92, 92, 93, 94, 94, 95,
+    95, 95, 96, 96, 97, 97, 98, 98, 99, 99, 100, 100,
+    100, 101, 101, 102, 102, 103, 103, 104, 104, 105, 105, 106,
+    106, 107, 107, 108, 108, 109, 109, 110, 111, 111, 112, 113,
+    114, 115, 116, 117, 118, 119, 120, 120, 120, 120, 120,
+  ],
+};
+
+function standard(scale: (number | null)[]) {
+  return { max: scale.length - 1, expected: scale.indexOf(100), higher: scale.indexOf(110) };
 }
 
-/**
- * 2025 thresholds (the latest published): maths 58 of 110 (Paper 1: 40, Papers 2 and 3: 35 each),
- * reading 28 of 50, grammar, punctuation and spelling 35 of 70 (Paper 1: 50, spelling: 20). They move
- * a little every year.
- */
 export const STANDARD = {
-  maths: { max: 110, expected: 58 },
-  reading: { max: 50, expected: 28 },
-  gps: { max: 70, expected: 35 },
-} as const satisfies Record<string, Standard>;
+  maths: standard(scales.maths),
+  reading: standard(scales.reading),
+  gps: standard(scales.gps),
+};
+
+export function scaledScore(subject: keyof typeof scales, raw: number) {
+  return scales[subject][raw] ?? null;
+}
+
+export function standardLabel(raw: number, expected: number) {
+  return raw === expected ? 'At' : raw > expected ? 'Above' : 'Below';
+}

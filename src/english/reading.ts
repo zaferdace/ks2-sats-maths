@@ -76,3 +76,18 @@ export function buildReading(code: string, choice: LevelChoice, history: History
   }
   return picked.flatMap((t) => readingQuestions(t, rng));
 }
+
+/** Pick ten questions from a fresh passage containing the skill due for review. */
+export function dailyReading(code: string, history: History, types: string[]): ItemQuestion[] {
+  const rng = createRng(code);
+  const seen = lastRead(history);
+  const choices = READING_TEXTS.filter((text) => text.questions.length >= 10);
+  const matching = choices.filter((text) => text.questions.some((q) => readingTypeId(q.domain) === types[0]));
+  const pool = matching.length ? matching : choices;
+  const [text] = rng.shuffle(pool).sort((a, b) => (seen.get(a.id) ?? 0) - (seen.get(b.id) ?? 0));
+  if (!text) return [];
+  const questions = readingQuestions(text, rng);
+  const priority = (q: ItemQuestion) => q.typeId === types[0] ? 2 : Number(types.includes(q.typeId));
+  const chosen = new Set([...questions].sort((a, b) => priority(b) - priority(a)).slice(0, 10));
+  return questions.filter((q) => chosen.has(q));
+}

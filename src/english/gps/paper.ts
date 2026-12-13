@@ -176,7 +176,7 @@ export function buildGpsPaper(code: string, choice: LevelChoice, history: Histor
  * topic, only that topic's questions: its ready-made items, and generated questions in its tenses
  * or about its word class.
  */
-export function buildGpsPractice(code: string, types: string[], choice: LevelChoice, history: History, count = 10, topic?: GrammarTopicId): ItemQuestion[] {
+export function buildGpsPractice(code: string, types: string[], choice: LevelChoice, history: History, count = 10, topic?: GrammarTopicId, prioritise = false): ItemQuestion[] {
   const rng = createRng(`GP${code}`);
   const used = new Set<string>();
   const out: ItemQuestion[] = [];
@@ -185,7 +185,7 @@ export function buildGpsPractice(code: string, types: string[], choice: LevelCho
   // A type with nothing left is dropped, so the set fills up from the others.
   const pool = new Set(types);
   for (let i = 0; i < count * 4 && out.length < count && pool.size; i++) {
-    const type = rng.pick([...pool]);
+    const type = prioritise && i < types.length ? types[i] : rng.pick([...pool]);
     const q = question(type, levelAt(out.length, count, choice), rng, used, history, narrow);
     if (!q || (q.sourceId && used.has(q.sourceId))) {
       if (!q) pool.delete(type);

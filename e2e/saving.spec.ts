@@ -115,7 +115,7 @@ test('school tests: marks typed into the report are totalled, compared with the 
   const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'School tests', exact: true }) });
   await expect(card).toContainText('20 Nov 2026 · Autumn mock');
   await expect(card).toContainText('68 of 110');
-  await expect(card).toContainText('Above the expected standard (58)');
+  await expect(card).toContainText('Above the expected standard (56)');
   await expect(card).toContainText('Scaled score 102');
   await expect(card).toContainText('Scaled score 95');
   await expect(card).toContainText('13/35 · 37%');

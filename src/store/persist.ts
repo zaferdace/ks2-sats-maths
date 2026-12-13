@@ -1,9 +1,9 @@
 // Persistence (IndexedDB, with a localStorage copy while it fits) plus backup/restore.
 // Everything stays on the device.
-import { isBlank } from '../answer/answer';
+import { awaitingMark, isBlank } from '../answer/answer';
 import { PAPER_KINDS } from '../gen/types';
 import { idbGet, idbSet } from './idb';
-import { emptyStore, paperOf, SCHEMA_VERSION, SCHOOL_PAPERS, type Attempt, type Profile, type SchoolPaper, type SchoolTest, type StoreData } from './model';
+import { DEFAULT_TARGETS, emptyStore, paperOf, SCHEMA_VERSION, SCHOOL_PAPERS, type Attempt, type Profile, type SchoolPaper, type SchoolTest, type Targets, type StoreData } from './model';
 
 // The key name predates schema 2; it stays so existing results are found.
 export const STORAGE_KEY = 'ks2-arithmetic/v1';
@@ -16,6 +16,14 @@ const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every((v) =
 
 function isProfile(x: unknown): x is Profile {
   return isObject(x) && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.createdAt === 'number';
+}
+
+function validTargets(value: unknown): value is Targets {
+  if (!isObject(value)) return false;
+  return (Object.keys(DEFAULT_TARGETS) as (keyof Targets)[]).every((key) => {
+    const mark = value[key];
+    return typeof mark === 'number' && Number.isInteger(mark) && mark >= 0 && mark <= SCHOOL_PAPERS[key].max;
+  });
 }
 
 const BLOCKS = new Set(['text', 'table', 'bar', 'line', 'pie', 'coords', 'angles', 'rect', 'lshape', 'cuboid', 'grid', 'numberline', 'scale', 'column', 'cubes', 'polygon', 'angleset', 'speak', 'passage']);
@@ -100,7 +108,11 @@ export function parseStore(json: unknown): StoreData | null {
   if (!Array.isArray(json.profiles) || !Array.isArray(json.attempts)) return null;
   const unreadable: unknown[] = [];
   const profiles: Profile[] = [];
-  for (const p of json.profiles) (isProfile(p) ? profiles : unreadable).push(p);
+  for (const p of json.profiles) {
+    if (!isProfile(p)) unreadable.push(p);
+    else if (p.targets !== undefined && !validTargets(p.targets)) profiles.push({ ...p, targets: undefined });
+    else profiles.push(p);
+  }
   const attempts = new Map<string, Attempt>();
   const earlier = Array.isArray(json.unreadable) ? json.unreadable : [];
   for (const a of [...json.attempts, ...earlier]) {
@@ -160,14 +172,45 @@ const ahead = (x: number[], y: number[]): boolean => {
 
 const keyOf = (x: unknown): string => (isObject(x) && typeof x.id === 'string' ? `id:${x.id}` : JSON.stringify(x));
 
+// Backups can come from two devices where different answers were marked after submission.
+// Start with the furthest paper and carry across only reviews of the same submitted answer.
+function mergeAttempt(local: Attempt, incoming: Attempt): Attempt {
+  const newer = ahead(progress(incoming), progress(local)) ? incoming : local;
+  const other = newer === local ? incoming : local;
+  if (newer.paperCode !== other.paperCode || newer.questions.length !== other.questions.length) return newer;
+  const answers = [...newer.answers];
+  const marks = [...newer.marks];
+  let changed = false;
+  for (const [i, q] of newer.questions.entries()) {
+    const current = answers[i];
+    const candidate = other.answers[i];
+    if (!current || !candidate || current.text !== candidate.text || marks[i] === null ||
+        newer.markedAt[i] !== other.markedAt[i] || other.marks[i] === null) continue;
+    const pending = awaitingMark(q, current) && !awaitingMark(q, candidate);
+    const updated = (candidate.reviewedAt ?? 0) > (current.reviewedAt ?? 0);
+    const accepted = candidate.accepted && !current.accepted && !current.reviewedAt;
+    if (pending || updated || accepted) {
+      answers[i] = candidate;
+      marks[i] = other.marks[i];
+      changed = true;
+    }
+  }
+  return changed ? { ...newer, answers, marks } : newer;
+}
+
 /** Union by id; for the same attempt the incoming copy wins only when it has got further. */
 export function mergeStores(base: StoreData, incoming: StoreData): StoreData {
   const profiles = new Map(base.profiles.map((p) => [p.id, p]));
-  for (const p of incoming.profiles) profiles.set(p.id, p);
+  for (const p of incoming.profiles) {
+    const here = profiles.get(p.id);
+    if (here?.targets && (here.targetsUpdatedAt ?? 0) >= (p.targetsUpdatedAt ?? 0)) {
+      profiles.set(p.id, { ...p, targets: here.targets, targetsUpdatedAt: here.targetsUpdatedAt });
+    } else profiles.set(p.id, p);
+  }
   const attempts = new Map(base.attempts.map((a) => [a.id, a]));
   for (const a of incoming.attempts) {
     const existing = attempts.get(a.id);
-    if (!existing || ahead(progress(a), progress(existing))) attempts.set(a.id, a);
+    attempts.set(a.id, existing ? mergeAttempt(existing, a) : a);
   }
   const unreadable = new Map([...(base.unreadable ?? []), ...(incoming.unreadable ?? [])].map((x) => [keyOf(x), x]));
   for (const a of attempts.values()) unreadable.delete(`id:${a.id}`);
@@ -184,7 +227,10 @@ export function mergeStores(base: StoreData, incoming: StoreData): StoreData {
   };
 }
 
-const paperCount = (data: StoreData, profileId: string | null) => data.attempts.filter((a) => a.profileId === profileId).length;
+const resultCount = (data: StoreData, profileId: string | null) =>
+  data.attempts.filter((a) => a.profileId === profileId).length +
+  (data.schoolTests ?? []).filter((t) => t.profileId === profileId).length +
+  (data.unreadable ?? []).filter((entry) => isObject(entry) && entry.profileId === profileId).length;
 
 /**
  * Restores a backup into what is here. When the profile in use has no papers yet (a new iPad), the
@@ -192,15 +238,15 @@ const paperCount = (data: StoreData, profileId: string | null) => data.attempts.
  */
 export function restoreBackup(base: StoreData, incoming: StoreData): StoreData {
   const merged = mergeStores(base, incoming);
-  if (paperCount(merged, merged.currentProfileId) > 0) return merged;
+  if (resultCount(merged, merged.currentProfileId) > 0) return merged;
   const restoredNames = new Set(incoming.profiles.map((p) => p.name.trim().toLowerCase()));
   const incomingIds = new Set(incoming.profiles.map((p) => p.id));
   const profiles = merged.profiles.filter(
-    (p) => incomingIds.has(p.id) || paperCount(merged, p.id) > 0 || !restoredNames.has(p.name.trim().toLowerCase()),
+    (p) => incomingIds.has(p.id) || p.targets || resultCount(merged, p.id) > 0 || !restoredNames.has(p.name.trim().toLowerCase()),
   );
   const best =
-    (incoming.currentProfileId && paperCount(merged, incoming.currentProfileId) > 0 ? incoming.currentProfileId : null) ??
-    [...incoming.profiles].sort((x, y) => paperCount(merged, y.id) - paperCount(merged, x.id))[0]?.id ??
+    (incoming.currentProfileId && resultCount(merged, incoming.currentProfileId) > 0 ? incoming.currentProfileId : null) ??
+    [...incoming.profiles].sort((x, y) => resultCount(merged, y.id) - resultCount(merged, x.id))[0]?.id ??
     merged.currentProfileId;
   const current = profiles.some((p) => p.id === best) ? best : (profiles[0]?.id ?? null);
   return { ...merged, profiles, currentProfileId: current };
@@ -225,10 +271,25 @@ export function loadStore(storage: Storage | undefined = globalThis.localStorage
   return readLocal(storage).data ?? emptyStore();
 }
 
+// Attempt snapshots are immutable. During typing only the open paper needs serialising again.
+// Keep the existing JSON shape for older installations and backup readers.
+const serialisedPapers = new WeakMap<Attempt, string>();
+function storeJson({ attempts, ...rest }: StoreData) {
+  const papers = attempts.map((attempt) => {
+    let json = serialisedPapers.get(attempt);
+    if (json === undefined) {
+      json = JSON.stringify(attempt);
+      serialisedPapers.set(attempt, json);
+    }
+    return json;
+  });
+  return `${JSON.stringify(rest).slice(0, -1)},"attempts":[${papers.join(',')}]}`;
+}
+
 /** Returns false when the browser refused to save (e.g. storage full). */
 export function saveStore(data: StoreData, storage: Storage | undefined = globalThis.localStorage): boolean {
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(data));
+    storage?.setItem(STORAGE_KEY, storeJson(data));
     return true;
   } catch {
     return false;
@@ -263,7 +324,7 @@ function localSavedAt(storage: Storage | undefined): number {
 }
 
 const hasContent = (d: StoreData | null): d is StoreData =>
-  d !== null && (d.profiles.length > 0 || d.attempts.length > 0 || (d.unreadable?.length ?? 0) > 0);
+  d !== null && (d.profiles.length > 0 || d.attempts.length > 0 || (d.schoolTests?.length ?? 0) > 0 || (d.unreadable?.length ?? 0) > 0);
 
 /**
  * Loads the newest copy that can be read: IndexedDB, or localStorage when that is newer (or
