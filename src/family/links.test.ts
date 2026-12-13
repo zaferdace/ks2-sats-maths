@@ -31,3 +31,13 @@ it('does not silently replace a malformed binding or send one profile to two hom
     expect(store.getItem(linkKey)).toBe(value);
   }
 });
+
+it('keeps extra devices separate from the original upload receipts and rejects invalid paths', () => {
+  const store = storage();
+  const extra = { ...sibling, source: 'another-device' };
+  saveLinks(store, [extra]);
+  expect(links(store)).toEqual([extra]);
+  expect(receipts(extra)).not.toBe(receipts(sibling));
+  store.setItem(linkKey, JSON.stringify([{ ...extra, source: 'x/y' }]));
+  expect(() => links(store)).toThrow();
+});

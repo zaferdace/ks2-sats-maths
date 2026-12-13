@@ -1,9 +1,10 @@
+import { formatDateTime } from '../ui/time';
 import { Check, ChevronRight, Plus, ShieldCheck, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
 import {
-  cancelInvite, disconnect, invite, shareWith, watchChildren, watchLegacy, watchShares,
+  cancelInvite, disconnect, invite, revokeDevice, watchDevices, type LinkedDevice, shareWith, watchChildren, watchLegacy, watchShares,
   type Child, type Parent, type Share,
 } from './cloud';
 import { SharedReport } from './SharedReport';
@@ -60,7 +61,7 @@ function Parents({ parent }: { parent: Parent }) {
   </Card>;
 }
 
-function PairCode({ code, expires, cancel }: { code: string; expires: number; cancel: () => void }) {
+function PairCode({ code, expires, name, cancel }: { name?: string; code: string; expires: number; cancel: () => void }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -68,9 +69,9 @@ function PairCode({ code, expires, cancel }: { code: string; expires: number; ca
   }, []);
   const seconds = Math.max(0, Math.ceil((expires - now) / 1000));
   return <div className="family-confirm">
-    <strong>{seconds ? 'Connect one child' : 'Code expired'}</strong>
+    <strong>{seconds ? name ? 'Child sign-in · ' + name : 'Connect one child' : 'Code expired'}</strong>
     {seconds > 0 && <>
-      <p>On the iPad, open or create the child’s own profile. Go to Family Hub → Pair this iPad.</p>
+      <p>{name ? 'On the other device, open the profile with the saved results, if any.' : 'Open or create the child’s practice profile.'} Go to Family Hub → Enter child code.</p>
       <div className="family-code">{code.match(/.{4}/g)?.join(' ')}</div>
       <p>Use once within {Math.floor(seconds / 60)}m {seconds % 60}s. Keep the code private.</p>
     </>}
@@ -83,7 +84,8 @@ function Household({ owner, parent }: { owner: string; parent: Parent }) {
   const [children, setChildren] = useState<Child[]>();
   const [legacy, setLegacy] = useState<Child | null>(null);
   const [selected, select] = useState('');
-  const [ticket, setTicket] = useState<{ code: string; expires: number }>();
+  const [ticket, setTicket] = useState<{ code: string; expires: number; name?: string }>();
+  const [devices, setDevices] = useState<LinkedDevice[]>([]);
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -103,6 +105,14 @@ function Household({ owner, parent }: { owner: string; parent: Parent }) {
   }), [owner, ticket]);
   const all = legacy ? [legacy, ...(children ?? [])] : children ?? [];
   const current = all.find(c => c.child === selected) ?? all.find(c => c.connected) ?? all[0];
+
+  useEffect(() => {
+    if (!own || !current?.sync) return;
+    return watchDevices(current, rows => {
+      setDevices(rows);
+      if (ticket && rows.some(d => d.code === ticket.code)) setTicket(undefined);
+    }, () => setError('Could not check linked devices.'));
+  }, [current, own, ticket]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -130,14 +140,37 @@ function Household({ owner, parent }: { owner: string; parent: Parent }) {
         setTicket(undefined);
       })} />}
       {!!all.length && <div className="family-picker" role="group" aria-label="Child">
-        {all.map((c, i) => <button type="button" key={c.child} aria-pressed={current === c} onClick={() => { select(c.child); setConfirm(''); }}>
+        {all.map((c, i) => <button type="button" key={c.child} aria-pressed={current === c} disabled={busy || !!ticket?.name} onClick={() => { select(c.child); setConfirm(''); }}>
           <span className="family-initial" aria-hidden>{c.name.trim()[0]?.toUpperCase() ?? i + 1}</span>
           <span>{c.name}<small>{c.connected ? 'Connected' : 'Updates stopped'}</small></span>
           {current === c ? <Check aria-hidden /> : <ChevronRight aria-hidden />}
         </button>)}
       </div>}
-      {own && current?.connected && (confirm === current.child ? <div className="family-confirm">
-        <p>Stop updates for {current.name}? Local results stay on the iPad. {current.child === 'legacy' ? 'The original report will be hidden.' : 'The existing report stays available.'}</p>
+      {own && current?.connected && current.child !== 'legacy' && <>
+        {!ticket && (confirm === 'link' ? <div className="family-confirm">
+          <strong>Child sign-in · {current.name}</strong>
+          <p>Enable shared history on trusted devices. Each device can see {current.name}’s submitted answers, scores and school marks. Saved results on the new device will join this history.</p>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="primary" disabled={busy} onClick={() => run(async () => {
+              const code = await invite(owner, current);
+              setTicket({ code, name: current.name, expires: Date.now() + 600000 });
+              setConfirm('');
+            })}>Create sign-in code</Button>
+            <Button disabled={busy} onClick={() => setConfirm('')}>Cancel</Button>
+          </div>
+        </div> : <Button className="self-start" disabled={busy} onClick={() => setConfirm('link')}><Plus aria-hidden />Link another device</Button>)}
+        {devices.filter(d => d.child === current.child && d.connected).map(d =>
+          <div key={d.source} className="family-line">
+            <span>{d.name}<small>Linked {formatDateTime(d.at)}</small></span>
+            {confirm === d.source ? <>
+              <p>Stop access on this device? Saved results will stay in the report.</p>
+              <Button size="sm" disabled={busy} onClick={() => run(async () => { await revokeDevice(d); setConfirm(''); })}>Revoke access</Button>
+              <Button size="sm" disabled={busy} onClick={() => setConfirm('')}>Cancel</Button>
+            </> : <Button size="sm" onClick={() => setConfirm(d.source)}>Unlink device</Button>}
+          </div>)}
+      </>}
+      {own && !ticket && current?.connected && (confirm === current.child ? <div className="family-confirm">
+        <p>Stop updates for {current.name} on all devices? Local results stay on each device. {current.child === 'legacy' ? 'The original report will be hidden.' : 'The existing report stays available.'}</p>
         <div className="flex flex-wrap gap-3">
           <Button disabled={busy} onClick={() => run(async () => { await disconnect(current); setConfirm(''); })}>Confirm disconnect</Button>
           <Button disabled={busy} onClick={() => setConfirm('')}>Cancel</Button>

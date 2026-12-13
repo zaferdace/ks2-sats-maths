@@ -12,8 +12,9 @@ interface Props {
   profileId: string;
   /** This pupil's school tests, newest first. */
   tests: SchoolTest[];
-  onSave: (test: SchoolTest) => void;
-  onRemove: (id: string) => void;
+  localTests?: SchoolTest[];
+  onSave?: (test: SchoolTest) => void;
+  onRemove?: (id: string) => void;
 }
 
 const SUBJECTS: { id: SchoolSubject; label: string }[] = [
@@ -56,7 +57,7 @@ function PaperChip({ paper, marks }: { paper: SchoolPaper; marks: number }) {
   );
 }
 
-function TestRow({ test, onEdit }: { test: SchoolTest; onEdit: () => void }) {
+function TestRow({ test, onEdit }: { test: SchoolTest; onEdit?: () => void }) {
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-line bg-page/60 p-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -64,10 +65,10 @@ function TestRow({ test, onEdit }: { test: SchoolTest; onEdit: () => void }) {
           {formatDay(test.date)}
           {test.label && <span className="font-semibold text-ink-2"> · {test.label}</span>}
         </strong>
-        <Button size="sm" variant="ghost" onClick={onEdit} aria-label={`Edit the school test of ${formatDay(test.date)}`}>
+        {onEdit && <Button size="sm" variant="ghost" onClick={onEdit} aria-label={`Edit the school test of ${formatDay(test.date)}`}>
           <Pencil aria-hidden />
           Edit
-        </Button>
+        </Button>}
       </div>
       {SUBJECTS.map(({ id, label }) => {
         const papers = papersOf(id).filter((p) => test.marks[p] !== undefined);
@@ -216,7 +217,7 @@ function TestForm({ profileId, initial, onSave, onRemove, onClose }: { profileId
 }
 
 /** Results of tests sat at school, typed in by a grown-up, beside the app's own estimate. */
-export function SchoolTests({ profileId, tests, onSave, onRemove }: Props) {
+export function SchoolTests({ profileId, tests, localTests, onSave, onRemove }: Props) {
   const [editing, setEditing] = useState<SchoolTest | 'new' | null>(null);
   return (
     <Card>
@@ -230,19 +231,19 @@ export function SchoolTests({ profileId, tests, onSave, onRemove }: Props) {
             {tests.length ? `Marks from tests sat at school, against the ${REFERENCE_YEAR} expected standard.` : 'Keep the marks from a mock test at school here, to see them beside the practice.'}
           </CardDescription>
         </div>
-        <Button onClick={() => setEditing('new')}>
+        {onSave && <Button onClick={() => setEditing('new')}>
           <Plus aria-hidden />
           Add a school test
-        </Button>
+        </Button>}
       </div>
       {tests.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {tests.map((t) => (
-            <TestRow key={t.id} test={t} onEdit={() => setEditing(t)} />
+            <TestRow key={t.id} test={t} onEdit={onSave && (!localTests || localTests.some(row => row.id === t.id)) ? () => setEditing(t) : undefined} />
           ))}
         </ul>
       )}
-      {editing && (
+      {editing && onSave && onRemove && (
         <TestForm
           key={editing === 'new' ? 'new' : editing.id}
           profileId={profileId}

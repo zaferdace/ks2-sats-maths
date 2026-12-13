@@ -28,11 +28,13 @@ import {
   weeklyGrid,
 } from '../stats/stats';
 import { sessionTitle } from '../ui/labels';
-import { formatSeconds } from '../ui/time';
+import { formatDateTime, formatSeconds } from '../ui/time';
 import { englishLevel, practiceFor } from './practiceRequests';
 
 interface Props {
   data: StoreData;
+  localTests: SchoolTest[];
+  sync?: string;
   profile: Profile;
   onBack: () => void;
   onParent: () => void;
@@ -69,7 +71,7 @@ type TabId = 'overview' | 'topics' | 'time';
 
 const TAB = 'min-h-12 justify-center text-base';
 
-export function ReportScreen({ data, profile, onBack, onParent, onPractise, onOpenResult, onSaveSchoolTest, onRemoveSchoolTest }: Props) {
+export function ReportScreen({ data, localTests, sync, profile, onBack, onParent, onPractise, onOpenResult, onSaveSchoolTest, onRemoveSchoolTest }: Props) {
   const [range, setRange] = useState<RangeId>('all');
   const [subject, setSubject] = useState<'all' | Subject>('all');
   const [paperChoice, setPaperChoice] = useState<PaperKind | null>(null);
@@ -119,6 +121,7 @@ export function ReportScreen({ data, profile, onBack, onParent, onPractise, onOp
           Home
         </Button>
       </header>
+      {sync && <p className="m-0 font-bold text-brand" role="status">{sync} · {view.sessions.length} {view.sessions.length === 1 ? 'result' : 'results'}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
         <Segmented
@@ -210,6 +213,14 @@ export function ReportScreen({ data, profile, onBack, onParent, onPractise, onOp
                   return attempt ? sessionTitle(attempt, s.day) : s.day ? `Day ${s.day}` : 'Full paper';
                 }}
               />
+              {(sync || view.sessions.length > 20) && !!view.sessions.length && <details className="family-access">
+                <summary>All results ({view.sessions.length})</summary>
+                {[...view.sessions].reverse().map(s => <button type="button" key={s.attemptId + s.at}
+                  className="parent-row" onClick={() => onOpenResult(s.attemptId, s.at)}>
+                  <span>{PAPER_NAME[s.paper]}<small>{formatDateTime(s.at)}</small></span>
+                  <strong>{s.pending ? 'To mark' : s.score + ' / ' + s.total}</strong>
+                </button>)}
+              </details>}
             </Card>
             <Card>
               <div className="flex items-start gap-3">
@@ -355,6 +366,7 @@ export function ReportScreen({ data, profile, onBack, onParent, onPractise, onOp
       <div id="school-tests"><SchoolTests
         profileId={profile.id}
         tests={(data.schoolTests ?? []).filter((t) => t.profileId === profile.id)}
+        localTests={localTests}
         onSave={onSaveSchoolTest}
         onRemove={onRemoveSchoolTest}
       /></div>

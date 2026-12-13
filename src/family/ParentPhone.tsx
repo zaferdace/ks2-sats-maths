@@ -23,7 +23,7 @@ function PhoneLink() {
   </Card>;
 }
 
-export default function ParentPhone({ close, children }: { close: () => void; children?: ReactNode }) {
+export default function ParentPhone({ close, children, linked }: { linked: boolean; close: () => void; children?: ReactNode }) {
   const [session, setSession] = useState<'loading' | 'guest' | 'device' | Parent>('loading');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -62,6 +62,7 @@ export default function ParentPhone({ close, children }: { close: () => void; ch
       <Button variant="primary" className="self-start" disabled={busy} onClick={() => run(login)}>Sign in with Google</Button>
     </Card>}
     {session === 'device' && <h1>Family Hub</h1>}
+    {session === 'device' && !linked && <Button className="self-start" disabled={busy} onClick={() => run(logout)}>Return to parent sign-in</Button>}
     {(session === 'device' || session === 'guest') && children}
     {typeof session === 'object' && <FamilyHub key={session.uid} parent={session} />}
     {session !== 'loading' && <PhoneLink />}

@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import type { Profile, StoreData } from '../store/model';
+import { useEffect, useMemo, useState } from 'react';
+import { newId, type Profile, type StoreData } from '../store/model';
+import { progressView, type Report } from './report';
+import type { Invitation } from './cloud';
 import { linkKey, links, oldKey, receipts, saveLinks, type Link } from './links';
 
 function readLinks() {
@@ -8,6 +10,12 @@ function readLinks() {
 
 export function useSharing(data: StoreData, testing: boolean) {
   const [devices, setDevices] = useState(readLinks);
+  const [history, setHistory] = useState<{ link: Link; report?: Report; failed?: boolean }>();
+  const profile = data.profiles.find(p => p.id === data.currentProfileId);
+  const current = devices.find(link => link.profile === profile?.id);
+  const account = history?.link === current ? history : undefined;
+  const view = useMemo(() => !testing && profile && account?.report ? progressView(data, profile, account.report) : data,
+    [data, profile, account, testing]);
   const [statuses, setStatuses] = useState(new Map<string, string>());
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -28,10 +36,35 @@ export function useSharing(data: StoreData, testing: boolean) {
   }, []);
 
   useEffect(() => {
+    if (!current || current.child === 'legacy') return;
+    let stop: (() => void) | undefined;
+    let live = true;
+    const fail = () => {
+      if (!live) return;
+      live = false;
+      stop?.();
+      setHistory({ link: current, failed: true });
+    };
+    void import('./cloud').then(async cloud => {
+      await cloud.auth.authStateReady();
+      if (!live) return;
+      if (!cloud.auth.currentUser?.isAnonymous) return fail();
+      let enabled = false;
+      stop = cloud.watchAccount(current, report => {
+        if (!live) return;
+        setHistory({ link: current, report: report ?? undefined });
+        // The owner may enable multi-device sync while this app is open.
+        if (report && !enabled) { enabled = true; retry(n => n + 1); }
+      }, fail);
+    }).catch(fail);
+    return () => { live = false; stop?.(); };
+  }, [current]);
+
+  useEffect(() => {
     if (testing || !devices.length) return;
     let stopped = false;
     async function sync(link: Link) {
-      const active = () => !stopped && readLinks().some(item => item.profile === link.profile && item.child === link.child && item.owner === link.owner);
+      const active = () => !stopped && readLinks().some(item => item.profile === link.profile && item.child === link.child && item.owner === link.owner && item.source === link.source);
       const status = (message: string) => {
         if (active()) setStatuses(old => new Map(old).set(link.profile, message));
       };
@@ -49,14 +82,18 @@ export function useSharing(data: StoreData, testing: boolean) {
     return () => { stopped = true; };
   }, [devices, data, testing, attempt]);
 
-  async function connect(profile: Profile, code: string) {
+  async function connect(existing: Profile | undefined, invitation: Invitation) {
+    if (!existing && !invitation.child) throw new Error('Select a profile');
+    const profile = existing ?? { id: newId(), name: invitation.name!, createdAt: Date.now() };
     const current = links(localStorage);
+    if (current.some(link => link.child === invitation.child && link.owner === invitation.owner)) throw new Error('Already here');
     if (current.some(link => link.profile === profile.id)) throw new Error('Already linked');
     const cloud = await import('./cloud');
-    const link = await cloud.pair(profile, code);
+    const link = await cloud.pair(profile, invitation);
     const next = [...links(localStorage), link];
     saveLinks(localStorage, next);
     setDevices(next);
+    return { ...profile, name: invitation.name ?? profile.name };
   }
 
   async function disconnect(profile: string) {
@@ -68,5 +105,6 @@ export function useSharing(data: StoreData, testing: boolean) {
     if (!next.length) await (await import('./cloud')).logout();
   }
 
-  return { devices, statuses, connect, disconnect, retry: () => retry(n => n + 1) };
+  return { devices, statuses, connect, disconnect, view, account,
+    retry: () => { setDevices(readLinks()); retry(n => n + 1); } };
 }

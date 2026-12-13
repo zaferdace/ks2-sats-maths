@@ -216,7 +216,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
           PenLine,
           'Long multiplication and long division are worth 2 marks in the real test. Write out the formal method in the answer space: if the answer is wrong, a correct method with one slip still earns 1 mark.',
         )}
-      {!onSelfMark && pending > 0 && <p>Written answers still need marking on the iPad.</p>}
+      {!onSelfMark && pending > 0 && <p>Mark written answers on the device used for this paper.</p>}
       {onSelfMark && pending > 0 &&
         note(
           'warn',

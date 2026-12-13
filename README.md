@@ -75,23 +75,31 @@ SATs-style practice for Year 6, maths and English, as an offline web app made fo
 - **Local by default.** Practice and backups use the existing IndexedDB and localStorage store.
   Family sync is optional and does not replace backups.
 
-## Family Hub (v5)
+## Family Hub (v5.1)
 
 1. Open [Family Hub](https://zaferdace.github.io/ks2-sats-maths/#parent) on a phone and sign
    in with your Google account. The Family Hub button in the app also shows a phone QR code.
 2. Choose **Add child**. In the existing iPad installation select or create a separate profile
-   for that child, then open **Family Hub → Pair this iPad** and enter the private code within
+   for that child, then open **Family Hub → Enter child code** and enter the private code within
    ten minutes. Only use codes you generated yourself. Repeat for siblings on the same iPad
    or different devices. An existing v4 pairing keeps its original link and storage.
-3. Under **Manage parent access** confirm the other parent's exact Google email. That account
+3. For another device for the **same** v5 child, select that child on the owner's phone.
+   Choose **Link another device → Create sign-in code**. On the other device, use the
+   browser and profile that hold the old results. On a clean device skip creating a profile.
+   Open **Family Hub → Enter child code**, check the names and confirm. This keeps the local
+   ID and renames the local profile to the child's name. Only do this if all its work belongs
+   to that child. Anyone who can open that profile can see the combined history.
+4. Under **Manage parent access** confirm the other parent's exact Google email. That account
    can read all past and future reports in the family. No email is sent. The second parent
    signs in independently and selects **Shared by**. Only the owner manages sharing and can
    remove access. Do not leave a parent account signed in on a shared device.
 
-Reports contain the profile name, targets, submitted papers, answers and timings. Draft answers
-and school tests entered manually stay local. Practice remains available offline. Reopen online to
-catch up. Edit marks and targets on the tablet. **Stop sharing** stops uploads for that profile.
-**Disconnect this profile** revokes its write access. Neither deletes saved results. The Firebase
+Reports contain the profile name, targets, submitted papers, answers and timings. Multi-device
+sync includes school tests entered manually. Draft answers and unfinished sessions stay local.
+Online, My progress and parent reports combine results by paper ID. Edit a paper on the original
+device. Offline practice and backup use local data only. Reopen online to catch up.
+**Stop sharing** stops uploads here. The owner can use **Unlink device** for one additional
+device or **Disconnect this profile** for all devices. Previously synced results are retained. The Firebase
 project administrator can access stored data. Use a nickname and keep local backups.
 
 The Firestore rules use an example email for the original v4 owner in tests. The private console

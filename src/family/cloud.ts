@@ -1,9 +1,9 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInAnonymously, signInWithPopup, signOut } from 'firebase/auth';
-import { collection, connectFirestoreEmulator, deleteDoc, doc, getDocFromServer, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, connectFirestoreEmulator, deleteDoc, doc, getDocFromServer, getFirestore, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { receipts, type Link } from './links';
 import type { Profile, StoreData } from '../store/model';
-import { newCode, readReport, reportItems, validCode, validId, type Report } from './report';
+import { combineReports, newCode, readReport, reportItems, validCode, validId, type Report } from './report';
 
 const demo = import.meta.env.DEV && import.meta.env.VITE_FAMILY_DEMO === 'true';
 // Public web app identifiers. Firestore rules enforce the private account and device checks.
@@ -24,19 +24,21 @@ export const login = () => signInWithPopup(auth, new GoogleAuthProvider().setCus
 export const logout = () => signOut(auth);
 export interface Parent { uid: string; email: string }
 export interface Share { owner: string; from: string; email: string }
-export interface Child extends Link { name: string; connected: boolean; at: number }
+export interface Child extends Link { name: string; connected: boolean; at: number; sync?: boolean }
+export interface LinkedDevice extends Child { source: string; code: string }
 type Fail = () => void;
 
 const childRef = ({ owner, child }: Link) => doc(db, 'homes', owner, 'children', child);
+const deviceRef = (link: Link, uid: string) => doc(childRef(link), 'devices', uid);
 const itemsRef = (link: Link) => link.child === 'legacy'
-  ? collection(db, 'reports', link.profile, 'items') : collection(childRef(link), 'items');
+  ? collection(db, 'reports', link.profile, 'items') : collection(link.source ? deviceRef(link, link.source) : childRef(link), 'items');
 
 export function watchChildren(owner: string, next: (children: Child[]) => void, fail: Fail) {
   return onSnapshot(collection(db, 'homes', owner, 'children'), { includeMetadataChanges: true }, snap => {
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
     next(snap.docs.map(row => {
-      const { name, profile, device, linkedAt } = row.data();
-      return { owner, child: row.id, profile, name, connected: !!device, at: linkedAt.toMillis() };
+      const { name, profile, device, sync, linkedAt } = row.data();
+      return { owner, child: row.id, profile, name, sync, connected: !!device, at: linkedAt.toMillis() };
     }).sort((a, b) => b.at - a.at));
   }, fail);
 }
@@ -95,39 +97,68 @@ export function disconnect(child: Child) {
     : updateDoc(childRef(child), { device: '' });
 }
 
-export async function invite(owner: string) {
+export async function invite(owner: string, child?: Child) {
   const code = newCode();
-  await setDoc(doc(db, 'tickets', code), { owner, issuedAt: serverTimestamp() });
+  const batch = writeBatch(db);
+  const ticket = { owner, issuedAt: serverTimestamp() };
+  if (child && !child.sync) batch.update(childRef(child), { sync: true });
+  batch.set(doc(db, 'tickets', code), child ? { ...ticket, child: child.child, name: child.name } : ticket);
+  await batch.commit();
   return code;
 }
 export const cancelInvite = (code: string) => deleteDoc(doc(db, 'tickets', code));
 
-export async function pair(profile: Profile, code: string): Promise<Link> {
-  if (!validCode(code) || !validId(profile.id) || !navigator.onLine) throw new Error('Invalid link');
+export interface Invitation { code: string; owner: string; child?: string; name?: string }
+
+export async function checkCode(code: string): Promise<Invitation> {
+  if (!validCode(code) || !navigator.onLine) throw new Error('Invalid link');
   await auth.authStateReady();
   const existing = auth.currentUser;
   if (existing && !existing.isAnonymous) throw new Error('Parent signed in');
-  const user = existing ?? (await signInAnonymously(auth)).user;
+  if (!existing) await signInAnonymously(auth);
   try {
-    const ticket = doc(db, 'tickets', code);
-    const owner = (await getDocFromServer(ticket)).data()?.owner;
-    if (!owner || !validId(owner)) throw new Error('Unknown family');
-    const link = { owner, child: code, profile: profile.id };
-    const batch = writeBatch(db);
-    batch.set(childRef(link), { profile: profile.id, device: user.uid, name: profile.name, linkedAt: serverTimestamp() });
-    batch.delete(ticket);
-    await batch.commit();
-    return link;
+    // Always validate a short-lived ticket in a fresh server transaction,
+    // independent of the open listeners for siblings on this device.
+    const data = await runTransaction(db, async tx => (await tx.get(doc(db, 'tickets', code))).data());
+    if (!data?.owner || !validId(data.owner) || (data.child && (!validCode(data.child) || !data.name))) {
+      throw new Error('Unknown family');
+    }
+    return { code, owner: data.owner, child: data.child, name: data.name };
   } catch (error) {
-    // An invalid code for a sibling must never log out an already linked iPad.
     if (!existing) await logout();
     throw error;
   }
 }
 
-export function watchReport(link: Link, next: (report: Report | null, at: number) => void, fail: () => void) {
+export async function pair(profile: Profile, invitation: Invitation): Promise<Link> {
+  const { code, child, owner } = invitation;
+  const user = auth.currentUser;
+  if (!user?.isAnonymous || !validId(profile.id) || !navigator.onLine) throw new Error('Invalid link');
+  const link = { owner, child: child ?? code, profile: profile.id };
+  const batch = writeBatch(db);
+  const binding = { profile: profile.id, device: user.uid, name: profile.name, linkedAt: serverTimestamp() };
+  if (child) batch.set(deviceRef(link, user.uid), { ...binding, code });
+  else batch.set(childRef(link), binding);
+  batch.delete(doc(db, 'tickets', code));
+  await batch.commit();
+  return child ? { ...link, source: user.uid } : link;
+}
+
+export const revokeDevice = (link: LinkedDevice) => updateDoc(deviceRef(link, link.source), { device: '' });
+
+export function watchDevices(link: Link, next: (devices: LinkedDevice[]) => void, fail: Fail) {
+  return onSnapshot(collection(childRef(link), 'devices'), { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+    next(snap.docs.map(row => {
+      const { profile, name, code, linkedAt, device } = row.data();
+      return { ...link, source: row.id, profile, name, code, at: linkedAt.toMillis(), connected: !!device };
+    }).sort((a, b) => a.at - b.at));
+  }, fail);
+}
+
+function watchSource(link: Link, next: (report: Report | null, at: number) => void, fail: () => void) {
   return onSnapshot(itemsRef(link), { includeMetadataChanges: true }, snap => {
-    if (snap.metadata.fromCache) return;
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
     try {
       const items = new Map<string, string>();
       let at = 0;
@@ -139,6 +170,50 @@ export function watchReport(link: Link, next: (report: Report | null, at: number
       next(readReport(items, link.profile), at);
     } catch { fail(); }
   }, fail);
+}
+
+// One source per installation. Keep old work after revocation. On a child
+// device its own live, unsent work comes directly from the local store.
+export function watchReport(child: Child, next: (report: Report | null, at: number) => void, fail: Fail, local?: Link) {
+  if (!child.sync) return watchSource(child, next, fail);
+  const stops = new Map<string, () => void>();
+  const sources = new Map<string, { report: Report | null; at: number }>();
+  let order: Link[] = [];
+  const emit = () => {
+    const rows = order.map(link => sources.get(link.source ?? ''));
+    if (rows.some(row => !row)) return;
+    const reports = rows.flatMap(row => row?.report ? [row.report] : []);
+    const profile = sources.get('')?.report?.profile ?? { id: child.profile, name: child.name, createdAt: child.at };
+    next(combineReports(profile, reports), Math.max(0, ...rows.map(row => row?.at ?? 0)));
+  };
+  const stop = watchDevices(child, devices => {
+    if (local?.source && !devices.some(d => d.source === local.source && d.connected)) return fail();
+    order = [child, ...devices].filter(d => !local || local.source !== d.source);
+    for (const link of order) {
+      const key = link.source ?? '';
+      if (stops.has(key)) continue;
+      stops.set(key, watchSource(link, (report, at) => {
+        sources.set(key, { report, at });
+        emit();
+      }, fail));
+    }
+    emit();
+  }, fail);
+  return () => { stop(); stops.forEach(unsubscribe => unsubscribe()); };
+}
+
+export function watchAccount(link: Link, next: (report: Report | null) => void, fail: Fail) {
+  let stop: (() => void) | undefined;
+  const unsubscribe = onSnapshot(childRef(link), { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || stop) return;
+    const data = snap.data();
+    if (!data?.device || (!link.source && data.profile !== link.profile)) return fail();
+    if (!data.sync) return next(null);
+    const child = { owner: link.owner, child: link.child, profile: data.profile, name: data.name,
+      at: data.linkedAt.toMillis(), connected: true, sync: true };
+    stop = watchReport(child, next, fail, link);
+  }, fail);
+  return () => { unsubscribe(); stop?.(); };
 }
 
 async function digest(json: string) {
@@ -153,7 +228,10 @@ export async function publish(data: StoreData, link: Link, active: () => boolean
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user?.isAnonymous) throw new Error('Link lost');
-  const items = reportItems(data, link.profile);
+  if (link.source && link.source !== user.uid) throw new Error('Device changed');
+  const child = link.child === 'legacy' ? null : (await getDocFromServer(childRef(link))).data();
+  if (child && !link.source && child.profile !== link.profile) throw new Error('Profile changed');
+  const items = reportItems(data, link.profile, child?.sync === true);
   const receiptKey = receipts(link);
   let sent = new Map<string, string>();
   try { sent = new Map(JSON.parse(localStorage.getItem(receiptKey) ?? '[]')); } catch { /* resend */ }

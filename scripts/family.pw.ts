@@ -1,7 +1,7 @@
 // Run against a local Vite dev server with VITE_FAMILY_DEMO=true and the two emulators.
 import { createServer, get } from 'node:http';
 import { test, expect, type Page } from '@playwright/test';
-import { createProfile, finish, savedData } from '../e2e/app';
+import { createProfile, finish, savedData, card } from '../e2e/app';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).first();
 const fit = async (phone: Page) => expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -23,14 +23,15 @@ async function pair(page: Page, phone: Page, name: string) {
     await expect(page.getByRole('link', { name: /#parent/ })).toBeVisible();
     await expect(page.getByText('Copy family link')).toBeVisible();
   }
-  await button(page, 'Pair this iPad').tap();
+  await button(page, 'Enter child code').tap();
   await button(phone, 'Add child').click();
   const code = await phone.locator('.family-code').innerText();
   await fit(phone);
   await page.getByLabel('Pairing code').fill('ABCD EFGH JKLM NPQR');
-  await button(page, 'Pair and share').tap();
+  await button(page, 'Continue').tap();
   await expect(page.getByRole('alert')).toBeVisible();
   await page.getByLabel('Pairing code').fill(code);
+  await button(page, 'Continue').tap();
   await button(page, 'Pair and share').tap();
   await expect(page.getByText('Submitted results synced')).toBeVisible();
   await expect(phone.getByText('Parent report · ' + name)).toBeVisible();
@@ -194,4 +195,86 @@ test('a linked v4 tablet and parent keep their work when both upgrade', async ({
     server.closeAllConnections();
     await phone.close();
   }
+});
+
+test('one child signs in on an old profile and a clean device without losing either history', async ({ page, browser }) => {
+  test.setTimeout(90000);
+  const mac = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 800 } });
+  const phone = await browser.newPage({ viewport: { width: 360, height: 780 } });
+  const clean = await browser.newPage();
+  const click = (name: string) => button(phone, name).click();
+  async function practise(device: Page) {
+    await device.getByRole('button', { name: /Daily 10/ }).tap();
+    await finish(device, 0, 10);
+    await button(device, 'See the report').click();
+  }
+  async function signIn(device: Page, existing: boolean) {
+    await click('Link another device');
+    await click('Create sign-in code');
+    const code = await phone.locator('.family-code').innerText();
+    await fit(phone);
+    await button(device, 'Family Hub').click();
+    await button(device, 'Enter child code').click();
+    await device.getByLabel('Pairing code').fill(code);
+    await button(device, 'Continue').click();
+    await expect(device.getByText(existing ? 'Gamze → Mert' : 'Sign in as Mert', { exact: true })).toBeVisible();
+    await expect(phone.locator('.family-code')).toHaveCount(1);
+    await button(device, existing ? 'Sign in and combine' : 'Sign in').click();
+    await expect(device.getByText('Submitted results synced')).toBeVisible();
+    await expect(phone.locator('.family-code')).toHaveCount(0);
+    await button(device, 'Back to practice').click();
+    await expect(device.getByRole('heading', { name: 'Hi, Mert' })).toBeVisible();
+    await button(device, 'My progress').click();
+  }
+  const results = (device: Page, n: number) => expect(device.getByText('All linked devices · ' + n + ' results')).toBeVisible();
+  await createProfile(mac, 'Gamze');
+  await practise(mac);
+  await expect.poll(async () => (await savedData(mac))?.attempts[0]?.completedAt).toBeTruthy();
+  const old = await savedData(mac);
+  await mac.reload();
+  await createProfile(page, 'Mert');
+  await practise(page);
+  await login(phone, 'devices' + Date.now() + '@example.com');
+  await pair(page, phone, 'Mert');
+  await button(page, 'Back to practice').click();
+  await button(page, 'My progress').click();
+  await signIn(mac, true);
+  await results(page, 2);
+  await results(mac, 2);
+  await expect(phone.locator('.family-picker button')).toHaveCount(1);
+  await expect(phone.locator('.parent-row')).toHaveCount(2);
+  await expect.poll(async () => (await savedData(mac))?.profiles[0].name).toBe('Mert');
+  expect((await savedData(mac))?.attempts).toEqual(old?.attempts);
+  expect((await savedData(page))?.attempts).toHaveLength(1);
+  await page.reload();
+  await mac.reload();
+  for (const device of [page, mac]) {
+    await button(device, 'My progress').click();
+    await results(device, 2);
+  }
+  await clean.goto('./');
+  await signIn(clean, false);
+  await results(clean, 2);
+  await button(clean, 'Open the answers').click();
+  await expect(clean.locator('.result-hero')).toBeVisible();
+  await button(clean, 'Back to report').click();
+  await mac.context().setOffline(true);
+  await button(mac, 'Home').click();
+  await button(mac, 'Try a paper').click();
+  await mac.getByRole('group', { name: 'Paper type' }).getByRole('button', { name: 'Arithmetic', exact: true }).click();
+  await card(mac, 'Paper 1: Arithmetic').getByRole('button', { name: 'New daily paper' }).click();
+  await finish(mac, 0, 8);
+  await button(mac, 'See the report').click();
+  await expect(phone.locator('.parent-row')).toHaveCount(2);
+  await mac.context().setOffline(false);
+  await results(page, 3);
+  await results(clean, 3);
+  await expect(phone.locator('.parent-row')).toHaveCount(3);
+  await click('Unlink device');
+  await click('Revoke access');
+  await expect(mac.getByText(/Sync paused/)).toBeVisible({ timeout: 12000 });
+  await results(page, 3);
+  await expect(phone.locator('.parent-row')).toHaveCount(3);
+  await fit(phone);
+  await Promise.all([mac.close(), phone.close(), clean.close()]);
 });

@@ -68,9 +68,11 @@ export default function App() {
 }
 
 function Main({ data, update, saveFailed }: { data: StoreData; update: Update; saveFailed: boolean }) {
-  const profile = data.profiles.find((p) => p.id === data.currentProfileId);
-  const [screen, setScreen] = useState<Screen>(() => location.hash === '#parent' ? { name: 'phone' } : { name: profile ? 'home' : 'profiles' });
+  const local = data.profiles.find((p) => p.id === data.currentProfileId);
+  const [screen, setScreen] = useState<Screen>(() => location.hash === '#parent' ? { name: 'phone' } : { name: local ? 'home' : 'profiles' });
   const sharing = useSharing(data, screen.name === 'test');
+  const { view, account } = sharing;
+  const profile = view.profiles.find(p => p.id === data.currentProfileId);
   const openPhone = () => {
     history.replaceState(null, '', location.pathname + location.search + '#parent');
     setScreen({ name: 'phone' });
@@ -124,7 +126,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   const begin = (request: StartRequest) => {
     if (!profile) return;
     const now = Date.now();
-    const attempt = makePaper(profile.id, data.attempts.filter((a) => a.profileId === profile.id), request, now);
+    const attempt = makePaper(profile.id, view.attempts.filter((a) => a.profileId === profile.id), request, now);
     if (!attempt) {
       setNotice({ text: 'There are not enough questions for that yet. Try another topic or level.', on: screen });
       return;
@@ -135,19 +137,25 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
 
   const backup = () => JSON.stringify(data);
 
+  const device = (open?: () => void) => <Device key={local?.id ?? 'new'} profile={local} sharing={sharing} open={open}
+    count={data.attempts.filter(a => a.profileId === local?.id && a.markedAt.some(t => t != null)).length
+      + (data.schoolTests ?? []).filter(t => t.profileId === local?.id).length}
+    onConnect={p => update(d => local ? renameProfile(d, p.id, p.name) : addProfile(d, p.name, p.createdAt, p.id))} />;
+
   let body;
   if (screen.name === 'phone') {
     body = <Suspense fallback={<p role="status">Opening parent report…</p>}>
-      <ParentPhone close={() => {
+      <ParentPhone linked={!!sharing.devices.length} close={() => {
         if (location.hash === '#parent') history.replaceState(null, '', location.pathname + location.search);
         setScreen(profile ? { name: 'home' } : { name: 'profiles' });
       }}>
-        {profile && <Device profile={profile} sharing={sharing} />}
+        {device()}
       </ParentPhone>
     </Suspense>;
   } else if (!profile || screen.name === 'profiles') {
     body = (
       <ProfilesScreen
+        linked={sharing.devices.map(d => d.profile)}
         data={data}
         onSelect={(id) => {
           update((d) => selectProfile(d, id));
@@ -179,18 +187,20 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
       />
     ) : null;
   } else if (screen.name === 'result') {
-    const attempt = findAttempt(data, screen.attemptId);
+    const attempt = findAttempt(view, screen.attemptId);
+    const editable = findAttempt(data, screen.attemptId)?.profileId === profile.id;
+    const backToReport = () => setScreen(screen.fromParent ? { name: 'parent' } : { name: 'report' });
     body = attempt ? (
       <ResultScreen
         attempt={attempt}
         at={screen.at}
         justFinished={screen.justFinished === true}
-        onHome={goHome}
-        onReport={() => setScreen(screen.fromParent ? { name: 'parent' } : { name: 'report' })}
+        onHome={editable ? goHome : backToReport}
+        onReport={backToReport}
         fromParent={screen.fromParent}
-        onContinue={() => openTest(attempt)}
-        onSelfMark={(index, marks) => editAttempt(attempt.id)((a) => setSelfMark(a, index, marks))}
-        onAccept={(index, accepted) => editAttempt(attempt.id)((a) => setAccepted(a, index, accepted))}
+        onContinue={editable ? () => openTest(attempt) : undefined}
+        onSelfMark={editable ? (index, marks) => editAttempt(attempt.id)((a) => setSelfMark(a, index, marks)) : undefined}
+        onAccept={editable ? (index, accepted) => editAttempt(attempt.id)((a) => setAccepted(a, index, accepted)) : undefined}
         onPractise={startPaper}
       />
     ) : null;
@@ -198,7 +208,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     body = (
       <ParentScreen
         profile={profile}
-        attempts={data.attempts.filter((a) => a.profileId === profile.id)}
+        attempts={view.attempts.filter((a) => a.profileId === profile.id)}
         onBack={() => setScreen({ name: 'report' })}
         onOpen={(attemptId, at, reviewIndex) => setScreen({ name: 'result', attemptId, at, reviewIndex, fromParent: true })}
         onSave={(targets) => update((d) => ({
@@ -206,13 +216,15 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
           profiles: d.profiles.map((p) => p.id === profile.id ? { ...p, targets, targetsUpdatedAt: Date.now() } : p),
         }))}
       >
-        <Device profile={profile} sharing={sharing} open={openPhone} />
+        {device(openPhone)}
       </ParentScreen>
     );
   } else if (screen.name === 'report') {
     body = (
       <ReportScreen
-        data={data}
+        data={view}
+        localTests={data.schoolTests ?? []}
+        sync={account?.failed ? 'Sync paused · showing local results' : account?.report ? 'All linked devices' : undefined}
         profile={profile}
         onBack={goHome}
         onPractise={startPaper}
@@ -231,7 +243,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   } else {
     body = (
       <HomeScreen
-        data={data}
+        data={view}
         profile={profile}
         onStart={startPaper}
         onContinue={(attemptId) => {
