@@ -72,8 +72,42 @@ SATs-style practice for Year 6, maths and English, as an offline web app made fo
   English or both.
 - **School tests.** A grown-up can type in the marks from a mock test at school (each paper, and the
   scaled scores); the report shows them beside the practice, against the expected standard.
-- **Private.** Everything happens on the device; results stay in the browser's storage
-  (IndexedDB). Settings has backup and restore.
+- **Local by default.** Practice and backups use the existing IndexedDB and localStorage store.
+  Family sync is optional and does not replace backups.
+
+## Family Hub (v5.1)
+
+1. Open [Family Hub](https://zaferdace.github.io/ks2-sats-maths/#parent) on a phone and sign
+   in with your Google account. The Family Hub button in the app also shows a phone QR code.
+2. Choose **Add child**. In the existing iPad installation select or create a separate profile
+   for that child, then open **Family Hub → Enter child code** and enter the private code within
+   ten minutes. Only use codes you generated yourself. Repeat for siblings on the same iPad
+   or different devices. An existing v4 pairing keeps its original link and storage.
+3. For another device for the **same** v5 child, select that child on the owner's phone.
+   Choose **Link another device → Create sign-in code**. On the other device, use the
+   browser and profile that hold the old results. On a clean device skip creating a profile.
+   Open **Family Hub → Enter child code**, check the names and confirm. This keeps the local
+   ID and renames the local profile to the child's name. Only do this if all its work belongs
+   to that child. Anyone who can open that profile can see the combined history.
+4. Under **Manage parent access** confirm the other parent's exact Google email. That account
+   can read all past and future reports in the family. No email is sent. The second parent
+   signs in independently and selects **Shared by**. Only the owner manages sharing and can
+   remove access. Do not leave a parent account signed in on a shared device.
+
+Reports contain the profile name, targets, submitted papers, answers and timings. Multi-device
+sync includes school tests entered manually. Draft answers and unfinished sessions stay local.
+Online, My progress and parent reports combine results by paper ID. Edit a paper on the original
+device. Offline practice and backup use local data only. Reopen online to catch up.
+**Stop sharing** stops uploads here. The owner can use **Unlink device** for one additional
+device or **Disconnect this profile** for all devices. Previously synced results are retained. The Firebase
+project administrator can access stored data. Use a nickname and keep local backups.
+
+The Firestore rules use an example email for the original v4 owner in tests. The private console
+keeps the actual address. Do not replace the live v4 address with the example. Test on the local
+Auth and Firestore emulators for `demo-sats-family` on ports 18999 and 18888 with these example rules.
+Run `FAMILY_TEST_PORT=18888 node scripts/family-rules.cjs`, then `VITE_FAMILY_DEMO=true npm run dev -- --port 5191`
+and `npx playwright test -c scripts/family.config.ts`. For the upgrade test, serve v4 with the same
+demo flag on port 5192 and set `TEST_V4=1` for Playwright.
 
 ## Install on an iPad
 
@@ -126,3 +160,9 @@ nothing when left blank.
 Every push to `main` lints, runs the tests, builds the app, runs the browser smoke tests
 (`e2e/`) on that build and only then publishes it to GitHub Pages
 (`.github/workflows/deploy.yml`). The design notes are in `docs/superpowers/specs/`.
+
+## SATs Studio releases
+
+The original live app is tagged `v1`. The SATs Studio release is developed on `feat/sats-studio-v2`. Both releases use the same Pages address, PWA scope and local data schema.
+
+To publish a saved version, open **Actions → Deploy to GitHub Pages → Run workflow**, select the branch **feat/sats-studio-v2**, then choose **v1** or **v2** under **Version to publish**. The workflow checks out that tag, runs the release tests and deploys it to the existing address. Choose **current** to deploy the head of the selected branch. A push to **main** also deploys that branch. Reopen the online app to pick up the service worker update.

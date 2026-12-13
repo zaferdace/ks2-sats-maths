@@ -1,0 +1,222 @@
+rules_version = '2';
+// V5 tickets: single-use random codes with owner UID and server issue time.
+// Under each home (Google UID), viewers are private email grants. Children
+// use the redeemed code, a fixed local profile, name, device UID and link time.
+// V5.1: an owner can enable sync:true on an active child and issue a ticket
+// with a child ID and that child's fixed display name for confirmation.
+// Redeeming it creates devices/{anonymous UID}
+// under that child, with its own fixed local profile/name, device UID, server
+// link time and spent code. Each source writes only its own items subcollection.
+// Revocation clears device to ''. Keep the old reports but stop further access.
+// V5 report items also bind their JSON to that profile. V4 records stay in place.
+// /family/legacy binds the active V4 profile to its verified owner UID.
+// /family/access has exactly one state: revoked (empty device and profile),
+// invited (also a 16-character code and server issuedAt), or paired
+// (anonymous device UID, local profile ID and consumed proof string).
+// /reports/{profileId}/items/{profile or a-<attemptId>} contains only a
+// bounded JSON string validated by the app and a server updatedAt timestamp.
+// Use the verified owner's address in the private console copy only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function provider(name) {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == name;
+    }
+    function owner() {
+      return provider('google.com') && request.auth.token.email_verified == true
+        && request.auth.token.email == 'owner@example.com';
+    }
+    function exact(data, keys) {
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+    function validId(id) {
+      return id is string && id.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+    function validReset(data) {
+      return data.device == '' && data.profile == '' && (
+        exact(data, ['device', 'profile']) ||
+        (exact(data, ['device', 'profile', 'code', 'issuedAt'])
+          && data.code is string && data.code.matches('^[A-Z2-9]{16}$')
+          && data.issuedAt == request.time));
+    }
+    function validClaim(data, old) {
+      return exact(old, ['device', 'profile', 'code', 'issuedAt'])
+        && old.device == '' && old.profile == ''
+        && old.issuedAt <= request.time && request.time < old.issuedAt + duration.value(10, 'm')
+        && exact(data, ['device', 'profile', 'proof'])
+        && data.device == request.auth.uid && validId(data.profile)
+        && data.proof is string && data.proof.matches('^[A-Z2-9]{16}$')
+        && data.proof == old.code;
+    }
+    match /family/access {
+      allow get: if owner();
+      allow create: if owner() && validReset(request.resource.data);
+      allow update: if (owner() && validReset(request.resource.data))
+        || (provider('anonymous') && validClaim(request.resource.data, resource.data));
+    }
+    function paired(profileId) {
+      let access = getAfter(/databases/$(database)/documents/family/access).data;
+      return access.device == request.auth.uid && access.profile == profileId;
+    }
+    function itemBody(id, data) {
+      return (id == 'profile' || id.matches('^a-[A-Za-z0-9_-]{1,128}$'))
+        && data.json is string && data.json.size() > 0 && data.json.size() <= 900000
+        && data.updatedAt == request.time;
+    }
+    match /reports/{profileId}/items/{itemId} {
+      allow read: if validId(profileId) && (owner() || legacyRead(profileId));
+      allow create, update: if provider('anonymous') && validId(profileId)
+        && paired(profileId) && exact(request.resource.data, ['json', 'updatedAt'])
+        && itemBody(itemId, request.resource.data);
+    }
+    function google() {
+      return provider('google.com') && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+    function owns(home) {
+      return google() && request.auth.uid == home;
+    }
+    function viewer(home) {
+      return google() && (request.auth.uid == home ||
+        exists(/databases/$(database)/documents/homes/$(home)/viewers/$(request.auth.token.email.lower())));
+    }
+    function validGrant(home, address, d, mirror) {
+      return owns(home) && exact(d, ['owner','email','from'])
+        && d.owner == home && d.from == request.auth.token.email
+        && d.email == address && address != d.from.lower() && address.size() <= 254
+        && address.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')
+        && getAfter(mirror).data == d;
+    }
+    // Identical grant copies are created and removed in one batch.
+    match /homes/{home}/viewers/{address} {
+      function inbox() {
+        return /databases/$(database)/documents/inboxes/$(address)/homes/$(home);
+      }
+      allow read: if owns(home);
+      allow create: if validGrant(home, address, request.resource.data, inbox());
+      allow delete: if owns(home) && !existsAfter(inbox());
+    }
+    match /inboxes/{address}/homes/{home} {
+      function grant() {
+        return /databases/$(database)/documents/homes/$(home)/viewers/$(address);
+      }
+      allow read: if google() && request.auth.token.email.lower() == address;
+      allow create: if validGrant(home, address, request.resource.data, grant());
+      allow delete: if owns(home) && !existsAfter(grant());
+    }
+    function active(t) {
+      return t.issuedAt <= request.time && request.time < t.issuedAt + duration.value(10, 'm');
+    }
+    function syncEnabled(child) {
+      return child.device != '' && child.get('sync', false) == true;
+    }
+    function validCode(code) {
+      return code is string && code.matches('^[A-Z2-9]{16}$');
+    }
+    function validDeviceTicket(t) {
+      let child = getAfter(/databases/$(database)/documents/homes/$(t.owner)/children/$(t.child)).data;
+      return syncEnabled(child) && t.name == child.name;
+    }
+    function validTicket(code, t) {
+      return owns(t.owner) && validCode(code) && t.issuedAt == request.time
+        && !exists(/databases/$(database)/documents/homes/$(t.owner)/children/$(code))
+        && (exact(t, ['owner','issuedAt']) ||
+          (exact(t, ['owner','issuedAt','child','name']) && validCode(t.child) && validDeviceTicket(t)));
+    }
+    function redeemed(home, code) {
+      let child = /databases/$(database)/documents/homes/$(home)/children/$(code);
+      return !exists(child) && getAfter(child).data.device == request.auth.uid;
+    }
+    function redeemedDevice(t, code) {
+      let path = /databases/$(database)/documents/homes/$(t.owner)/children/$(t.child)/devices/$(request.auth.uid);
+      return !exists(path) && getAfter(path).data.code == code;
+    }
+    match /tickets/{code} {
+      allow create: if validTicket(code, request.resource.data);
+      allow get: if owns(resource.data.owner) || (provider('anonymous') && active(resource.data));
+      allow delete: if owns(resource.data.owner) ||
+        (provider('anonymous') && active(resource.data) &&
+          ('child' in resource.data ? redeemedDevice(resource.data, code) : redeemed(resource.data.owner, code)));
+    }
+    function validLink(d) {
+      return validId(d.profile) && d.device == request.auth.uid
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+        && d.linkedAt == request.time;
+    }
+    function consumes(home, code, target) {
+      let ticket = /databases/$(database)/documents/tickets/$(code);
+      let t = get(ticket).data;
+      return t.owner == home && t.get('child', '') == target && active(t) && !existsAfter(ticket);
+    }
+    function validChild(home, code, d) {
+      return exact(d, ['profile','device','name','linkedAt']) && validLink(d)
+        && validCode(code) && consumes(home, code, '');
+    }
+    function validDevice(home, code, uid, d) {
+      let child = get(/databases/$(database)/documents/homes/$(home)/children/$(code)).data;
+      return exact(d, ['profile','device','name','linkedAt','code']) && validLink(d)
+        && uid == request.auth.uid && uid != child.device && syncEnabled(child)
+        && validCode(d.code) && consumes(home, d.code, code);
+    }
+    function validSync(d) {
+      return syncEnabled(d) && d.diff(resource.data).affectedKeys().hasOnly(['sync']);
+    }
+    function validDisconnect(d) {
+      return d.device == '' && d.diff(resource.data).affectedKeys().hasOnly(['device']);
+    }
+    function validReport(source, item, d) {
+      return exact(d, ['profile','json','updatedAt']) && itemBody(item, d)
+        && source.device == request.auth.uid && source.profile == d.profile;
+    }
+    match /homes/{home}/children/{code} {
+      function childPath() {
+        return /databases/$(database)/documents/homes/$(home)/children/$(code);
+      }
+      function devicePath(uid) {
+        return /databases/$(database)/documents/homes/$(home)/children/$(code)/devices/$(uid);
+      }
+      function linked(child) {
+        return child.device == request.auth.uid || (syncEnabled(child)
+          && get(devicePath(request.auth.uid)).data.device == request.auth.uid);
+      }
+      function canReadResults() {
+        return viewer(home) || (provider('anonymous') && syncEnabled(get(childPath()).data)
+          && linked(get(childPath()).data));
+      }
+      allow read: if viewer(home);
+      // Existing primary devices can detect opt-in without listing siblings.
+      allow get: if provider('anonymous') && linked(resource.data);
+      allow create: if provider('anonymous') && validChild(home, code, request.resource.data);
+      allow update: if owns(home) && (validDisconnect(request.resource.data) || validSync(request.resource.data));
+      match /items/{item} {
+        allow read: if canReadResults();
+        allow create, update: if provider('anonymous')
+          && validReport(getAfter(childPath()).data, item, request.resource.data);
+      }
+      match /devices/{uid} {
+        allow read: if canReadResults();
+        allow create: if provider('anonymous') && validDevice(home, code, uid, request.resource.data);
+        allow update: if owns(home) && validDisconnect(request.resource.data);
+        match /items/{item} {
+          allow read: if canReadResults();
+          allow create, update: if provider('anonymous') && uid == request.auth.uid
+            && syncEnabled(getAfter(childPath()).data)
+            && validReport(getAfter(devicePath(uid)).data, item, request.resource.data);
+        }
+      }
+    }
+    function current(profile) {
+      return validId(profile) && get(/databases/$(database)/documents/family/access).data.profile == profile;
+    }
+    function validLegacy(d) {
+      return exact(d, ['owner','profile']) && d.owner == request.auth.uid && current(d.profile);
+    }
+    function legacyRead(profile) {
+      let link = get(/databases/$(database)/documents/family/legacy).data;
+      return link.profile == profile && current(profile) && viewer(link.owner);
+    }
+    match /family/legacy {
+      allow get: if owner() || (current(resource.data.profile) && viewer(resource.data.owner));
+      allow create, update: if owner() && validLegacy(request.resource.data);
+    }
+  }
+}

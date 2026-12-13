@@ -36,7 +36,7 @@ describe('SATs estimate', () => {
     const both = readiness([arithmetic('a', 40, 100), reasoning]).find((r) => r.id === 'maths')!;
     // All of Paper 1 right (40 of 40 scaled) and nothing in Papers 2 and 3.
     expect(both.raw).toBe(40);
-    expect(both.expected).toBe(58);
+    expect(both.expected).toBe(56);
     expect(both.max).toBe(110);
   });
 

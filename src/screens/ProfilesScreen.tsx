@@ -1,10 +1,11 @@
-import { ArchiveRestore, GraduationCap, Pencil, UserPlus, Users } from 'lucide-react';
+import { ArchiveRestore, Pencil, UserPlus, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { StoreData } from '../store/model';
 import { RestoreBackup } from '../ui/RestoreBackup';
 
 interface Props {
   data: StoreData;
+  linked: string[];
   onSelect: (id: string) => void;
   onCreate: (name: string) => void;
   onRename: (id: string, name: string) => void;
@@ -19,7 +20,7 @@ const NAME_MAX = 24;
 /** Avatar colours, in profile order, so two children never share one. */
 const AVATAR = ['#256abf', '#7c3aed', '#16a34a', '#ea580c', '#db2777', '#0891b2'];
 
-export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, onRestore }: Props) {
+export function ProfilesScreen({ data, linked, onSelect, onCreate, onRename, onRemove, onRestore }: Props) {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
@@ -32,15 +33,13 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
   const papers = (id: string) => data.attempts.filter((a) => a.profileId === id).length;
 
   return (
-    <div className="page narrow">
+    <div className="page profiles-page">
       <header className="brand">
-        <div className="brand-mark shadow-[0_4px_0_var(--color-brand-dark)]" aria-hidden="true">
-          <GraduationCap className="size-9" />
-        </div>
         <div>
-          <h1 className="font-black">KS2 SATs</h1>
+          <h1 className="font-black">Who’s practising?</h1>
           <p className="muted">Maths and English practice papers, a little every day</p>
         </div>
+        <img src={`${import.meta.env.BASE_URL}art/pencil-boat.webp`} alt="" />
       </header>
 
       {data.profiles.length > 0 && (
@@ -48,7 +47,7 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
           <div className="row">
             <h2 className="grow flex items-center gap-2">
               <Users className="size-6 text-brand" aria-hidden />
-              Who is practising?
+              Choose your profile
             </h2>
             <button type="button" className="btn btn-ghost" onClick={() => setEditing(!editing)} aria-pressed={editing}>
               {!editing && <Pencil aria-hidden />}
@@ -72,7 +71,7 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
                       onBlur={() => value.trim() && value.trim() !== p.name && onRename(p.id, value.trim())}
                     />
                     <span className="muted small">{count === 1 ? '1 paper' : `${count} papers`}</span>
-                    {count === 0 && !(data.schoolTests ?? []).some((t) => t.profileId === p.id) && (
+                    {!linked.includes(p.id) && count === 0 && !(data.schoolTests ?? []).some((t) => t.profileId === p.id) && (
                       <button type="button" className="btn" onClick={() => onRemove(p.id)}>
                         Remove
                       </button>
@@ -103,7 +102,7 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
                     <span className="min-w-0" aria-hidden="true">
                       <span className="block truncate text-xl font-extrabold text-ink">{p.name}</span>
                       <span className="block text-sm font-semibold text-muted">
-                        {count === 0 ? 'No papers yet' : count === 1 ? '1 paper' : `${count} papers`}
+                        {linked.includes(p.id) ? 'Family sync' : count === 0 ? 'No papers yet' : count === 1 ? '1 paper' : `${count} papers`}
                       </span>
                     </span>
                   </button>
@@ -136,7 +135,7 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
             Start
           </button>
         </form>
-        <p className="muted small">No password needed. Everything is saved on this iPad only.</p>
+        <p className="muted small">No password needed. Saved on this device. Family sync is optional.</p>
       </section>
 
       <section className="card">

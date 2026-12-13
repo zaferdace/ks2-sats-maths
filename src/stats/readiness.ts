@@ -1,4 +1,5 @@
 // How recent full papers would add up in the real tests, against the expected standard.
+import { textsOf } from '../ui/labels';
 import { STANDARD } from '../gen/exam';
 import type { PaperKind } from '../gen/types';
 import { scoreOf, type Attempt } from '../store/model';
@@ -15,16 +16,21 @@ export interface Share {
 export function recentShare(attempts: Attempt[], paper: PaperKind, count = RECENT_PAPERS): Share | null {
   const done = attempts
     .filter((a) => a.paper === paper && a.mode !== 'practice' && a.completedAt !== null)
-    .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))
-    .slice(0, count);
+    .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0));
   let score = 0;
   let total = 0;
+  let papers = 0;
   for (const a of done) {
+    if (papers >= count) break;
+    if (paper === 'reading' && textsOf(a).length < 3) continue;
+    if (paper === 'spelling' && a.questions.length < 20) continue;
     const s = scoreOf(a);
+    if (s.pending || !s.total) continue;
     score += s.score;
     total += s.total;
+    papers++;
   }
-  return total ? { share: score / total, papers: done.length } : null;
+  return total ? { share: score / total, papers } : null;
 }
 
 export interface Estimate {
@@ -60,14 +66,14 @@ export function readiness(attempts: Attempt[]): Estimate[] {
       label: 'Reading',
       raw: reading ? Math.round(50 * reading.share) : null,
       ...STANDARD.reading,
-      missing: need(reading, 'a reading text'),
+      missing: need(reading, 'a three-text reading paper'),
     },
     {
       id: 'gps',
       label: 'Grammar, punctuation & spelling',
       raw: both(gps, spelling, (g, s) => 50 * g + 20 * s),
       ...STANDARD.gps,
-      missing: [...need(gps, 'a grammar paper'), ...need(spelling, 'a spelling test')],
+      missing: [...need(gps, 'a grammar paper'), ...need(spelling, 'a 20-word spelling test')],
     },
   ];
 }

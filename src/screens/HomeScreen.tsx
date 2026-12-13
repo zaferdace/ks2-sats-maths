@@ -1,28 +1,18 @@
 import {
   GraduationCap,
-  ArrowRight,
   BookOpen,
-  BookOpenText,
+  ArrowRight,
   Calculator,
   CalendarDays,
   ChartColumn,
-  Check,
   ChevronRight,
   FileText,
   Flame,
-  Library,
-  Lightbulb,
+  ArrowLeft,
   ListChecks,
-  PenLine,
-  Settings,
   Shapes,
-  SpellCheck,
   Target,
-  Timer,
   Trophy,
-  Users,
-  Zap,
-  type LucideIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '../components/ui/badge';
@@ -30,7 +20,9 @@ import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
 import { Stat } from '../components/ui/stat';
 import { cn } from '../lib/utils';
-import { isBlank } from '../answer/answer';
+import { PaperPicker, Progress } from './PaperPicker';
+import { levelOf, percent, scoreTone } from '../report/levels';
+import { DailyPractice } from './DailyPractice';
 import { GPS_ITEMS, READING_TEXTS, SPELLING_WORDS } from '../english/bank';
 import { ENGLISH_TYPES } from '../english/catalog';
 import { englishHistory } from '../english/history';
@@ -42,14 +34,9 @@ import { daysToSats } from '../gen/exam';
 import { ALL_TYPES, LEVEL_NAME, PAPER_NAME } from '../gen/catalog';
 import { SUBJECT_OF, TOPICS, type LevelChoice, type PaperKind, type Subject } from '../gen/types';
 import {
-  activeAttempt,
   activePractice,
   findAttempt,
   openSession,
-  perDay,
-  replacedBy,
-  scoreOf,
-  type Attempt,
   type Profile,
   type StartRequest,
   type StoreData,
@@ -70,15 +57,17 @@ import {
 } from './practiceRequests';
 import { formatDateTime } from '../ui/time';
 
+export type HomePanel = 'today' | 'papers' | 'topics';
+
 interface Props {
+  panel: HomePanel;
+  onPanel: (panel: HomePanel) => void;
   data: StoreData;
   profile: Profile;
   onStart: (request: StartRequest) => void;
   onContinue: (attemptId: string) => void;
   onOpenResult: (attemptId: string, at: number) => void;
   onReport: () => void;
-  onSettings: () => void;
-  onSwitchProfile: () => void;
   /** Opens a grammar topic's explanation and practice (English). */
   onTopic: (id: GrammarTopicId) => void;
   /** Opens a reasoning topic's explanation and practice (maths). */
@@ -86,86 +75,6 @@ interface Props {
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-interface Option {
-  title: string;
-  about: string;
-  icon: LucideIcon;
-  request: Omit<StartRequest, 'level'>;
-}
-
-interface PaperCard {
-  paper: PaperKind;
-  title: string;
-  about: string;
-  icon: LucideIcon;
-  options: Option[];
-}
-
-const MATHS: PaperCard[] = [
-  {
-    paper: 'arithmetic',
-    icon: Calculator,
-    title: 'Paper 1: Arithmetic',
-    about: '40 questions, 44 marks: long multiplication and division are worth 2',
-    options: [
-      { title: 'New daily paper', icon: CalendarDays, about: '8 questions a day for 5 days', request: { paper: 'arithmetic', mode: 'daily' } },
-      { title: 'New full paper', icon: FileText, about: 'The whole paper in one go', request: { paper: 'arithmetic', mode: 'full' } },
-      {
-        title: 'Mock test',
-        icon: Timer,
-        about: 'Like the real paper: 36 questions, 40 marks, 30 minutes',
-        request: { paper: 'arithmetic', mode: 'full', mock: true },
-      },
-    ],
-  },
-  {
-    paper: 'reasoning',
-    icon: Lightbulb,
-    title: 'Papers 2 & 3: Reasoning',
-    about: '25 questions, 35 marks, about 40 minutes',
-    options: [
-      { title: 'New daily paper', icon: CalendarDays, about: '5 questions a day for 5 days', request: { paper: 'reasoning', mode: 'daily' } },
-      { title: 'New full paper', icon: FileText, about: 'The whole paper in one go', request: { paper: 'reasoning', mode: 'full' } },
-      { title: 'Mock test', icon: Timer, about: 'Timed like the real paper: 40 minutes', request: { paper: 'reasoning', mode: 'full', mock: true } },
-    ],
-  },
-];
-
-const ENGLISH: PaperCard[] = [
-  {
-    paper: 'gps',
-    icon: PenLine,
-    title: 'Grammar, punctuation & vocabulary',
-    about: 'Paper 1: 50 questions, 45 minutes',
-    options: [
-      { title: 'New daily paper', icon: CalendarDays, about: '10 questions a day for 5 days', request: { paper: 'gps', mode: 'daily' } },
-      { title: 'New full paper', icon: FileText, about: 'All 50 questions in one go', request: { paper: 'gps', mode: 'full' } },
-      { title: 'Mock test', icon: Timer, about: '50 questions in 45 minutes, easy to hard', request: { paper: 'gps', mode: 'full', mock: true } },
-    ],
-  },
-  {
-    paper: 'spelling',
-    icon: SpellCheck,
-    title: 'Spelling',
-    about: 'Paper 2: the iPad reads each word and a sentence. Turn the sound on.',
-    options: [
-      { title: 'Quick test', icon: Zap, about: '10 words', request: { paper: 'spelling', mode: 'full', size: 10 } },
-      { title: 'Full spelling test', icon: ListChecks, about: '20 words, like the real test', request: { paper: 'spelling', mode: 'full', size: 20 } },
-    ],
-  },
-  {
-    paper: 'reading',
-    icon: BookOpen,
-    title: 'Reading',
-    about: 'Read a text, then answer questions about it. The text stays on screen.',
-    options: [
-      { title: 'One text', icon: BookOpenText, about: 'A story, poem or information text', request: { paper: 'reading', mode: 'full', size: 1 } },
-      { title: 'Full reading paper', icon: Library, about: '3 texts, about 60 minutes', request: { paper: 'reading', mode: 'full', size: 3 } },
-      { title: 'Mock test', icon: Timer, about: '3 texts in 60 minutes, easy to hard', request: { paper: 'reading', mode: 'full', size: 3, mock: true } },
-    ],
-  },
-];
 
 const LEVELS: LevelChoice[] = [1, 2, 3, 'mixed'];
 
@@ -210,83 +119,22 @@ const PRACTICE: Record<Subject, PracticeGroup[]> = {
   ],
 };
 
-/** An unfinished paper, mock or practice: where it has got to, and a button to carry on. */
-function Progress({ attempt, onContinue }: { attempt: Attempt; onContinue: () => void }) {
-  const session = openSession(attempt);
-  if (!session) return null;
-  const size = perDay(attempt);
-  const questions = session.to - session.from;
-  const answered = Array.from({ length: questions }, (_, k) => session.from + k).filter((i) => !isBlank(attempt.answers[i])).length;
-  const label = session.day
-    ? answered
-      ? `Continue Day ${session.day} (${answered}/${questions} answered)`
-      : `Start Day ${session.day}`
-    : `Continue (${answered}/${questions} answered)`;
-  const title = sessionTitle(attempt, null);
-  return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-brand-soft p-4">
-      <div className="text-sm font-bold text-brand">
-        In progress · {title === 'Full paper' ? `paper ${attempt.paperCode}` : title}
-        {attempt.level !== undefined && ` · ${LEVEL_NAME[attempt.level]}`}
-      </div>
-      {attempt.mode === 'daily' && (
-        <ol className="m-0 grid list-none grid-cols-5 gap-2 p-0">
-          {Array.from({ length: DAYS }, (_, k) => {
-            const from = k * size;
-            const done = attempt.marks[from] !== null;
-            const current = session.day === k + 1;
-            const s = scoreOf(attempt, from, Math.min(from + size, attempt.questions.length));
-            return (
-              <li
-                key={k}
-                className={cn(
-                  'flex flex-col items-center gap-0.5 rounded-xl border-2 px-1 py-2 text-center',
-                  done ? 'border-transparent bg-good-soft text-good-ink' : current ? 'border-brand bg-card text-brand' : 'border-transparent bg-card/60 text-muted',
-                )}
-              >
-                <span className="text-xs font-bold tracking-wide uppercase">Day {k + 1}</span>
-                <span className="flex items-center gap-1 text-base font-extrabold">
-                  {done ? (
-                    <>
-                      <Check className="size-4" aria-hidden />
-                      {s.score}/{s.total}
-                    </>
-                  ) : current ? (
-                    'Next'
-                  ) : (
-                    '·'
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      <Button variant="primary" size="lg" onClick={onContinue}>
-        {label}
-        <ArrowRight aria-hidden />
-      </Button>
-    </div>
-  );
-}
-
-/** A small figure with an icon: the streak, this week's questions… */
 /** Score as a coloured pill: green 85%+, amber 70-84%, red below. */
 function ScorePill({ score, total }: { score: number; total: number }) {
-  const pct = total ? Math.round((score / total) * 100) : 0;
-  return <Badge tone={pct >= 85 ? 'good' : pct >= 70 ? 'warn' : 'bad'}>{pct}%</Badge>;
+  const pct = percent(score, total);
+  return <Badge tone={scoreTone(pct)}>{pct}%</Badge>;
 }
 
 export function HomeScreen(props: Props) {
   const { data, profile, onStart, onContinue, onOpenResult } = props;
-  const [confirm, setConfirm] = useState<StartRequest | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [subject, setSubject] = useState<Subject>(() => loadPref<Subject>(SUBJECT_KEY, 'maths', ['maths', 'english']));
   const [level, setLevel] = useState<LevelChoice>(englishLevel);
   const attempts = useMemo(() => data.attempts.filter((a) => a.profileId === profile.id), [data.attempts, profile.id]);
-  const sessions = collectSessions(attempts);
+  const sessions = useMemo(() => collectSessions(attempts), [attempts]);
+  const records = useMemo(() => collectRecords(attempts), [attempts]);
   const [now] = useState(() => Date.now());
-  const lastWeek = tally(collectRecords(attempts).filter((r) => r.at > now - WEEK_MS));
+  const lastWeek = tally(records.filter((r) => r.at > now - WEEK_MS));
   const streak = streakDays(sessions, now);
   const toGo = daysToSats(now);
   const history = useMemo(() => englishHistory(attempts), [attempts]);
@@ -305,18 +153,16 @@ export function HomeScreen(props: Props) {
     reading: { have: READING_TEXTS.length, note: `${textsRead} of ${READING_TEXTS.length} texts read` },
   };
 
-  const busy = (request: StartRequest) => replacedBy(data, profile.id, request.paper, request.mode, request.mock);
-  const start = (request: StartRequest) => (busy(request) ? setConfirm(request) : onStart(request));
   const practise = (request: Omit<StartRequest, 'level'>) => {
     setChoosing(false);
-    start(subject === 'english' ? { ...request, level } : request);
+    onStart(subject === 'english' ? { ...request, level } : request);
   };
 
   // Weakest question types of this subject (at least 3 answers, under 85%) that can be practised.
-  const subjectRecords = collectRecords(attempts).filter((r) => SUBJECT_OF[r.paper] === subject);
+  const subjectRecords = useMemo(() => records.filter((r) => SUBJECT_OF[r.paper] === subject), [records, subject]);
   const subjectTypes = ALL_TYPES.filter((t) => SUBJECT_OF[t.paper] === subject);
   const suggestions = weakest(byType(subjectRecords, subjectTypes))
-    .filter((row) => row.tally.correct / row.tally.total < 0.85)
+    .filter((row) => levelOf(row.tally) !== 'good')
     .flatMap((row) => {
       const request = practiceFor(row.typeId, row.label);
       return request ? [{ row, request }] : [];
@@ -333,44 +179,41 @@ export function HomeScreen(props: Props) {
     savePref(LEVEL_KEY, String(l));
   };
 
-  const cards = subject === 'maths' ? MATHS : ENGLISH;
+
+
+  const { panel, onPanel } = props;
+  const today = panel === 'today';
+  const unfinished = attempts
+    .filter((a) => !a.smart && SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
+  const session = unfinished ? openSession(unfinished) : null;
+  const daily: StartRequest = subject === 'maths'
+    ? { paper: 'reasoning', mode: 'daily' }
+    : { paper: 'reading', mode: 'full', size: 1, level };
+  const art = subject === 'maths' ? 'pencil-boat' : 'book-lighthouse';
+  const heroTitle = unfinished?.topic ?? PAPER_NAME[unfinished?.paper ?? daily.paper];
+  const heroDetail = unfinished && session
+    ? [session.day ? `Day ${session.day} of ${DAYS}` : sessionTitle(unfinished, null), `${session.to - session.from} questions`].join(' · ')
+    : subject === 'maths' ? 'Day 1 of 5 · 5 questions' : `One text · ${LEVEL_NAME[level]}`;
 
   const finished = attempts.filter((a) => a.completedAt !== null && a.mode !== 'practice').length;
-  const weekPct = lastWeek.total ? `${Math.round((lastWeek.correct / lastWeek.total) * 100)}%` : '—';
+  const weekPct = lastWeek.total ? `${percent(lastWeek.correct, lastWeek.total)}%` : '—';
 
   return (
-    <div className="page gap-5">
-      <header className="flex flex-wrap items-center gap-3">
+    <div className="page studio-home gap-5">
+      {!today && <Button className="self-start" variant="ghost" onClick={() => onPanel('today')}><ArrowLeft aria-hidden /> Today</Button>}
+      <header className="studio-heading">
         <div className="min-w-0 flex-1">
-          <h1 className="m-0 text-3xl font-black text-ink">Hi, {profile.name}</h1>
-          <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-muted">
+          <h1 className="m-0 text-3xl font-black text-ink">{today ? `Hi, ${profile.name}` : panel === 'papers' ? 'Choose a paper' : 'Choose a topic'}</h1>
+          {today && <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-muted">
             <CalendarDays className="size-4.5 shrink-0" aria-hidden />
             {toGo > 0
               ? `${toGo} ${toGo === 1 ? 'day' : 'days'} to the SATs (Monday 10 May 2027)`
               : toGo > -4
                 ? 'It is SATs week. You have practised for this: good luck!'
                 : 'The SATs are done. Well done for all the practice!'}
-          </p>
+          </p>}
         </div>
-        <Button variant="ghost" onClick={props.onSwitchProfile}>
-          <Users aria-hidden />
-          Switch
-        </Button>
-        <Button onClick={props.onSettings}>
-          <Settings aria-hidden />
-          Settings
-        </Button>
-      </header>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Flame} tone="bg-orange-50 text-orange-500" label="Practice streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} />
-        <Stat icon={ListChecks} tone="bg-brand-soft text-brand" label="Questions this week" value={lastWeek.total} />
-        <Stat icon={Target} tone="bg-good-soft text-good" label="Correct this week" value={weekPct} />
-        <Stat icon={Trophy} tone="bg-warn-soft text-warn" label="Papers finished" value={finished} />
-      </div>
-
-      {finished > 0 && <Readiness attempts={attempts} compact />}
-
       <div
         className="grid grid-cols-2 gap-1.5 rounded-full border border-line bg-card p-1.5 shadow-[var(--shadow-card)] sm:max-w-md"
         role="radiogroup"
@@ -402,6 +245,28 @@ export function HomeScreen(props: Props) {
         })}
       </div>
 
+      </header>
+      {today && <>
+        <section className={`today-hero ${subject}`}>
+          <div className="today-copy">
+            <p>Today’s practice</p>
+            <h2>{heroTitle}</h2>
+            <p>{heroDetail}</p>
+            <Button variant="primary" size="lg" onClick={() => unfinished ? onContinue(unfinished.id) : onStart(daily)}>
+              {unfinished ? 'Continue practice' : 'Start practice'} <ArrowRight aria-hidden />
+            </Button>
+          </div>
+          <img src={`${import.meta.env.BASE_URL}art/${art}.webp`} alt="" />
+        </section>
+        <DailyPractice subject={subject} attempts={attempts} records={subjectRecords} onStart={onStart} onContinue={onContinue} onOpen={onOpenResult} />
+        <div className="studio-explore">
+          <h2>Explore</h2>
+          <div>
+            <button type="button" onClick={() => onPanel('topics')}><Shapes aria-hidden /><span>Practise a topic</span><ChevronRight aria-hidden /></button>
+            <button type="button" onClick={() => onPanel('papers')}><FileText aria-hidden /><span>Try a paper</span><ChevronRight aria-hidden /></button>
+          </div>
+        </div>
+      </>}
       {subject === 'english' && (
         <Card className="gap-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -426,65 +291,21 @@ export function HomeScreen(props: Props) {
         </Card>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {cards.map((p) => {
-          const active = activeAttempt(data, profile.id, p.paper);
-          const mock = activeAttempt(data, profile.id, p.paper, true);
-          const content = bank[p.paper];
-          const empty = content !== undefined && content.have === 0;
-          const english = SUBJECT_OF[p.paper] === 'english';
-          const Icon = p.icon;
-          return (
-            <Card key={p.paper}>
-              <div className="flex items-start gap-3">
-                <span className={cn('grid size-12 shrink-0 place-items-center rounded-2xl', english ? 'bg-english-soft text-english' : 'bg-maths-soft text-maths')}>
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <CardTitle>{p.title}</CardTitle>
-                  <CardDescription className="mt-1">{p.about}</CardDescription>
-                </div>
-              </div>
-              {active && <Progress attempt={active} onContinue={() => onContinue(active.id)} />}
-              {mock && <Progress attempt={mock} onContinue={() => onContinue(mock.id)} />}
-              {empty ? (
-                <p className="banner small">Questions for this paper are on their way.</p>
-              ) : (
-                <div className="grid gap-2">
-                  {p.options.map((o) => {
-                    const OptionIcon = o.icon;
-                    const isMock = o.request.mock === true;
-                    return (
-                      <button
-                        key={o.title}
-                        type="button"
-                        onClick={() => start({ ...o.request, ...(english && { level }) })}
-                        className={cn(
-                          'flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-transform active:scale-[0.99]',
-                          isMock ? 'border-warn/40 bg-warn-soft/60' : 'border-line bg-page/70',
-                        )}
-                      >
-                        <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-card shadow-sm', isMock ? 'text-warn-ink' : english ? 'text-english' : 'text-brand')}>
-                          <OptionIcon className="size-5" aria-hidden />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <strong className="block text-lg leading-tight font-extrabold text-ink">{o.title}</strong>
-                          <span className="block text-sm text-muted">{o.about}</span>
-                        </span>
-                        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              {content && !empty && <p className="m-0 text-sm text-muted">{content.note}</p>}
-            </Card>
-          );
-        })}
-      </div>
+      {panel === 'papers' && (
+        <PaperPicker
+          key={subject}
+          data={data}
+          profileId={profile.id}
+          subject={subject}
+          level={level}
+          bank={bank}
+          start={onStart}
+          onContinue={onContinue}
+        />
+      )}
 
-      {subject === 'maths' && (
-        <Card>
+      {panel === 'topics' && subject === 'maths' && (
+        <Card className="topic-directory">
           <div className="flex items-start gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-maths-soft text-maths">
               <GraduationCap className="size-6" aria-hidden />
@@ -516,8 +337,8 @@ export function HomeScreen(props: Props) {
         </Card>
       )}
 
-      {subject === 'english' && (
-        <Card>
+      {panel === 'topics' && subject === 'english' && (
+        <Card className="topic-directory">
           <div className="flex items-start gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-english-soft text-english">
               <GraduationCap className="size-6" aria-hidden />
@@ -551,7 +372,7 @@ export function HomeScreen(props: Props) {
         </Card>
       )}
 
-      <Card>
+      {panel === 'topics' && <Card>
         <div className="flex items-start gap-3">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-good-soft text-good">
             <Shapes className="size-6" aria-hidden />
@@ -569,7 +390,7 @@ export function HomeScreen(props: Props) {
             <div className="text-sm font-bold text-muted">Suggested from your results</div>
             <div className="flex flex-wrap gap-2">
               {suggestions.map(({ row, request }) => {
-                const pct = Math.round((row.tally.correct / row.tally.total) * 100);
+                const pct = percent(row.tally.correct, row.tally.total);
                 return (
                   <button
                     key={row.typeId}
@@ -578,7 +399,7 @@ export function HomeScreen(props: Props) {
                     onClick={() => practise(request)}
                   >
                     {row.label}
-                    <Badge tone={pct >= 70 ? 'warn' : 'bad'}>{pct}%</Badge>
+                    <Badge tone={scoreTone(pct)}>{pct}%</Badge>
                   </button>
                 );
               })}
@@ -601,12 +422,22 @@ export function HomeScreen(props: Props) {
           </span>
           <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
         </button>
-      </Card>
+      </Card>}
+
+      {today && <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Flame} tone="bg-orange-50 text-orange-500" label="Practice streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} />
+        <Stat icon={ListChecks} tone="bg-brand-soft text-brand" label="Questions this week" value={lastWeek.total} />
+        <Stat icon={Target} tone="bg-good-soft text-good" label="Correct this week" value={weekPct} />
+        <Stat icon={Trophy} tone="bg-warn-soft text-warn" label="Papers finished" value={finished} />
+      </div>
+
+      {finished > 0 && <Readiness attempts={attempts} compact />}
 
       <Card>
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="flex-1">Recent results</CardTitle>
-          <Button variant="primary" onClick={props.onReport}>
+          <Button onClick={props.onReport}>
             <ChartColumn aria-hidden />
             Report and heat maps
           </Button>
@@ -625,13 +456,13 @@ export function HomeScreen(props: Props) {
                     <tr key={`${s.attemptId}-${s.at}`} className="clickable" onClick={() => onOpenResult(s.attemptId, s.at)}>
                       <td className="text-muted">{formatDateTime(s.at)}</td>
                       <td className="font-bold">
-                        {PAPER_NAME[s.paper]} · {attempt ? sessionTitle(attempt, s.day) : s.day ? `Day ${s.day}` : 'Full paper'}
+                        <button type="button" className="result-link" onClick={(e) => { e.stopPropagation(); onOpenResult(s.attemptId, s.at); }}>{PAPER_NAME[s.paper]} · {attempt ? sessionTitle(attempt, s.day) : s.day ? `Day ${s.day}` : 'Full paper'}</button>
                       </td>
                       <td className="num">
-                        {s.score} / {s.total}
+                        {s.total ? `${s.score} / ${s.total}` : '–'}
                       </td>
                       <td className="num">
-                        <ScorePill score={s.score} total={s.total} />
+                        {s.pending ? <Badge tone="warn">To mark</Badge> : <ScorePill score={s.score} total={s.total} />}
                       </td>
                     </tr>
                   );
@@ -641,6 +472,7 @@ export function HomeScreen(props: Props) {
         )}
       </Card>
 
+      </>}
       {choosing && (
         <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="choose-title" onClick={() => setChoosing(false)}>
           <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
@@ -670,35 +502,6 @@ export function HomeScreen(props: Props) {
         </div>
       )}
 
-      {confirm && (
-        <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="new-title">
-          <div className="modal">
-            <h2 id="new-title">
-              {confirm.mode === 'practice' ? 'Start a new practice?' : `Start a new ${PAPER_NAME[confirm.paper].toLowerCase()} paper?`}
-            </h2>
-            <p>
-              {confirm.mode === 'practice'
-                ? 'The practice in progress will be put aside.'
-                : `The ${PAPER_NAME[confirm.paper].toLowerCase()} paper in progress will be put aside. Its marked days stay in the report.`}
-            </p>
-            <div className="row">
-              <button type="button" className="btn grow" onClick={() => setConfirm(null)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary grow"
-                onClick={() => {
-                  onStart(confirm);
-                  setConfirm(null);
-                }}
-              >
-                {confirm.mode === 'practice' ? 'Start practice' : 'Start new paper'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

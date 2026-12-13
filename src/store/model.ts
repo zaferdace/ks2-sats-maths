@@ -8,7 +8,12 @@ import { isItem, SUBJECT_OF, type AnyQuestion, type LevelChoice, type PaperKind,
 /** 2: attempts carry `paper` and marks can be 0-2. Version 1 data is migrated on load. */
 export const SCHEMA_VERSION = 2;
 
+export const DEFAULT_TARGETS = { arithmetic: 38, reasoning2: 29, reasoning3: 29 };
+export type Targets = typeof DEFAULT_TARGETS;
+
 export interface Profile {
+  targets?: Targets;
+  targetsUpdatedAt?: number;
   id: string;
   name: string;
   createdAt: number;
@@ -32,6 +37,7 @@ export interface StartRequest {
   grammarTopic?: GrammarTopicId;
   /** A timed mock test: the real paper's length, time and (English) mixed level. */
   mock?: boolean;
+  smart?: boolean;
 }
 
 export interface Attempt {
@@ -50,6 +56,7 @@ export interface Attempt {
   abandonedAt?: number;
   /** A mock test's time allowed, as in the real test. */
   timeLimitMs?: number;
+  smart?: boolean;
   questions: AnyQuestion[]; // snapshot of the paper
   answers: (AnswerInput | null)[];
   flagged: boolean[];
@@ -312,7 +319,7 @@ export function setSelfMark(attempt: Attempt, index: number, mark: number): Atte
   const q = attempt.questions[index];
   if (!isItem(q) || q.input.kind !== 'self') return attempt;
   const self = Math.max(0, Math.min(Math.round(mark), q.marks));
-  const answers = setAt(attempt.answers, index, { ...(attempt.answers[index] ?? emptyAnswer()), self, checked: true });
+  const answers = setAt(attempt.answers, index, { ...(attempt.answers[index] ?? emptyAnswer()), self, checked: true, reviewedAt: Date.now() });
   const marks = attempt.marks[index] === null ? attempt.marks : setAt(attempt.marks, index, self);
   return { ...attempt, answers, marks };
 }
@@ -322,7 +329,7 @@ export function setAccepted(attempt: Attempt, index: number, accepted: boolean):
   const q = attempt.questions[index];
   const prev = attempt.answers[index];
   if (!isItem(q) || q.input.kind !== 'text' || !prev) return attempt;
-  const answer: AnswerInput = { ...prev, accepted };
+  const answer: AnswerInput = { ...prev, accepted, reviewedAt: Date.now() };
   if (!accepted) delete answer.accepted;
   const answers = setAt(attempt.answers, index, answer);
   const marks = attempt.marks[index] === null ? attempt.marks : setAt(attempt.marks, index, markFor(q, answer));

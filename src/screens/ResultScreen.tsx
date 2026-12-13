@@ -1,3 +1,4 @@
+import { BAR, percent, scoreLevel } from '../report/levels';
 import {
   ArrowRight,
   ChartColumn,
@@ -6,14 +7,10 @@ import {
   House,
   PenLine,
   RotateCcw,
-  Sparkles,
-  Target,
-  ThumbsUp,
   Timer,
-  Trophy,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { awaitingMark, formatCorrect, formatInput, formNote, isBlank, maxMarks } from '../answer/answer';
 import { Button } from '../components/ui/button';
 import { Card, CardTitle } from '../components/ui/card';
@@ -29,7 +26,8 @@ import { MathText } from '../ui/MathText';
 import { Passage } from '../ui/Passage';
 import { ReasoningAnswer, ReasoningBody } from '../ui/ReasoningView';
 import { cn } from '../lib/utils';
-import { Confetti } from '../report/Confetti';
+import { resultAward } from '../report/eraser/awards';
+import { EraserScene } from '../report/eraser/EraserScene';
 import { ScoreRing } from '../report/ScoreRing';
 import { RichText } from '../ui/RichText';
 import { formatDateTime, formatDuration, formatSeconds } from '../ui/time';
@@ -38,30 +36,23 @@ import { gpsPractice, mathsPractice } from './practiceRequests';
 interface Props {
   attempt: Attempt;
   at: number;
+  justFinished: boolean;
+  fromParent?: boolean;
   onHome: () => void;
   onReport: () => void;
-  onContinue: () => void;
+  onContinue?: () => void;
   /** Gives a written explanation its marks (or changes them). */
-  onSelfMark: (index: number, marks: number) => void;
+  onSelfMark?: (index: number, marks: number) => void;
   /** A grown-up accepts, or stops accepting, a typed reading answer marked wrong. */
-  onAccept: (index: number, accepted: boolean) => void;
+  onAccept?: (index: number, accepted: boolean) => void;
   /** Starts a topic practice (the question types that went wrong). */
-  onPractise: (request: StartRequest) => void;
+  onPractise?: (request: StartRequest) => void;
 }
 
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-function praise(pct: number): string {
-  if (pct >= 90) return 'Brilliant work!';
-  if (pct >= 75) return 'Great work!';
-  if (pct >= 50) return 'Good effort. Check the ones to fix below.';
-  return 'Keep practising. Go through the corrections below.';
-}
-
-export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
-  // Confetti only when the session has just been marked, not on a later visit.
-  const [justMarked] = useState(() => Date.now() - at < 20_000);
+export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
   const first = attempt.markedAt.indexOf(at);
   if (first === -1) {
     return (
@@ -75,7 +66,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
   }
   const session = sessionAt(attempt, first);
   const { score, total, pending, pendingMarks } = scoreOf(attempt, session.from, session.to);
-  const pct = total ? Math.round((score / total) * 100) : 0;
+  const pct = percent(score, total);
   const indexes = Array.from({ length: session.to - session.from }, (_, k) => session.from + k);
   const timeMs = indexes.reduce((s, i) => s + attempt.timeMs[i], 0);
   const soFar = scoreOf(attempt);
@@ -94,6 +85,8 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
   const paperName = PAPER_NAME[attempt.paper];
   const limit = attempt.timeLimitMs;
   // Question types that went wrong, to practise straight away (maths and grammar questions come in types).
+  const revisit = indexes.find((i) => attempt.marks[i] !== maxMarks(attempt.questions[i]) && !awaitingMark(attempt.questions[i], attempt.answers[i]));
+  const reviewQuestion = revisit === undefined ? null : attempt.questions[revisit];
   const wrongTypes = [
     ...new Set(
       indexes
@@ -122,8 +115,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
     };
   }).filter((t) => t.total > 0);
 
-  const Praise = pct >= 90 ? Trophy : pct >= 75 ? Sparkles : pct >= 50 ? ThumbsUp : Target;
-  const celebrate = justMarked && pct >= 85 && total > 0;
+  const award = pending === 0 && total > 0 ? resultAward(pct) : undefined;
   const note = (tone: 'info' | 'good' | 'warn', icon: LucideIcon, children: ReactNode) => {
     const Icon = icon;
     return (
@@ -141,33 +133,46 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
 
   return (
     <div className="page gap-5">
-      {celebrate && <Confetti />}
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="m-0 min-w-0 flex-1 text-3xl font-black text-ink">
           {paperName} · {sessionTitle(attempt, session.day)}
         </h1>
         <Button onClick={onHome}>
           <House aria-hidden />
-          Home
+          {onContinue ? 'Home' : 'Back to report'}
         </Button>
       </header>
 
-      <Card className="result-hero flex-row flex-wrap items-center gap-6">
-        <ScoreRing pct={pct} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="hero text-5xl font-black text-ink">
-            {score} / {total}
+      <div className="result-spread">
+      <Card className="result-hero overflow-hidden p-0">
+        {award && <EraserScene award={award} play={justFinished} />}
+        <div className="flex w-full flex-wrap items-center gap-4 p-5">
+          {total > 0 && pending === 0 && <ScoreRing pct={pct} size={96} />}
+          <div className="flex min-w-[min(12rem,100%)] flex-1 flex-col gap-1">
+            <div className="hero text-4xl font-black text-ink">
+              {total ? `${score} / ${total}` : 'To mark'}
+            </div>
+            <CardTitle>{award?.title ?? 'Score so far'}</CardTitle>
+            {award && <p className="m-0 text-base text-ink">{award.tip}</p>}
+            <p className="m-0 text-sm text-muted">
+              {total !== indexes.length ? 'Marks, not questions · ' : ''}Paper {attempt.paperCode} · {formatDateTime(at)}
+              {attempt.level !== undefined && ` · ${LEVEL_NAME[attempt.level]}`}
+            </p>
           </div>
-          <p className="praise m-0 flex items-center gap-2 text-xl font-extrabold text-ink">
-            <Praise className={cn('size-6 shrink-0', pct >= 75 ? 'text-warn' : 'text-brand')} aria-hidden />
-            {praise(pct)}
-          </p>
-          <p className="m-0 text-sm text-muted">
-            {total !== indexes.length ? 'Marks, not questions · ' : ''}Paper {attempt.paperCode} · {formatDateTime(at)}
-            {attempt.level !== undefined && ` · ${LEVEL_NAME[attempt.level]}`}
-          </p>
         </div>
       </Card>
+
+      {revisit !== undefined && <Card className="result-revisit">
+        <CardTitle>One to revisit</CardTitle>
+        <p>Question {revisit + 1} · {typeInfo(attempt.questions[revisit].typeId)?.label ?? paperName}</p>
+        {reviewQuestion && !isItem(reviewQuestion) && <div className="result-example">
+          <MathText parts={reviewQuestion.parts} box={<span>□</span>} />
+          <span>Your answer: <strong>{isBlank(attempt.answers[revisit]) ? 'Blank' : formatInput(attempt.answers[revisit], reviewQuestion)}</strong></span>
+          <span>Correct answer: <strong>{formatCorrect(reviewQuestion)}</strong></span>
+        </div>}
+        <a className="btn" href={`#review-${revisit}`}>Review this question <ArrowRight aria-hidden /></a>
+      </Card>}
+      </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <div className="tile">
@@ -211,7 +216,8 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
           PenLine,
           'Long multiplication and long division are worth 2 marks in the real test. Write out the formal method in the answer space: if the answer is wrong, a correct method with one slip still earns 1 mark.',
         )}
-      {pending > 0 &&
+      {!onSelfMark && pending > 0 && <p>Mark written answers on the device used for this paper.</p>}
+      {onSelfMark && pending > 0 &&
         note(
           'warn',
           ClipboardCheck,
@@ -221,16 +227,16 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
             choose the marks. Until then {pending === 1 ? 'it is' : 'they are'} left out of the score.
           </>,
         )}
-      {selfMarked && pending === 0 && note('info', ClipboardCheck, 'Written answers were marked against a model answer. A grown-up can change a mark below.')}
+      {onSelfMark && selfMarked && pending === 0 && note('info', ClipboardCheck, 'Written answers were marked against a model answer. A grown-up can change a mark below.')}
 
       <div className="flex flex-wrap gap-3">
-        {next && (
+        {next && onContinue && (
           <Button variant="primary" size="lg" onClick={onContinue}>
             Start Day {next.day}
             <ArrowRight aria-hidden />
           </Button>
         )}
-        {practiceRequest && (
+        {practiceRequest && onPractise && (
           <Button size="lg" onClick={() => onPractise(practiceRequest)}>
             <RotateCcw aria-hidden />
             Practise what went wrong
@@ -238,7 +244,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
         )}
         <Button size="lg" onClick={onReport}>
           <ChartColumn aria-hidden />
-          See the report
+          {fromParent ? 'Parent report' : 'See the report'}
         </Button>
       </div>
 
@@ -256,7 +262,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
                 <Progress
                   className="col-span-2 h-2.5"
                   value={share * 100}
-                  indicatorClassName={share >= 0.85 ? 'bg-good' : share >= 0.7 ? 'bg-warn' : share >= 0.5 ? 'bg-orange-500' : 'bg-bad'}
+                  indicatorClassName={BAR[scoreLevel(percent(t.correct, t.total))]}
                   aria-label={`${t.label}: ${t.correct} of ${t.total}`}
                 />
               </li>
@@ -285,7 +291,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
             const note = right ? null : formNote(q, given);
             const acceptable = isItem(q) && q.input.kind === 'text' && attempt.paper === 'reading' && !isBlank(given);
             return (
-              <li key={i} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
+              <li key={i} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
                 <span className="q-number small-num">
                   {i + 1}
                   {attempt.flagged[i] && (
@@ -325,7 +331,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
                             : 'Not quite'}
                       {!selfQ && max > 1 && ` · ${got}/${max} marks`}
                     </span>
-                    {selfQ && !isBlank(given) && (
+                    {onSelfMark && selfQ && !isBlank(given) && (
                       <span className="self-mark" role="group" aria-label={`Marks for question ${i + 1}`}>
                         {Array.from({ length: max + 1 }, (_, m) => (
                           <button
@@ -352,7 +358,7 @@ export function ResultScreen({ attempt, at, onHome, onReport, onContinue, onSelf
                         <strong>How to do it:</strong> {METHOD_TIPS[q.typeId]}
                       </span>
                     )}
-                    {acceptable && (!right || given?.accepted) && (
+                    {onAccept && acceptable && (!right || given?.accepted) && (
                       <button type="button" className="btn btn-ghost small" onClick={() => onAccept(i, !given?.accepted)}>
                         {given?.accepted ? 'Undo: mark it wrong again' : 'Grown-up: the meaning is right (a spelling slip), accept it'}
                       </button>

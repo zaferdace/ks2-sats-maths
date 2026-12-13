@@ -31,7 +31,7 @@ function plan(choice: LevelChoice, count: number): Level[] {
   return [...Array(easy).fill(1), ...Array(count - easy - hard).fill(2), ...Array(hard).fill(3)];
 }
 
-export function buildSpellingTest(code: string, choice: LevelChoice, history: History, count = SPELLING_QUESTIONS, groups?: string[]): ItemQuestion[] {
+export function buildSpellingTest(code: string, choice: LevelChoice, history: History, count = SPELLING_QUESTIONS, groups?: string[], prioritise = false): ItemQuestion[] {
   const rng = createRng(`S${code}`);
   const bank = SPELLING_WORDS.filter((w) => !groups || groups.includes(w.group));
   const chosen = new Set<string>();
@@ -41,7 +41,14 @@ export function buildSpellingTest(code: string, choice: LevelChoice, history: Hi
   const out: ItemQuestion[] = [];
   for (const level of plan(choice, count)) {
     let word: SpellingWord | undefined;
-    if (reviews > 0) {
+    const group = prioritise ? groups?.[out.length] : undefined;
+    if (group) {
+      const focus = bank.filter((w) => w.group === group && !chosen.has(w.word));
+      word = mistakes.find((w) => w.group === group && !chosen.has(w.word)) ??
+        freshFirst(focus, (w) => w.word, history, rng.shuffle)[0];
+      if (word && history.get(word.word)?.lastCorrect === false) reviews--;
+    }
+    if (!word && reviews > 0) {
       word = mistakes.find((w) => w.level === level && !chosen.has(w.word));
       if (word) reviews--;
     }
@@ -50,6 +57,7 @@ export function buildSpellingTest(code: string, choice: LevelChoice, history: Hi
       const pool = atLevel.length ? atLevel : bank.filter((w) => !chosen.has(w.word));
       word = freshFirst(pool, (w) => w.word, history, rng.shuffle)[0];
     }
+    if (!word && prioritise) word = SPELLING_WORDS.find((w) => !chosen.has(w.word));
     if (!word) break;
     chosen.add(word.word);
     out.push(spellingQuestion(word));

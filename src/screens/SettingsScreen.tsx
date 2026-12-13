@@ -42,7 +42,7 @@ export function SettingsScreen({ data, update, onBack }: Props) {
   const unreadable = data.unreadable?.length ?? 0;
 
   return (
-    <div className="page narrow">
+    <div className="page settings-page">
       <header className="topbar">
         <h1>Settings</h1>
         <button type="button" className="btn" onClick={onBack}>
@@ -58,7 +58,7 @@ export function SettingsScreen({ data, update, onBack }: Props) {
           Backup
         </h2>
         <p className="muted">
-          Results live only on this iPad ({plural(papers, 'paper')}, {plural(marked, 'marked question')}). Save a backup now and then
+          Results saved on this device ({plural(papers, 'paper')}, {plural(marked, 'marked question')}). Save a backup now and then
           so nothing is lost if Safari data is cleared.
         </p>
         {unreadable > 0 && (
@@ -101,8 +101,7 @@ export function SettingsScreen({ data, update, onBack }: Props) {
         </h2>
         <p className="muted">
           Maths questions are generated on this device in the style of the KS2 SATs papers; English questions
-          come from a bank of original questions, texts and spelling words stored in the app. Nothing is sent
-          anywhere. Answers are marked the way the real mark schemes mark them: in Paper 1, 3/4, 6/8 and 0.75 all
+          come from a bank of original questions, texts and spelling words stored in the app. Optional Family sync shares submitted work with the paired parent. Answers are marked the way the real mark schemes mark them: in Paper 1, 3/4, 6/8 and 0.75 all
           score, while money needs two decimal places and a question that asks for a fraction needs a fraction.
           Spelling words are read aloud by the iPad's own voice.
         </p>

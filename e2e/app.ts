@@ -135,6 +135,13 @@ export const card = (page: Page, heading: string): Locator =>
 
 /** Starts a paper from its card ("New daily paper", "Quick test", ...) and returns it as saved. */
 export async function startPaper(page: Page, heading: string, option: string): Promise<Attempt> {
+  await page.getByRole('button', { name: 'Try a paper' }).tap();
+  const names: Record<string, string> = {
+    'Paper 1: Arithmetic': 'Arithmetic',
+    'Papers 2 & 3: Reasoning': 'Reasoning',
+    'Grammar, punctuation & vocabulary': 'Grammar & punctuation',
+  };
+  await page.getByRole('group', { name: 'Paper type' }).getByRole('button', { name: names[heading] ?? heading, exact: true }).tap();
   await card(page, heading).getByRole('button', { name: option }).tap();
   return openedPaper(page);
 }

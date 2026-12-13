@@ -41,12 +41,17 @@ test('arithmetic daily paper: the answer typed on the keypad scores 1 / 8', asyn
   await finish(page, 1, 8);
   await expect(page.getByRole('heading', { name: 'Arithmetic · Day 1' })).toBeVisible();
   await expect(resultScore(page)).toHaveText('1 / 8');
+  await expect(page.getByRole('heading', { name: 'Back to the example' })).toBeVisible();
+  await expect(page.locator('.eraser-scene .openbook')).toHaveCSS('animation-name', 'eraser-openBook');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.eraser-scene .openbook')).toHaveCSS('animation-name', 'none');
   await expectMarkedRight(page, 0);
   await expectMarkedBlank(page, 1);
 });
 
 test('arithmetic fractions practice: a fraction typed in the boxes scores', async ({ page }) => {
   await createProfile(page);
+  await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
   await card(page, 'Practise a topic').getByRole('button', { name: 'Choose a topic' }).tap();
   const chooser = page.getByRole('dialog', { name: 'Practise a topic' });
   const fractions = chooser.locator('section').filter({
@@ -99,6 +104,7 @@ test('reasoning full paper: numbers typed on the keypad score their marks', asyn
 
 test('time answers: typed as the timetable shows them (08:58), the leading zero stays and the minutes follow', async ({ page }) => {
   await createProfile(page);
+  await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
   await page.getByRole('button', { name: /Choose a topic/ }).tap();
   await page.locator('.topic-lists').getByRole('button', { name: 'Time and timetables', exact: true }).tap();
   const paper = await openedPaper(page);
@@ -146,14 +152,30 @@ test('mock arithmetic paper: the real format (36 questions, 40 marks) and a 30-m
   await expect(page.getByText('Arithmetic · Mock test')).toBeVisible();
   await expect(page.getByLabel('Time left in the mock test')).toContainText(/(30:00|29:5\d) left/);
   await expect(questionMap(page).getByRole('button')).toHaveCount(36);
+  if (await page.evaluate(() => matchMedia('(orientation: landscape)').matches)) {
+    const fits = await questionMap(page).evaluate((map) => {
+      const width = document.documentElement.clientWidth;
+      return map.scrollWidth <= map.clientWidth + 1 && document.documentElement.scrollWidth <= width + 1 &&
+        [...map.querySelectorAll('button')].every((button) => {
+          const box = button.getBoundingClientRect();
+          return box.left >= 0 && box.right <= width;
+        });
+    });
+    expect(fits, 'every question number fits without a sideways swipe').toBe(true);
+  }
 });
 
 
 test('reasoning topics: a topic explains itself, then its practice asks only about that topic', async ({ page }) => {
   await createProfile(page);
+  await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
   await card(page, 'Reasoning topics').getByRole('button', { name: 'Angles', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Angles', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'In the test' })).toBeVisible();
+  const steps = page.locator('.lesson-working').first();
+  await expect(steps.getByRole('listitem')).toHaveCount(0);
+  await steps.getByRole('button', { name: 'Show the first step' }).tap();
+  await expect(steps.getByRole('listitem')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Practise this topic' }).first().tap();
   const paper = await openedPaper(page);

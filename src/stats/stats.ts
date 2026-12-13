@@ -3,7 +3,7 @@ import { awaitingMark, maxMarks } from '../answer/answer';
 import { DAYS } from '../gen/blueprint';
 import { matchesFilter, PAPER_LENGTH, typeInfo, type MathsPaper, type PaperFilter } from '../gen/catalog';
 import { TOPICS, type Difficulty, type PaperKind, type TopicId, type TypeInfo } from '../gen/types';
-import { perDay, type Attempt, type Mode } from '../store/model';
+import { perDay, scoreOf, type Attempt, type Mode } from '../store/model';
 
 export interface QuestionRecord {
   attemptId: string;
@@ -31,6 +31,7 @@ export interface SessionRecord {
   from: number;
   to: number;
   score: number; // marks
+  pending: number;
   total: number; // available marks
   timeMs: number;
 }
@@ -100,18 +101,12 @@ export function collectSessions(attempts: Attempt[]): SessionRecord[] {
         continue;
       }
       const from = i;
-      let score = 0;
-      let total = 0;
       let timeMs = 0;
       while (i < a.questions.length && a.markedAt[i] === at) {
-        if (!awaitingMark(a.questions[i], a.answers[i])) {
-          score += a.marks[i] ?? 0;
-          total += maxMarks(a.questions[i]);
-        }
         timeMs += a.timeMs[i];
         i++;
       }
-      if (total === 0) continue; // only written answers, none marked yet
+      const { score, total, pending } = scoreOf(a, from, i);
       out.push({
         attemptId: a.id,
         paper: a.paper,
@@ -123,6 +118,7 @@ export function collectSessions(attempts: Attempt[]): SessionRecord[] {
         to: i,
         score,
         total,
+        pending,
         timeMs,
       });
     }

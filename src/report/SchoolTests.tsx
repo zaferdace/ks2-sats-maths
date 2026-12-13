@@ -3,7 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
-import { STANDARD } from '../gen/exam';
+import { percent, scoreTone } from './levels';
+import { REFERENCE_YEAR, STANDARD, standardLabel } from '../gen/exam';
 import { cn } from '../lib/utils';
 import { newId, SCHOOL_PAPERS, schoolSubjectMarks, type SchoolPaper, type SchoolSubject, type SchoolTest } from '../store/model';
 
@@ -11,8 +12,9 @@ interface Props {
   profileId: string;
   /** This pupil's school tests, newest first. */
   tests: SchoolTest[];
-  onSave: (test: SchoolTest) => void;
-  onRemove: (id: string) => void;
+  localTests?: SchoolTest[];
+  onSave?: (test: SchoolTest) => void;
+  onRemove?: (id: string) => void;
 }
 
 const SUBJECTS: { id: SchoolSubject; label: string }[] = [
@@ -39,12 +41,12 @@ function today(): string {
 /** Marks on one paper, coloured by the share that was right. */
 function PaperChip({ paper, marks }: { paper: SchoolPaper; marks: number }) {
   const { label, max } = SCHOOL_PAPERS[paper];
-  const pct = Math.round((marks / max) * 100);
+  const pct = percent(marks, max);
   return (
     <span
       className={cn(
         'inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-bold',
-        pct >= 75 ? 'bg-good-soft text-good-ink' : pct >= 50 ? 'bg-warn-soft text-warn-ink' : 'bg-bad-soft text-bad-ink',
+        scoreTone(pct) === 'good' ? 'bg-good-soft text-good-ink' : scoreTone(pct) === 'warn' ? 'bg-warn-soft text-warn-ink' : 'bg-bad-soft text-bad-ink',
       )}
     >
       {label}
@@ -55,7 +57,7 @@ function PaperChip({ paper, marks }: { paper: SchoolPaper; marks: number }) {
   );
 }
 
-function TestRow({ test, onEdit }: { test: SchoolTest; onEdit: () => void }) {
+function TestRow({ test, onEdit }: { test: SchoolTest; onEdit?: () => void }) {
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-line bg-page/60 p-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -63,10 +65,10 @@ function TestRow({ test, onEdit }: { test: SchoolTest; onEdit: () => void }) {
           {formatDay(test.date)}
           {test.label && <span className="font-semibold text-ink-2"> · {test.label}</span>}
         </strong>
-        <Button size="sm" variant="ghost" onClick={onEdit} aria-label={`Edit the school test of ${formatDay(test.date)}`}>
+        {onEdit && <Button size="sm" variant="ghost" onClick={onEdit} aria-label={`Edit the school test of ${formatDay(test.date)}`}>
           <Pencil aria-hidden />
           Edit
-        </Button>
+        </Button>}
       </div>
       {SUBJECTS.map(({ id, label }) => {
         const papers = papersOf(id).filter((p) => test.marks[p] !== undefined);
@@ -85,7 +87,7 @@ function TestRow({ test, onEdit }: { test: SchoolTest; onEdit: () => void }) {
               )}
               {total && (
                 <Badge tone={total.marks >= expected ? 'good' : 'warn'}>
-                  {total.marks >= expected ? 'Above' : 'Below'} the expected standard ({expected})
+                  {standardLabel(total.marks, expected)} the expected standard ({expected})
                 </Badge>
               )}
               {scaled !== undefined && <Badge tone={scaled >= 100 ? 'good' : 'warn'}>Scaled score {scaled}</Badge>}
@@ -215,7 +217,7 @@ function TestForm({ profileId, initial, onSave, onRemove, onClose }: { profileId
 }
 
 /** Results of tests sat at school, typed in by a grown-up, beside the app's own estimate. */
-export function SchoolTests({ profileId, tests, onSave, onRemove }: Props) {
+export function SchoolTests({ profileId, tests, localTests, onSave, onRemove }: Props) {
   const [editing, setEditing] = useState<SchoolTest | 'new' | null>(null);
   return (
     <Card>
@@ -226,22 +228,22 @@ export function SchoolTests({ profileId, tests, onSave, onRemove }: Props) {
         <div className="min-w-0 flex-1">
           <CardTitle>School tests</CardTitle>
           <CardDescription className="mt-1 text-sm">
-            {tests.length ? 'Marks from tests sat at school, against the 2025 expected standard.' : 'Keep the marks from a mock test at school here, to see them beside the practice.'}
+            {tests.length ? `Marks from tests sat at school, against the ${REFERENCE_YEAR} expected standard.` : 'Keep the marks from a mock test at school here, to see them beside the practice.'}
           </CardDescription>
         </div>
-        <Button onClick={() => setEditing('new')}>
+        {onSave && <Button onClick={() => setEditing('new')}>
           <Plus aria-hidden />
           Add a school test
-        </Button>
+        </Button>}
       </div>
       {tests.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {tests.map((t) => (
-            <TestRow key={t.id} test={t} onEdit={() => setEditing(t)} />
+            <TestRow key={t.id} test={t} onEdit={onSave && (!localTests || localTests.some(row => row.id === t.id)) ? () => setEditing(t) : undefined} />
           ))}
         </ul>
       )}
-      {editing && (
+      {editing && onSave && onRemove && (
         <TestForm
           key={editing === 'new' ? 'new' : editing.id}
           profileId={profileId}

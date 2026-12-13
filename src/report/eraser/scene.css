@@ -1,0 +1,121 @@
+.eraser-scene { width: 100%; overflow: hidden; }
+.eraser-scene svg { display: block; width: 100%; height: 142px; }
+.eraser-scene .conf, .eraser-scene .flash { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .eraser-scene.is-playing .point,
+  .eraser-scene.is-playing .hero-point { animation: eraser-jab 2.35s both; }
+  .eraser-scene.is-playing .hero-point { animation-delay: .43s; }
+  .eraser-scene.is-playing .sheet { animation: eraser-turn 2.4s both; }
+  .eraser-scene.is-playing .late { animation: eraser-notice 2.4s both; }
+  .eraser-scene.is-playing .pupil.oops { animation: eraser-look 2.4s both; }
+  .eraser-scene.is-playing .shrug { animation: eraser-shrug 2.4s both; }
+  .eraser-scene.is-playing .sway { animation: eraser-sway 2.5s ease-in-out both; transform-origin: 0 45px; }
+  .eraser-scene.is-playing .pencil { animation: eraser-balance 2.5s ease-in-out both; }
+  .eraser-scene.is-playing .specs { animation: eraser-specs 1.65s both; }
+  .eraser-scene.is-playing .flash { animation: eraser-flash 2s .4s both; transform-origin: 200px 55px; }
+  .eraser-scene.is-playing .nod { animation: eraser-nod 2s both; transform-origin: 0 48px; }
+  .eraser-scene.is-playing .huge { animation: eraser-heavy 2.7s both; }
+  .eraser-scene.is-playing .wobble { animation: eraser-wobble 2.7s both; transform-origin: 0 50px; }
+  .eraser-scene.is-playing .conf { animation: eraser-conf 1.5s var(--t) ease-in both; }
+  @keyframes eraser-jab {
+    0% { transform: scale(.65) translateY(9px); }
+    22% { transform: scale(1.27) translateY(-2px); }
+    37%,64% { transform: scale(1.13); }
+    90%,100% { transform: scale(.88) translateY(5px); }
+  }
+  @keyframes eraser-turn {
+    0%,42% { transform: rotate(180deg); }
+    68% { transform: rotate(-15deg); }
+    90%,100% { transform: rotate(0); }
+  }
+  @keyframes eraser-look {
+    0%,38% { transform: translateX(-2px); }
+    56%,100% { transform: translateX(1.7px); }
+  }
+  @keyframes eraser-shrug {
+    0%,42%,100% { transform: translateY(0); }
+    56% { transform: translateY(-4px); }
+  }
+  @keyframes eraser-notice {
+    0%,48% { opacity: 0; }
+    57%,100% { opacity: 1; }
+  }
+  @keyframes eraser-balance {
+    0% { transform: rotate(-18deg); }
+    26% { transform: rotate(22deg); }
+    51% { transform: rotate(-16deg); }
+    74% { transform: rotate(9deg); }
+    100% { transform: rotate(-2deg); }
+  }
+  @keyframes eraser-sway {
+    0%,100% { transform: rotate(0); }
+    26% { transform: rotate(-8deg); }
+    51% { transform: rotate(6deg); }
+    74% { transform: rotate(-4deg); }
+  }
+  @keyframes eraser-specs {
+    0%,8% { transform: translateY(-24px) rotate(-9deg); }
+    38% { transform: translateY(3px) rotate(5deg); }
+    52%,76% { transform: translateY(0); }
+    100% { transform: translateY(7px) rotate(-8deg); }
+  }
+  @keyframes eraser-flash {
+    0%,28%,100% { opacity: 0; transform: scale(.82); }
+    45%,70% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes eraser-nod {
+    0%,100% { transform: rotate(0); }
+    43% { transform: rotate(-4deg); }
+  }
+  @keyframes eraser-heavy {
+    0%,8% { transform: translateY(-62px) scale(.72); opacity: 0; }
+    22% { opacity: 1; }
+    38% { transform: translateY(8px) rotate(7deg) scale(1.38); }
+    62% { transform: translateY(-3px) rotate(-8deg) scale(1.3); }
+    82% { transform: rotate(5deg) scale(1.3); }
+    100% { transform: rotate(-3deg) scale(1.3); }
+  }
+  @keyframes eraser-wobble {
+    0%,19%,100% { transform: none; }
+    39% { transform: translateY(5px) rotate(6deg); }
+    63% { transform: rotate(-5deg); }
+    82% { transform: rotate(3deg); }
+  }
+  @keyframes eraser-conf {
+    0% { opacity: 0; transform: translateY(-8px); }
+    16%,70% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx),170px) rotate(var(--rot)); }
+  }
+  .eraser-scene.is-playing .openbook { animation: eraser-openBook 1.6s ease-out both; }
+  .eraser-scene.is-playing .inspect { animation: eraser-inspect 2.3s ease-in-out both; }
+  .eraser-scene.is-playing .penmove { animation: eraser-penMove 2s ease both; }
+  .eraser-scene.is-playing .inkline path { animation: eraser-inkLine 2s ease both; }
+  .eraser-scene.is-playing .medal { animation: eraser-medalDrop 1.6s ease-out both; }
+  @keyframes eraser-openBook {
+    0% { transform: translateY(9px) scaleX(.35); }
+    70% { transform: translateY(-2px) scaleX(1.06); }
+    100% { transform: none; }
+  }
+  @keyframes eraser-inspect {
+    0% { transform: translate(-22px,-24px); }
+    40% { transform: translate(8px,-6px); }
+    72% { transform: translate(-9px,8px); }
+    100% { transform: translate(4px,8px); }
+  }
+  @keyframes eraser-penMove {
+    0%,20% { transform: translate(0,0); }
+    72%,100% { transform: translate(21px,-1px); }
+  }
+  @keyframes eraser-inkLine {
+    0%,20% { stroke-dashoffset: 1; }
+    72%,100% { stroke-dashoffset: 0; }
+  }
+  @keyframes eraser-medalDrop {
+    0% { opacity: 0; transform: translateY(-39px) rotate(-20deg); }
+    35% { opacity: 1; transform: translateY(2px) rotate(17deg); }
+    60% { transform: rotate(-10deg); }
+    80% { transform: rotate(4deg); }
+    100% { transform: none; }
+  }
+}
