@@ -1,46 +1,62 @@
 // Run against a local Vite dev server with VITE_FAMILY_DEMO=true and the two emulators.
-// Deliberately excluded from the offline-only Pages smoke suite.
-import { test, expect } from '@playwright/test';
+import { createServer, get } from 'node:http';
+import { test, expect, type Page } from '@playwright/test';
 import { createProfile, finish, savedData } from '../e2e/app';
 
-test('read-only phone, linked tablet, offline catch-up and revocation', async ({ page, browser }) => {
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).first();
+const fit = async (phone: Page) => expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+async function login(phone: Page, email: string) {
+  await phone.goto('./#parent');
+  await expect(phone.getByText(/Running in emulator mode/i)).toBeAttached();
+  const popup = phone.waitForEvent('popup');
+  await button(phone, 'Sign in with Google').click();
+  const google = await popup;
+  await google.locator('#add-account-button').click();
+  await google.locator('#email-input').fill(email);
+  await google.locator('#sign-in').click();
+  await expect(phone.getByRole('heading', { name: 'Family Hub' })).toBeVisible();
+}
+
+async function pair(page: Page, phone: Page, name: string) {
+  await button(page, name === 'Sam' ? 'Parent report' : 'Family Hub').tap();
+  if (name !== 'Sam') {
+    await expect(page.getByRole('link', { name: /#parent/ })).toBeVisible();
+    await expect(page.getByText('Copy family link')).toBeVisible();
+  }
+  await button(page, 'Pair this iPad').tap();
+  await button(phone, 'Add child').click();
+  const code = await phone.locator('.family-code').innerText();
+  await fit(phone);
+  await page.getByLabel('Pairing code').fill('ABCD EFGH JKLM NPQR');
+  await button(page, 'Pair and share').tap();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByLabel('Pairing code').fill(code);
+  await button(page, 'Pair and share').tap();
+  await expect(page.getByText('Submitted results synced')).toBeVisible();
+  await expect(phone.getByText('Parent report · ' + name)).toBeVisible();
+  await expect(phone.getByText('Edit targets')).toHaveCount(0);
+  await fit(phone);
+}
+
+test('two siblings, two parents, isolated family, offline catch-up and independent revocation', async ({ page, browser }) => {
+  test.setTimeout(90000);
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
-  const fit = async () => expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  const tap = (name: string) => page.getByRole('button', { name, exact: true }).first().tap();
-  const click = (name: string) => phone.getByRole('button', { name, exact: true }).first().click();
+  const partner = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  const other = await browser.newPage();
+  const stamp = Date.now();
+  const email = 'parent' + stamp + '@example.com';
+  const second = 'second' + stamp + '@example.com';
+  const tap = (name: string) => button(page, name).tap();
+  const click = (name: string) => button(phone, name).click();
   await createProfile(page, 'Sam');
   await page.getByRole('button', { name: /Daily 10/ }).tap();
   await finish(page, 0, 10);
   await tap('See the report');
-  await tap('Parent report');
-  await tap('Pair this iPad');
-  await phone.goto('./#parent');
-  await expect(phone.getByText(/Running in emulator mode/i)).toBeAttached();
-  const popup = phone.waitForEvent('popup');
-  await click('Sign in with Google');
-  const google = await popup;
-  await google.locator('#add-account-button').click();
-  await google.locator('#email-input').fill('owner@example.com');
-  await google.locator('#sign-in').click();
-  if (await phone.getByText('Disconnect iPad').isVisible()) {
-    await click('Disconnect iPad');
-    await click('Confirm disconnect');
-  }
-  await click('Create pairing code');
-  const code = await phone.locator('.family-code').innerText();
-  await fit();
-  await page.getByLabel('Pairing code').fill('ABCD EFGH JKLM NPQR');
-  await tap('Pair and share');
-  await expect(page.getByRole('alert')).toBeVisible();
-  await page.getByLabel('Pairing code').fill(code);
-  await tap('Pair and share');
-  await expect(page.getByText('Submitted results synced')).toBeVisible();
-  await expect(phone.getByText('Parent report · Sam')).toBeVisible();
-  await expect(phone.getByText('Edit targets')).toHaveCount(0);
-  await fit();
+  await login(phone, email);
+  await pair(page, phone, 'Sam');
   await phone.locator('.parent-row').first().click();
   await expect(phone.locator('.result-hero')).toBeVisible();
-  await fit();
+  await fit(phone);
   await click('Back to report');
   await page.context().setOffline(true);
   await tap('Edit targets');
@@ -50,18 +66,132 @@ test('read-only phone, linked tablet, offline catch-up and revocation', async ({
   await expect(phone.getByText('Target 96 / 110')).toBeVisible();
   await page.context().setOffline(false);
   await expect(phone.getByText('Target 93 / 110')).toBeVisible();
+
+  await tap('Switch');
+  await page.getByLabel('Name', { exact: true }).fill('Alex');
+  await tap('Start');
+  await tap('My progress');
+  await pair(page, phone, 'Alex');
+  await expect(phone.getByText('Marked papers will appear here.')).toBeVisible();
+  await expect(phone.getByText('Target 96 / 110')).toBeVisible();
+  await tap('Back to practice');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hi, Sam' })).toBeVisible();
-  await click('Disconnect iPad');
-  await click('Confirm disconnect');
-  await expect(phone.getByText('Create pairing code')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hi, Alex' })).toBeVisible();
+  await tap('Switch');
+  await tap('Sam');
   await tap('My progress');
   await tap('Parent report');
   await tap('Edit targets');
   await page.getByLabel('Arithmetic target').fill('36');
   await tap('Save targets');
+  await phone.getByRole('button', { name: /Sam Connected/ }).click();
+  await expect(phone.getByText('Target 94 / 110')).toBeVisible();
+
+  await login(partner, second);
+  await login(other, 'unrelated' + stamp + '@example.com');
+  await phone.getByText('Manage parent access').click();
+  await phone.getByLabel('Other parent’s Google email').fill(second.toUpperCase());
+  await click('Add parent');
+  await click('Share reports');
+  await fit(phone);
+  await button(partner, 'Shared by ' + email).click();
+  await expect(partner.getByText('Parent report · Alex')).toBeVisible();
+  await partner.getByRole('button', { name: /Sam Connected/ }).click();
+  await expect(partner.getByText('Target 94 / 110')).toBeVisible();
+  await expect(partner.getByText('Manage parent access')).toHaveCount(0);
+  await expect(partner.getByText('Disconnect this profile')).toHaveCount(0);
+  await fit(partner);
+  await expect(other.getByText('Shared by ' + email)).toHaveCount(0);
+  await expect(other.getByText(/Choose Add child/)).toBeVisible();
+  await click('Remove');
+  await click('Remove access');
+  await expect(partner.getByText('Shared by ' + email)).toHaveCount(0);
+  await expect(partner.getByText('Parent report · Sam')).toHaveCount(0);
+  await click('Disconnect this profile');
+  await click('Confirm disconnect');
+  await tap('Edit targets');
+  await page.getByLabel('Arithmetic target').fill('37');
+  await tap('Save targets');
   await expect(page.getByText(/Sync paused/)).toBeVisible();
+  await tap('Stop sharing');
+  await tap('Switch');
+  await tap('Alex');
+  await tap('My progress');
+  await tap('Parent report');
+  await tap('Edit targets');
+  await page.getByLabel('Arithmetic target').fill('34');
+  await tap('Save targets');
+  await phone.getByRole('button', { name: /Alex Connected/ }).click();
+  await expect(phone.getByText('Target 92 / 110')).toBeVisible();
   expect((await savedData(page))?.attempts.length).toBe(1);
   expect(await savedData(phone)).toBeNull();
-  await phone.close();
+  await Promise.all([phone.close(), partner.close(), other.close()]);
+});
+
+test('a linked v4 tablet and parent keep their work when both upgrade', async ({ page, browser }) => {
+  test.skip(!process.env.TEST_V4, 'Requires the original v4 dev server on port 5192');
+  const phone = await browser.newPage();
+  // Keep the browser origin (and both local stores) stable across the release.
+  // A local server switch leaves Firebase streaming connections untouched.
+  let port = 5192;
+  const server = createServer((req, res) => {
+    get({ hostname: 'localhost', port, path: req.url }, response => {
+      res.writeHead(response.statusCode ?? 500, { ...response.headers, 'cache-control': 'no-store' });
+      response.pipe(res);
+    }).on('error', () => { res.writeHead(502); res.end(); });
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('Cannot open upgrade test server');
+  const v4 = 'http://127.0.0.1:' + address.port + '/ks2-sats-maths/';
+  try {
+    await page.goto(v4);
+    await page.getByLabel('Name').fill('Existing');
+    await button(page, 'Start').click();
+    await page.getByRole('button', { name: /Daily 10/ }).tap();
+    await finish(page, 0, 10);
+    await button(page, 'See the report').click();
+    await button(page, 'Parent report').click();
+    await button(page, 'Pair this iPad').click();
+    await phone.goto(v4 + '#parent');
+    await expect(phone.getByText(/Running in emulator mode/i)).toBeAttached();
+    const popup = phone.waitForEvent('popup');
+    await button(phone, 'Sign in with Google').click();
+    const google = await popup;
+    await google.locator('#add-account-button').waitFor();
+    const previous = google.getByText('owner@example.com', { exact: true });
+    if (await previous.isVisible()) await previous.click();
+    else {
+      await google.locator('#add-account-button').click();
+      await google.locator('#email-input').fill('owner@example.com');
+      await google.locator('#sign-in').click();
+    }
+    await phone.getByText(/Create pairing code|Disconnect iPad/).first().waitFor();
+    if (await button(phone, 'Disconnect iPad').isVisible()) {
+      await button(phone, 'Disconnect iPad').click();
+      await button(phone, 'Confirm disconnect').click();
+    }
+    await button(phone, 'Create pairing code').click();
+    await page.getByLabel('Pairing code').fill(await phone.locator('.family-code').innerText());
+    await button(page, 'Pair and share').click();
+    await expect(phone.getByText('Parent report · Existing')).toBeVisible();
+    const before = await savedData(page);
+    expect(before?.attempts[0].completedAt).toBeTruthy();
+    port = 5191;
+    await Promise.all([page.reload(), phone.reload()]);
+    await expect(phone.getByRole('heading', { name: 'Family Hub' })).toBeVisible();
+    await expect(phone.getByText('Parent report · Existing')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Family Hub' })).toBeVisible();
+    expect(await savedData(page)).toEqual(before);
+    await button(page, 'My progress').click();
+    await button(page, 'Parent report').click();
+    await button(page, 'Edit targets').click();
+    await page.getByLabel('Arithmetic target').fill('31');
+    await button(page, 'Save targets').click();
+    await expect(phone.getByText('Target 89 / 110')).toBeVisible();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+    await phone.close();
+  }
 });

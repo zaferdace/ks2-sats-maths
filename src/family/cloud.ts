@@ -1,7 +1,8 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInAnonymously, signInWithPopup, signOut } from 'firebase/auth';
-import { collection, connectFirestoreEmulator, doc, getFirestore, onSnapshot, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
-import type { StoreData } from '../store/model';
+import { collection, connectFirestoreEmulator, deleteDoc, doc, getDocFromServer, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { receipts, type Link } from './links';
+import type { Profile, StoreData } from '../store/model';
 import { newCode, readReport, reportItems, validCode, validId, type Report } from './report';
 
 const demo = import.meta.env.DEV && import.meta.env.VITE_FAMILY_DEMO === 'true';
@@ -19,29 +20,113 @@ if (demo) {
   connectFirestoreEmulator(db, '127.0.0.1', 18888);
 }
 
-const access = doc(db, 'family/access');
-export const login = () => signInWithPopup(auth, new GoogleAuthProvider());
+export const login = () => signInWithPopup(auth, new GoogleAuthProvider().setCustomParameters({ prompt: 'select_account' }));
 export const logout = () => signOut(auth);
-export const invite = () => setDoc(access, { device: '', profile: '', code: newCode(), issuedAt: serverTimestamp() });
-export const revoke = () => setDoc(access, { device: '', profile: '' });
+export interface Parent { uid: string; email: string }
+export interface Share { owner: string; from: string; email: string }
+export interface Child extends Link { name: string; connected: boolean; at: number }
+type Fail = () => void;
 
-export interface LinkState {
-  profile?: string;
-  code?: string;
-  expiry?: number;
-}
+const childRef = ({ owner, child }: Link) => doc(db, 'homes', owner, 'children', child);
+const itemsRef = (link: Link) => link.child === 'legacy'
+  ? collection(db, 'reports', link.profile, 'items') : collection(childRef(link), 'items');
 
-export function watchLink(next: (link: LinkState) => void, fail: () => void) {
-  return onSnapshot(access, { includeMetadataChanges: true }, snap => {
-    // Never show a locally queued invite or another session's cached result.
-    if (snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
-    const data = snap.data();
-    next({ profile: data?.profile, code: data?.code, expiry: data?.issuedAt?.toMillis() + 600000 });
+export function watchChildren(owner: string, next: (children: Child[]) => void, fail: Fail) {
+  return onSnapshot(collection(db, 'homes', owner, 'children'), { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+    next(snap.docs.map(row => {
+      const { name, profile, device, linkedAt } = row.data();
+      return { owner, child: row.id, profile, name, connected: !!device, at: linkedAt.toMillis() };
+    }).sort((a, b) => b.at - a.at));
   }, fail);
 }
 
-export function watchReport(id: string, next: (report: Report | null, at: number) => void, fail: () => void) {
-  return onSnapshot(collection(db, 'reports', id, 'items'), { includeMetadataChanges: true }, snap => {
+export function watchShares(parent: Parent, incoming: boolean, next: (shares: Share[]) => void, fail: Fail) {
+  const list = incoming ? collection(db, 'inboxes', parent.email.toLowerCase(), 'homes')
+    : collection(db, 'homes', parent.uid, 'viewers');
+  return onSnapshot(list, { includeMetadataChanges: true }, snap => {
+    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) next(snap.docs.map(row => row.data() as Share));
+  }, fail);
+}
+
+// Only the family owner can grant or revoke report access. The inbox is for
+// discovery by the recipient. Rules check the owner's viewer record on every read.
+export async function shareWith(parent: Parent, address: string, enable: boolean) {
+  const email = address.trim().toLowerCase();
+  if (!/^[^/\s@]+@[^/\s@]+\.[^/\s@]+$/.test(email) || email === parent.email.toLowerCase()) throw new Error('Invalid recipient');
+  const batch = writeBatch(db);
+  const viewer = doc(db, 'homes', parent.uid, 'viewers', email);
+  const inbox = doc(db, 'inboxes', email, 'homes', parent.uid);
+  for (const ref of [viewer, inbox]) {
+    if (enable) batch.set(ref, { owner: parent.uid, email, from: parent.email });
+    else batch.delete(ref);
+  }
+  await batch.commit();
+}
+
+const access = doc(db, 'family/access');
+const pointer = doc(db, 'family/legacy');
+
+// v4 used a single private path. Only the original verified account may bind
+// its existing report to its own family. No copy, delete or tablet re-pair.
+export function watchLegacy(owner: string, own: boolean, next: (child: Child | null) => void, fail: Fail) {
+  let live = true;
+  const stop = onSnapshot(own ? access : pointer, { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+    const data = snap.data();
+    if (!data?.profile || (!own && data.owner !== owner)) return next(null);
+    const profile = data.profile as string;
+    next({ owner, profile, child: 'legacy', name: 'Original profile', connected: true, at: 0 });
+    if (own) void getDocFromServer(pointer).then(current => {
+      if (live && (current.data()?.owner !== owner || current.data()?.profile !== profile)) {
+        return setDoc(pointer, { owner, profile });
+      }
+    }).catch(() => { if (live) fail(); });
+  }, error => {
+    // Ordinary new families have no permission on the private v4 documents.
+    if (error.code === 'permission-denied') next(null);
+    else fail();
+  });
+  return () => { live = false; stop(); };
+}
+
+export function disconnect(child: Child) {
+  return child.child === 'legacy' ? setDoc(access, { device: '', profile: '' })
+    : updateDoc(childRef(child), { device: '' });
+}
+
+export async function invite(owner: string) {
+  const code = newCode();
+  await setDoc(doc(db, 'tickets', code), { owner, issuedAt: serverTimestamp() });
+  return code;
+}
+export const cancelInvite = (code: string) => deleteDoc(doc(db, 'tickets', code));
+
+export async function pair(profile: Profile, code: string): Promise<Link> {
+  if (!validCode(code) || !validId(profile.id) || !navigator.onLine) throw new Error('Invalid link');
+  await auth.authStateReady();
+  const existing = auth.currentUser;
+  if (existing && !existing.isAnonymous) throw new Error('Parent signed in');
+  const user = existing ?? (await signInAnonymously(auth)).user;
+  try {
+    const ticket = doc(db, 'tickets', code);
+    const owner = (await getDocFromServer(ticket)).data()?.owner;
+    if (!owner || !validId(owner)) throw new Error('Unknown family');
+    const link = { owner, child: code, profile: profile.id };
+    const batch = writeBatch(db);
+    batch.set(childRef(link), { profile: profile.id, device: user.uid, name: profile.name, linkedAt: serverTimestamp() });
+    batch.delete(ticket);
+    await batch.commit();
+    return link;
+  } catch (error) {
+    // An invalid code for a sibling must never log out an already linked iPad.
+    if (!existing) await logout();
+    throw error;
+  }
+}
+
+export function watchReport(link: Link, next: (report: Report | null, at: number) => void, fail: () => void) {
+  return onSnapshot(itemsRef(link), { includeMetadataChanges: true }, snap => {
     if (snap.metadata.fromCache) return;
     try {
       const items = new Map<string, string>();
@@ -51,23 +136,9 @@ export function watchReport(id: string, next: (report: Report | null, at: number
         items.set(item.id, json);
         at = Math.max(at, updatedAt.toMillis());
       }
-      next(readReport(items, id), at);
+      next(readReport(items, link.profile), at);
     } catch { fail(); }
   }, fail);
-}
-
-export async function pair(profile: string, proof: string) {
-  if (!validCode(proof) || !validId(profile) || !navigator.onLine) throw new Error('Invalid link');
-  await auth.authStateReady();
-  if (auth.currentUser && !auth.currentUser.isAnonymous) throw new Error('Parent signed in');
-  const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
-  try {
-    await setDoc(access, { device: user.uid, profile, proof });
-  } catch (error) {
-    // A mistyped code must not trap an unpaired phone in practice mode.
-    await logout();
-    throw error;
-  }
 }
 
 async function digest(json: string) {
@@ -78,14 +149,14 @@ async function digest(json: string) {
 
 // Only record fingerprints after the server acknowledges the batch. Unsent results
 // stay in the existing local store and are retried even after closing the app offline.
-export const receipts = 'sats-family/sent-v1';
-export async function publish(data: StoreData, id: string, active: () => boolean) {
+export async function publish(data: StoreData, link: Link, active: () => boolean) {
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user?.isAnonymous) throw new Error('Link lost');
-  const items = reportItems(data, id);
+  const items = reportItems(data, link.profile);
+  const receiptKey = receipts(link);
   let sent = new Map<string, string>();
-  try { sent = new Map(JSON.parse(localStorage.getItem(receipts) ?? '[]')); } catch { /* resend */ }
+  try { sent = new Map(JSON.parse(localStorage.getItem(receiptKey) ?? '[]')); } catch { /* resend */ }
   const pending: [string, string, string][] = [];
   for (const [key, json] of items) {
     const hash = await digest(json);
@@ -96,11 +167,12 @@ export async function publish(data: StoreData, id: string, active: () => boolean
     const batch = writeBatch(db);
     const chunk = pending.slice(start, start + 8);
     for (const [key, json] of chunk) {
-      batch.set(doc(db, 'reports', id, 'items', key), { json, updatedAt: serverTimestamp() });
+      const fields = { json, updatedAt: serverTimestamp() };
+      batch.set(doc(itemsRef(link), key), link.child === 'legacy' ? fields : { ...fields, profile: link.profile });
     }
     await batch.commit();
     if (!active()) return;
     for (const [key, , hash] of chunk) sent.set(key, hash);
-    localStorage.setItem(receipts, JSON.stringify([...sent]));
+    localStorage.setItem(receiptKey, JSON.stringify([...sent]));
   }
 }

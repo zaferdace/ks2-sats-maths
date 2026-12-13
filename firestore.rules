@@ -1,4 +1,9 @@
 rules_version = '2';
+// V5 tickets: single-use random codes with owner UID and server issue time.
+// Under each home (Google UID), viewers are private email grants. Children
+// use the redeemed code, a fixed local profile, name, device UID and link time.
+// V5 report items also bind their JSON to that profile. V4 records stay in place.
+// /family/legacy binds the active V4 profile to its verified owner UID.
 // /family/access has exactly one state: revoked (empty device and profile),
 // invited (also a 16-character code and server issuedAt), or paired
 // (anonymous device UID, local profile ID and consumed proof string).
@@ -46,16 +51,108 @@ service cloud.firestore {
       let access = getAfter(/databases/$(database)/documents/family/access).data;
       return access.device == request.auth.uid && access.profile == profileId;
     }
-    function validItem(id, data) {
+    function itemBody(id, data) {
       return (id == 'profile' || id.matches('^a-[A-Za-z0-9_-]{1,128}$'))
-        && exact(data, ['json', 'updatedAt'])
         && data.json is string && data.json.size() > 0 && data.json.size() <= 900000
         && data.updatedAt == request.time;
     }
     match /reports/{profileId}/items/{itemId} {
-      allow read: if owner() && validId(profileId);
+      allow read: if validId(profileId) && (owner() || legacyRead(profileId));
       allow create, update: if provider('anonymous') && validId(profileId)
-        && paired(profileId) && validItem(itemId, request.resource.data);
+        && paired(profileId) && exact(request.resource.data, ['json', 'updatedAt'])
+        && itemBody(itemId, request.resource.data);
+    }
+    function google() {
+      return provider('google.com') && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+    function owns(home) {
+      return google() && request.auth.uid == home;
+    }
+    function viewer(home) {
+      return google() && (request.auth.uid == home ||
+        exists(/databases/$(database)/documents/homes/$(home)/viewers/$(request.auth.token.email.lower())));
+    }
+    function validGrant(home, address, d, mirror) {
+      return owns(home) && exact(d, ['owner','email','from'])
+        && d.owner == home && d.from == request.auth.token.email
+        && d.email == address && address != d.from.lower() && address.size() <= 254
+        && address.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')
+        && getAfter(mirror).data == d;
+    }
+    // Identical grant copies are created and removed in one batch.
+    match /homes/{home}/viewers/{address} {
+      function inbox() {
+        return /databases/$(database)/documents/inboxes/$(address)/homes/$(home);
+      }
+      allow read: if owns(home);
+      allow create: if validGrant(home, address, request.resource.data, inbox());
+      allow delete: if owns(home) && !existsAfter(inbox());
+    }
+    match /inboxes/{address}/homes/{home} {
+      function grant() {
+        return /databases/$(database)/documents/homes/$(home)/viewers/$(address);
+      }
+      allow read: if google() && request.auth.token.email.lower() == address;
+      allow create: if validGrant(home, address, request.resource.data, grant());
+      allow delete: if owns(home) && !existsAfter(grant());
+    }
+    function active(t) {
+      return t.issuedAt <= request.time && request.time < t.issuedAt + duration.value(10, 'm');
+    }
+    function validTicket(code, t) {
+      return owns(t.owner) && code.matches('^[A-Z2-9]{16}$')
+        && exact(t, ['owner','issuedAt']) && t.issuedAt == request.time
+        && !exists(/databases/$(database)/documents/homes/$(t.owner)/children/$(code));
+    }
+    function redeemed(home, code) {
+      let child = /databases/$(database)/documents/homes/$(home)/children/$(code);
+      return !exists(child) && getAfter(child).data.device == request.auth.uid;
+    }
+    match /tickets/{code} {
+      allow create: if validTicket(code, request.resource.data);
+      allow get: if owns(resource.data.owner) || (provider('anonymous') && active(resource.data));
+      allow delete: if owns(resource.data.owner) ||
+        (provider('anonymous') && active(resource.data) && redeemed(resource.data.owner, code));
+    }
+    function validChild(home, code, d) {
+      let ticket = /databases/$(database)/documents/tickets/$(code);
+      return exact(d, ['profile','device','name','linkedAt'])
+        && validId(d.profile) && d.device == request.auth.uid
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+        && d.linkedAt == request.time && get(ticket).data.owner == home
+        && active(get(ticket).data) && !existsAfter(ticket);
+    }
+    function validDisconnect(d) {
+      return d.device == '' && d.diff(resource.data).affectedKeys().hasOnly(['device']);
+    }
+    function validReport(home, code, item, d) {
+      let child = getAfter(/databases/$(database)/documents/homes/$(home)/children/$(code)).data;
+      return exact(d, ['profile','json','updatedAt']) && itemBody(item, d)
+        && child.device == request.auth.uid && child.profile == d.profile;
+    }
+    match /homes/{home}/children/{code} {
+      allow read: if viewer(home);
+      allow create: if provider('anonymous') && validChild(home, code, request.resource.data);
+      allow update: if owns(home) && validDisconnect(request.resource.data);
+      match /items/{item} {
+        allow read: if viewer(home);
+        allow create, update: if provider('anonymous') && validReport(home, code, item, request.resource.data);
+      }
+    }
+    function current(profile) {
+      return validId(profile) && get(/databases/$(database)/documents/family/access).data.profile == profile;
+    }
+    function validLegacy(d) {
+      return exact(d, ['owner','profile']) && d.owner == request.auth.uid && current(d.profile);
+    }
+    function legacyRead(profile) {
+      let link = get(/databases/$(database)/documents/family/legacy).data;
+      return link.profile == profile && current(profile) && viewer(link.owner);
+    }
+    match /family/legacy {
+      allow get: if owner() || (current(resource.data.profile) && viewer(resource.data.owner));
+      allow create, update: if owner() && validLegacy(request.resource.data);
     }
   }
 }

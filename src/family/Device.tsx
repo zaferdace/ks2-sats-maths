@@ -7,19 +7,20 @@ import { normaliseCode, validCode } from './report';
 import type { useSharing } from './useSharing';
 
 export function Device({ profile, sharing, open }: {
-  profile: Profile; sharing: ReturnType<typeof useSharing>; open: () => void;
+  profile: Profile; sharing: ReturnType<typeof useSharing>; open?: () => void;
 }) {
   const [form, show] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const paired = sharing.devices.some(link => link.profile === profile.id);
   const clean = normaliseCode(code);
   async function submit() {
     setBusy(true);
     setError('');
     try {
-      if (sharing.id) await sharing.disconnect();
-      else await sharing.connect(profile.id, clean);
+      if (paired) await sharing.disconnect(profile.id);
+      else await sharing.connect(profile, clean);
       setCode('');
       show(false);
     } catch {
@@ -28,16 +29,16 @@ export function Device({ profile, sharing, open }: {
   }
   return (
     <Card>
-      <CardTitle className="flex items-center gap-2"><Smartphone aria-hidden />Family sync</CardTitle>
-      {sharing.id ? <>
-        <p role="status">{sharing.id === profile.id ? sharing.status : 'Another profile is linked on this device.'}</p>
+      <CardTitle className="flex items-center gap-2"><Smartphone aria-hidden />Family sync · {profile.name}</CardTitle>
+      {paired ? <>
+        <p role="status">{sharing.statuses.get(profile.id) ?? 'Connecting…'}</p>
         <div className="flex flex-wrap gap-3">
-          {sharing.id === profile.id && <Button onClick={sharing.retry}><Cloud aria-hidden />Sync now</Button>}
+          <Button onClick={sharing.retry}><Cloud aria-hidden />Sync now</Button>
           <Button disabled={busy} onClick={submit}>Stop sharing</Button>
         </div>
-        <CardDescription>Stopping keeps existing reports. Use Disconnect on the parent phone to revoke access.</CardDescription>
+        <CardDescription>Stopping affects only {profile.name}. Existing reports are kept. Use Disconnect on the parent phone to revoke access.</CardDescription>
       </> : form ? <form className="grid min-w-0 gap-3" onSubmit={e => { e.preventDefault(); void submit(); }}>
-        <p>On your phone, open Parent report and create a code. Enter it here to share {profile.name}’s name, targets and past and future marked papers, including answers and timings, with the parent via Firebase. Your local results stay here.</p>
+        <p>On your phone, open Parent report → Add child. Only use a code from your own family. Pairing shares {profile.name}’s name, targets and all submitted papers, answers and timings with that family’s parents through Firebase. The service operator can access stored data. Local results stay here.</p>
         <label className="grid min-w-0 gap-1 font-bold">Pairing code
           <input className="w-full min-w-0" value={code} onChange={e => setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={24} placeholder="XXXX XXXX XXXX XXXX" />
         </label>
@@ -46,10 +47,10 @@ export function Device({ profile, sharing, open }: {
           <Button disabled={busy} onClick={() => { show(false); setError(''); setCode(''); }}>Cancel</Button>
         </div>
       </form> : <>
-        <CardDescription>View this profile’s submitted work on a parent’s phone. Sharing is off.</CardDescription>
+        <CardDescription>Sharing is off for {profile.name}. Each child needs their own code, even on a shared iPad.</CardDescription>
         <div className="flex flex-wrap gap-3">
           <Button variant="primary" onClick={() => show(true)}>Pair this iPad</Button>
-          <Button onClick={open}>View as parent</Button>
+          {open && <Button onClick={open}>Family link</Button>}
         </div>
       </>}
       {error && <p role="alert">{error}</p>}

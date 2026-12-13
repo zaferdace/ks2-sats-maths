@@ -1,59 +1,72 @@
 import { useEffect, useState } from 'react';
-import type { StoreData } from '../store/model';
+import type { Profile, StoreData } from '../store/model';
+import { linkKey, links, oldKey, receipts, saveLinks, type Link } from './links';
 
-const key = 'sats-family/profile-v1';
-function linked() {
-  try { return localStorage.getItem(key); } catch { return null; }
+function readLinks() {
+  try { return links(localStorage); } catch { return []; }
 }
 
 export function useSharing(data: StoreData, testing: boolean) {
-  const [id, setId] = useState(linked);
-  const [status, setStatus] = useState('Checking connection…');
+  const [devices, setDevices] = useState(readLinks);
+  const [statuses, setStatuses] = useState(new Map<string, string>());
   const [attempt, retry] = useState(0);
   useEffect(() => {
-    if (!id) return;
     const resume = () => retry(n => n + 1);
+    const reload = (event: StorageEvent) => {
+      if (event.key === null || event.key === linkKey || event.key === oldKey) setDevices(readLinks());
+    };
+    window.addEventListener('storage', reload);
     window.addEventListener('online', resume);
     window.addEventListener('offline', resume);
     window.addEventListener('pageshow', resume);
     return () => {
+      window.removeEventListener('storage', reload);
       window.removeEventListener('online', resume);
       window.removeEventListener('offline', resume);
       window.removeEventListener('pageshow', resume);
     };
-  }, [id]);
+  }, []);
 
   useEffect(() => {
-    if (!id || testing) return;
+    if (testing || !devices.length) return;
     let stopped = false;
-    const active = () => !stopped && linked() === id;
-    void Promise.resolve().then(async () => {
-      if (!active()) return;
-      setStatus('Checking for new results…');
-      if (navigator.onLine) await (await import('./cloud')).publish(data, id, active);
-    }).then(() => {
-      if (active()) setStatus(navigator.onLine ? 'Submitted results synced' : 'Offline · results will sync when this app is online.');
-    }).catch(() => {
-      if (active()) setStatus('Sync paused. Check your connection or disconnect and pair again.');
-    });
+    async function sync(link: Link) {
+      const active = () => !stopped && readLinks().some(item => item.profile === link.profile && item.child === link.child && item.owner === link.owner);
+      const status = (message: string) => {
+        if (active()) setStatuses(old => new Map(old).set(link.profile, message));
+      };
+      status('Checking for new results…');
+      if (!navigator.onLine) return status('Offline · results will sync when this app is online.');
+      try {
+        await (await import('./cloud')).publish(data, link, active);
+        status('Submitted results synced');
+      } catch {
+        status('Sync paused. Check your connection or stop sharing and pair again.');
+      }
+    }
+    // Isolate errors. Revoking one child must not block a sibling.
+    for (const link of devices) void sync(link);
     return () => { stopped = true; };
-  }, [id, data, testing, attempt]);
+  }, [devices, data, testing, attempt]);
 
-  async function connect(profile: string, code: string) {
+  async function connect(profile: Profile, code: string) {
+    const current = links(localStorage);
+    if (current.some(link => link.profile === profile.id)) throw new Error('Already linked');
     const cloud = await import('./cloud');
-    await cloud.pair(profile, code);
-    localStorage.removeItem(cloud.receipts);
-    localStorage.setItem(key, profile);
-    setId(profile);
+    const link = await cloud.pair(profile, code);
+    const next = [...links(localStorage), link];
+    saveLinks(localStorage, next);
+    setDevices(next);
   }
 
-  async function disconnect() {
-    localStorage.removeItem(key);
-    setId(null);
-    const cloud = await import('./cloud');
-    localStorage.removeItem(cloud.receipts);
-    await cloud.logout();
+  async function disconnect(profile: string) {
+    const current = links(localStorage);
+    const next = current.filter(link => link.profile !== profile);
+    saveLinks(localStorage, next);
+    setDevices(next);
+    for (const link of current) if (link.profile === profile) localStorage.removeItem(receipts(link));
+    if (!next.length) await (await import('./cloud')).logout();
   }
 
-  return { id, status, connect, disconnect, retry: () => retry(n => n + 1) };
+  return { devices, statuses, connect, disconnect, retry: () => retry(n => n + 1) };
 }

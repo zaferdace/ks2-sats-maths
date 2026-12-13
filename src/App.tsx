@@ -1,4 +1,4 @@
-import { ChartColumn, Sailboat, Settings } from 'lucide-react';
+import { ChartColumn, Sailboat, Settings, Users } from 'lucide-react';
 import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { Device } from './family/Device';
 import { useSharing } from './family/useSharing';
@@ -71,7 +71,10 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   const profile = data.profiles.find((p) => p.id === data.currentProfileId);
   const [screen, setScreen] = useState<Screen>(() => location.hash === '#parent' ? { name: 'phone' } : { name: profile ? 'home' : 'profiles' });
   const sharing = useSharing(data, screen.name === 'test');
-  const openPhone = () => setScreen({ name: 'phone' });
+  const openPhone = () => {
+    history.replaceState(null, '', location.pathname + location.search + '#parent');
+    setScreen({ name: 'phone' });
+  };
   // A message for the screen it was raised on; it goes away when the screen changes.
   const [notice, setNotice] = useState<{ text: string; on: Screen } | null>(null);
   const [homeScreenTip, setHomeScreenTip] = useState(() => isAppleTouchDevice() && !isStandalone() && !homeScreenTipDismissed());
@@ -138,7 +141,9 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
       <ParentPhone close={() => {
         if (location.hash === '#parent') history.replaceState(null, '', location.pathname + location.search);
         setScreen(profile ? { name: 'home' } : { name: 'profiles' });
-      }} />
+      }}>
+        {profile && <Device profile={profile} sharing={sharing} />}
+      </ParentPhone>
     </Suspense>;
   } else if (!profile || screen.name === 'profiles') {
     body = (
@@ -249,7 +254,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     <div className="app">
       {screen.name !== 'test' && <header className="studio-mast">
         <span className="studio-wordmark"><Sailboat aria-hidden /> SATs Studio</span>
-        {screen.name !== 'phone' && (!profile || screen.name === 'profiles') && <button type="button" onClick={openPhone}><ChartColumn aria-hidden />Parent report</button>}
+        {screen.name !== 'phone' && <button className="family-entry" type="button" onClick={openPhone}><Users aria-hidden />Family Hub</button>}
         {profile && screen.name !== 'profiles' && screen.name !== 'phone' && <nav aria-label="Studio">
           {screen.name !== 'report' && screen.name !== 'parent' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}
           {screen.name !== 'settings' && <button type="button" aria-label="Settings" title="Settings" onClick={() => setScreen({ name: 'settings' })}><Settings aria-hidden /></button>}

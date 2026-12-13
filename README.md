@@ -75,25 +75,31 @@ SATs-style practice for Year 6, maths and English, as an offline web app made fo
 - **Local by default.** Practice and backups use the existing IndexedDB and localStorage store.
   Family sync is optional and does not replace backups.
 
-## Family sync
+## Family Hub (v5)
 
-Open [Parent report](https://zaferdace.github.io/ks2-sats-maths/#parent) on the phone.
-Sign in with the authorised Google account and create a private code. In the existing iPad
-installation select the pupil and open **My progress → Parent report → Pair this iPad**.
-Enter the code within ten minutes. The phone displays a read-only report, including the latest
-ten sessions, mocks and targets. Corrections and updated targets are made on the iPad.
+1. Open [Family Hub](https://zaferdace.github.io/ks2-sats-maths/#parent) on a phone and sign
+   in with your Google account. The Family Hub button in the app also shows a phone QR code.
+2. Choose **Add child**. In the existing iPad installation select or create a separate profile
+   for that child, then open **Family Hub → Pair this iPad** and enter the private code within
+   ten minutes. Only use codes you generated yourself. Repeat for siblings on the same iPad
+   or different devices. An existing v4 pairing keeps its original link and storage.
+3. Under **Manage parent access** confirm the other parent's exact Google email. That account
+   can read all past and future reports in the family. No email is sent. The second parent
+   signs in independently and selects **Shared by**. Only the owner manages sharing and can
+   remove access. Do not leave a parent account signed in on a shared device.
 
-Only one profile on one paired device publishes to Firestore. The report contains the
-profile name, targets, marked papers, answers and timings. Draft answers and manually
-entered school tests stay local. Reopen the app online to catch up after offline practice.
-Stop sharing on the tablet to stop uploads. Disconnect on the phone to revoke the device.
-Neither deletes stored results. Clearing Safari storage can still remove local practice.
+Reports contain the profile name, targets, submitted papers, answers and timings. Draft answers
+and school tests entered manually stay local. Practice remains available offline. Reopen online to
+catch up. Edit marks and targets on the tablet. **Stop sharing** stops uploads for that profile.
+**Disconnect this profile** revokes its write access. Neither deletes saved results. The Firebase
+project administrator can access stored data. Use a nickname and keep local backups.
 
-The checked-in Firestore rules use an example owner for local tests. The private Firebase
-console uses the real verified owner. Never deploy the example address over the live rules.
-For an isolated test use Auth and Firestore emulators for `demo-sats-family` on 18999 and
-18888 with the example rules, run `VITE_FAMILY_DEMO=true npm run dev -- --port 5191` and
-`npx playwright test -c scripts/family.config.ts`. No real accounts are used in this test.
+The Firestore rules use an example email for the original v4 owner in tests. The private console
+keeps the actual address. Do not replace the live v4 address with the example. Test on the local
+Auth and Firestore emulators for `demo-sats-family` on ports 18999 and 18888 with these example rules.
+Run `FAMILY_TEST_PORT=18888 node scripts/family-rules.cjs`, then `VITE_FAMILY_DEMO=true npm run dev -- --port 5191`
+and `npx playwright test -c scripts/family.config.ts`. For the upgrade test, serve v4 with the same
+demo flag on port 5192 and set `TEST_V4=1` for Playwright.
 
 ## Install on an iPad
 
