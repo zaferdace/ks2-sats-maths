@@ -1,6 +1,8 @@
 // Run against a local Vite dev server with VITE_FAMILY_DEMO=true and the two emulators.
 import { createServer, get } from 'node:http';
 import { test, expect, type Page } from '@playwright/test';
+import { generatePaper } from '../src/gen/paper';
+import { addProfile, createAttempt, emptyStore, submitSession } from '../src/store/model';
 import { createProfile, finish, savedData, card } from '../e2e/app';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).first();
@@ -277,4 +279,91 @@ test('one child signs in on an old profile and a clean device without losing eit
   await expect(phone.locator('.parent-row')).toHaveCount(3);
   await fit(phone);
   await Promise.all([mac.close(), phone.close(), clean.close()]);
+});
+
+test('a second parent can reopen a shared report with 93 sessions across two devices', async ({ page, browser }) => {
+  test.setTimeout(60000);
+  const owner = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const viewer = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  const laptop = await browser.newPage();
+  const now = Date.now();
+  const email = 'family' + now + '@example.com';
+  const second = 'viewer' + now + '@example.com';
+  async function seed(device: Page, name: string, count: number) {
+    const data = addProfile(emptyStore(), name, now, name);
+    const questions = generatePaper('TESTAB').slice(0, 8);
+    data.attempts = Array.from({ length: count }, (_, n) => {
+      const at = now - (n + 1) * 3600000;
+      return submitSession(createAttempt(name, 'practice', 'TESTAB', questions, at, name + n), at + 1000);
+    });
+    await device.goto('./');
+    await device.evaluate(store => localStorage.setItem('ks2-arithmetic/v1', JSON.stringify(store)), data);
+    await device.reload();
+    await expect(device.getByRole('heading', { name: 'Hi, ' + name })).toBeVisible();
+  }
+  await login(owner, email);
+  await seed(page, 'Casey', 55);
+  await pair(page, owner, 'Casey');
+  await seed(laptop, 'Laptop', 38);
+  await button(owner, 'Link another device').click();
+  await button(owner, 'Create sign-in code').click();
+  await button(laptop, 'Family Hub').click();
+  await button(laptop, 'Enter child code').click();
+  await laptop.getByLabel('Pairing code').fill(await owner.locator('.family-code').innerText());
+  await button(laptop, 'Continue').click();
+  await button(laptop, 'Sign in and combine').click();
+  await expect(button(owner, 'Show all 93 results')).toBeVisible();
+  await owner.getByText('Manage parent access').click();
+  await owner.getByLabel('Other parent’s Google email').fill(second);
+  await button(owner, 'Add parent').click();
+  await button(owner, 'Share reports').click();
+  await login(viewer, second);
+  for (const reopen of [false, true]) {
+    if (reopen) {
+      await button(viewer, 'Back to practice').click();
+      await viewer.reload();
+      await button(viewer, 'Family Hub').click();
+    }
+    await button(viewer, 'Shared by ' + email).click();
+    await button(viewer, 'Show all 93 results').click();
+    await expect(viewer.locator('.parent-row')).toHaveCount(93);
+    await expect(viewer.getByText('Unlink device')).toHaveCount(0);
+    await fit(viewer);
+  }
+  await Promise.all([owner.close(), viewer.close(), laptop.close()]);
+});
+
+test('Family Hub recovers once from a missing module and never enters a reload loop', async ({ page }) => {
+  const modulePath = /\/ParentPhone(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/;
+  let failures = 0;
+  const miss = () => page.route(modulePath, route => {
+    failures++;
+    return route.fulfill({ status: 404, contentType: 'text/plain', body: 'Old version' });
+  });
+  await page.goto('./');
+  await miss();
+  await button(page, 'Family Hub').click();
+  await expect(button(page, 'Reload Family Hub')).toBeVisible({ timeout: 10000 });
+  expect(failures).toBe(2);
+  await page.unroute(modulePath);
+  await button(page, 'Reload Family Hub').click();
+  await expect(button(page, 'Sign in with Google')).toBeVisible();
+  await button(page, 'Back to practice').click();
+  await page.reload();
+  await page.route(modulePath, route => route.abort(), { times: 1 });
+  await button(page, 'Family Hub').click();
+  await expect(button(page, 'Sign in with Google')).toBeVisible();
+  await expect(page).toHaveURL(/#parent$/);
+});
+
+test('a module failure leaves local practice available without a forced reload', async ({ page }) => {
+  await createProfile(page, 'Sam');
+  await expect.poll(async () => (await savedData(page))?.profiles[0]?.name).toBe('Sam');
+  const old = await savedData(page);
+  await page.route(/\/ParentPhone(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/, route => route.abort());
+  await button(page, 'Family Hub').click();
+  await expect(button(page, 'Reload Family Hub')).toBeVisible();
+  await button(page, 'Back to practice').click();
+  await expect(page.getByRole('heading', { name: 'Hi, Sam' })).toBeVisible();
+  expect(await savedData(page)).toEqual(old);
 });

@@ -1,5 +1,6 @@
 import { ChartColumn, Sailboat, Settings, Users } from 'lucide-react';
-import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { FamilyEntry } from './family/FamilyEntry';
 import { Device } from './family/Device';
 import { useSharing } from './family/useSharing';
 import { isItem } from './gen/types';
@@ -40,8 +41,6 @@ import { restoredMessage } from './ui/backup';
 import { dictate } from './ui/speech';
 import { dismissHomeScreenTip, homeScreenTipDismissed, isAppleTouchDevice, isStandalone } from './ui/standalone';
 import { useStore, type Update } from './useStore';
-
-const ParentPhone = lazy(() => import('./family/ParentPhone'));
 
 // Screens live in memory: no URL routing, so the home-screen app never loses its place.
 type Screen =
@@ -145,12 +144,12 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   let body;
   if (screen.name === 'phone') {
     body = <Suspense fallback={<p role="status">Opening parent report…</p>}>
-      <ParentPhone linked={!!sharing.devices.length} close={() => {
+      <FamilyEntry canRefresh={!data.profiles.length && !sharing.devices.length && !saveFailed} linked={!!sharing.devices.length} close={() => {
         if (location.hash === '#parent') history.replaceState(null, '', location.pathname + location.search);
         setScreen(profile ? { name: 'home' } : { name: 'profiles' });
       }}>
         {device()}
-      </ParentPhone>
+      </FamilyEntry>
     </Suspense>;
   } else if (!profile || screen.name === 'profiles') {
     body = (
