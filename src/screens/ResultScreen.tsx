@@ -40,13 +40,13 @@ interface Props {
   fromParent?: boolean;
   onHome: () => void;
   onReport: () => void;
-  onContinue: () => void;
+  onContinue?: () => void;
   /** Gives a written explanation its marks (or changes them). */
-  onSelfMark: (index: number, marks: number) => void;
+  onSelfMark?: (index: number, marks: number) => void;
   /** A grown-up accepts, or stops accepting, a typed reading answer marked wrong. */
-  onAccept: (index: number, accepted: boolean) => void;
+  onAccept?: (index: number, accepted: boolean) => void;
   /** Starts a topic practice (the question types that went wrong). */
-  onPractise: (request: StartRequest) => void;
+  onPractise?: (request: StartRequest) => void;
 }
 
 /** At most this many question types in a "practise what went wrong" set. */
@@ -139,7 +139,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
         </h1>
         <Button onClick={onHome}>
           <House aria-hidden />
-          Home
+          {onContinue ? 'Home' : 'Back to report'}
         </Button>
       </header>
 
@@ -216,7 +216,8 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
           PenLine,
           'Long multiplication and long division are worth 2 marks in the real test. Write out the formal method in the answer space: if the answer is wrong, a correct method with one slip still earns 1 mark.',
         )}
-      {pending > 0 &&
+      {!onSelfMark && pending > 0 && <p>Written answers still need marking on the iPad.</p>}
+      {onSelfMark && pending > 0 &&
         note(
           'warn',
           ClipboardCheck,
@@ -226,16 +227,16 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
             choose the marks. Until then {pending === 1 ? 'it is' : 'they are'} left out of the score.
           </>,
         )}
-      {selfMarked && pending === 0 && note('info', ClipboardCheck, 'Written answers were marked against a model answer. A grown-up can change a mark below.')}
+      {onSelfMark && selfMarked && pending === 0 && note('info', ClipboardCheck, 'Written answers were marked against a model answer. A grown-up can change a mark below.')}
 
       <div className="flex flex-wrap gap-3">
-        {next && (
+        {next && onContinue && (
           <Button variant="primary" size="lg" onClick={onContinue}>
             Start Day {next.day}
             <ArrowRight aria-hidden />
           </Button>
         )}
-        {practiceRequest && (
+        {practiceRequest && onPractise && (
           <Button size="lg" onClick={() => onPractise(practiceRequest)}>
             <RotateCcw aria-hidden />
             Practise what went wrong
@@ -330,7 +331,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
                             : 'Not quite'}
                       {!selfQ && max > 1 && ` · ${got}/${max} marks`}
                     </span>
-                    {selfQ && !isBlank(given) && (
+                    {onSelfMark && selfQ && !isBlank(given) && (
                       <span className="self-mark" role="group" aria-label={`Marks for question ${i + 1}`}>
                         {Array.from({ length: max + 1 }, (_, m) => (
                           <button
@@ -357,7 +358,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
                         <strong>How to do it:</strong> {METHOD_TIPS[q.typeId]}
                       </span>
                     )}
-                    {acceptable && (!right || given?.accepted) && (
+                    {onAccept && acceptable && (!right || given?.accepted) && (
                       <button type="button" className="btn btn-ghost small" onClick={() => onAccept(i, !given?.accepted)}>
                         {given?.accepted ? 'Undo: mark it wrong again' : 'Grown-up: the meaning is right (a spelling slip), accept it'}
                       </button>

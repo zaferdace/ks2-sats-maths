@@ -16,8 +16,9 @@ import { formatDate, formatDuration, formatSeconds } from '../ui/time';
 interface Props {
   profile: Profile;
   attempts: Attempt[];
-  onSave: (targets: Targets) => void;
-  onBack: () => void;
+  children?: React.ReactNode;
+  onSave?: (targets: Targets) => void;
+  onBack?: () => void;
   onOpen: (id: string, at: number, index?: number) => void;
 }
 
@@ -39,7 +40,7 @@ function MathsTargets({ targets, mocks, onSave }: { targets: Targets; mocks: Moc
     const data = new FormData(event.currentTarget);
     const values = { ...targets };
     for (const { key } of papers) values[key] = Number(data.get(key));
-    onSave(values);
+    onSave?.(values);
     setEditing(false);
   }
 
@@ -47,7 +48,7 @@ function MathsTargets({ targets, mocks, onSave }: { targets: Targets; mocks: Moc
     <Card className="parent-targets">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CardTitle>Maths targets</CardTitle>
-        {!editing && <Button onClick={() => setEditing(true)}><Pencil aria-hidden />Edit targets</Button>}
+        {onSave && !editing && <Button onClick={() => setEditing(true)}><Pencil aria-hidden />Edit targets</Button>}
       </div>
       <form onSubmit={save}>
         <div className="target-grid">
@@ -94,7 +95,7 @@ function MathsTargets({ targets, mocks, onSave }: { targets: Targets; mocks: Moc
 const ranges = [{ value: 7, label: '7 days' }, { value: 30, label: '30 days' }];
 const subjects = [{ value: 'all', label: 'All' }, { value: 'maths', label: 'Maths' }, { value: 'english', label: 'English' }] as const;
 
-export function ParentScreen({ profile, attempts, onSave, onBack, onOpen }: Props) {
+export function ParentScreen({ profile, attempts, onSave, onBack, onOpen, children }: Props) {
   const [days, setDays] = useState(7);
   const [subject, setSubject] = useState<'maths' | 'english' | 'all'>('all');
   const [now] = useState(Date.now);
@@ -108,8 +109,9 @@ export function ParentScreen({ profile, attempts, onSave, onBack, onOpen }: Prop
     <div className="page parent-page">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-3xl font-black">Parent report · {profile.name}</h1>
-        <Button onClick={onBack}><ArrowLeft aria-hidden />My progress</Button>
+        {onBack && <Button onClick={onBack}><ArrowLeft aria-hidden />My progress</Button>}
       </header>
+      {children}
       <MathsTargets targets={profile.targets ?? DEFAULT_TARGETS} mocks={mocks} onSave={onSave} />
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">

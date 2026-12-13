@@ -1,5 +1,7 @@
 import { ChartColumn, Sailboat, Settings } from 'lucide-react';
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { Device } from './family/Device';
+import { useSharing } from './family/useSharing';
 import { isItem } from './gen/types';
 import { makePaper } from './makePaper';
 import { PAPER_NAME } from './gen/catalog';
@@ -39,8 +41,11 @@ import { dictate } from './ui/speech';
 import { dismissHomeScreenTip, homeScreenTipDismissed, isAppleTouchDevice, isStandalone } from './ui/standalone';
 import { useStore, type Update } from './useStore';
 
+const ParentPhone = lazy(() => import('./family/ParentPhone'));
+
 // Screens live in memory: no URL routing, so the home-screen app never loses its place.
 type Screen =
+  | { name: 'phone' }
   | { name: 'profiles' }
   | { name: 'home'; panel?: HomePanel }
   | { name: 'test'; attemptId: string }
@@ -64,7 +69,9 @@ export default function App() {
 
 function Main({ data, update, saveFailed }: { data: StoreData; update: Update; saveFailed: boolean }) {
   const profile = data.profiles.find((p) => p.id === data.currentProfileId);
-  const [screen, setScreen] = useState<Screen>(() => ({ name: profile ? 'home' : 'profiles' }) as Screen);
+  const [screen, setScreen] = useState<Screen>(() => location.hash === '#parent' ? { name: 'phone' } : { name: profile ? 'home' : 'profiles' });
+  const sharing = useSharing(data, screen.name === 'test');
+  const openPhone = () => setScreen({ name: 'phone' });
   // A message for the screen it was raised on; it goes away when the screen changes.
   const [notice, setNotice] = useState<{ text: string; on: Screen } | null>(null);
   const [homeScreenTip, setHomeScreenTip] = useState(() => isAppleTouchDevice() && !isStandalone() && !homeScreenTipDismissed());
@@ -126,7 +133,14 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   const backup = () => JSON.stringify(data);
 
   let body;
-  if (!profile || screen.name === 'profiles') {
+  if (screen.name === 'phone') {
+    body = <Suspense fallback={<p role="status">Opening parent report…</p>}>
+      <ParentPhone close={() => {
+        if (location.hash === '#parent') history.replaceState(null, '', location.pathname + location.search);
+        setScreen(profile ? { name: 'home' } : { name: 'profiles' });
+      }} />
+    </Suspense>;
+  } else if (!profile || screen.name === 'profiles') {
     body = (
       <ProfilesScreen
         data={data}
@@ -186,7 +200,9 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
           ...d,
           profiles: d.profiles.map((p) => p.id === profile.id ? { ...p, targets, targetsUpdatedAt: Date.now() } : p),
         }))}
-      />
+      >
+        <Device profile={profile} sharing={sharing} open={openPhone} />
+      </ParentScreen>
     );
   } else if (screen.name === 'report') {
     body = (
@@ -227,13 +243,14 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     );
   }
 
-  const onStartScreen = !profile || screen.name === 'home' || screen.name === 'profiles';
+  const onStartScreen = (!profile && screen.name !== 'phone') || screen.name === 'home' || screen.name === 'profiles';
 
   return (
     <div className="app">
       {screen.name !== 'test' && <header className="studio-mast">
         <span className="studio-wordmark"><Sailboat aria-hidden /> SATs Studio</span>
-        {profile && screen.name !== 'profiles' && <nav aria-label="Studio">
+        {screen.name !== 'phone' && (!profile || screen.name === 'profiles') && <button type="button" onClick={openPhone}><ChartColumn aria-hidden />Parent report</button>}
+        {profile && screen.name !== 'profiles' && screen.name !== 'phone' && <nav aria-label="Studio">
           {screen.name !== 'report' && screen.name !== 'parent' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}
           {screen.name !== 'settings' && <button type="button" aria-label="Settings" title="Settings" onClick={() => setScreen({ name: 'settings' })}><Settings aria-hidden /></button>}
           <button className="studio-avatar" type="button" aria-label="Switch" title="Switch profile" onClick={() => {

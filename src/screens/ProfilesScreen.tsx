@@ -134,7 +134,7 @@ export function ProfilesScreen({ data, onSelect, onCreate, onRename, onRemove, o
             Start
           </button>
         </form>
-        <p className="muted small">No password needed. Everything is saved on this iPad only.</p>
+        <p className="muted small">No password needed. Saved on this device. Family sync is optional.</p>
       </section>
 
       <section className="card">

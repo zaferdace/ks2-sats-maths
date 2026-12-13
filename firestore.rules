@@ -1,0 +1,61 @@
+rules_version = '2';
+// /family/access has exactly one state: revoked (empty device and profile),
+// invited (also a 16-character code and server issuedAt), or paired
+// (anonymous device UID, local profile ID and consumed proof string).
+// /reports/{profileId}/items/{profile or a-<attemptId>} contains only a
+// bounded JSON string validated by the app and a server updatedAt timestamp.
+// Use the verified owner's address in the private console copy only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function provider(name) {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == name;
+    }
+    function owner() {
+      return provider('google.com') && request.auth.token.email_verified == true
+        && request.auth.token.email == 'owner@example.com';
+    }
+    function exact(data, keys) {
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+    function validId(id) {
+      return id is string && id.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+    function validReset(data) {
+      return data.device == '' && data.profile == '' && (
+        exact(data, ['device', 'profile']) ||
+        (exact(data, ['device', 'profile', 'code', 'issuedAt'])
+          && data.code is string && data.code.matches('^[A-Z2-9]{16}$')
+          && data.issuedAt == request.time));
+    }
+    function validClaim(data, old) {
+      return exact(old, ['device', 'profile', 'code', 'issuedAt'])
+        && old.device == '' && old.profile == ''
+        && old.issuedAt <= request.time && request.time < old.issuedAt + duration.value(10, 'm')
+        && exact(data, ['device', 'profile', 'proof'])
+        && data.device == request.auth.uid && validId(data.profile)
+        && data.proof is string && data.proof.matches('^[A-Z2-9]{16}$')
+        && data.proof == old.code;
+    }
+    match /family/access {
+      allow get: if owner();
+      allow create: if owner() && validReset(request.resource.data);
+      allow update: if (owner() && validReset(request.resource.data))
+        || (provider('anonymous') && validClaim(request.resource.data, resource.data));
+    }
+    function paired(profileId) {
+      let access = getAfter(/databases/$(database)/documents/family/access).data;
+      return access.device == request.auth.uid && access.profile == profileId;
+    }
+    function validItem(id, data) {
+      return (id == 'profile' || id.matches('^a-[A-Za-z0-9_-]{1,128}$'))
+        && exact(data, ['json', 'updatedAt'])
+        && data.json is string && data.json.size() > 0 && data.json.size() <= 900000
+        && data.updatedAt == request.time;
+    }
+    match /reports/{profileId}/items/{itemId} {
+      allow read: if owner() && validId(profileId);
+      allow create, update: if provider('anonymous') && validId(profileId)
+        && paired(profileId) && validItem(itemId, request.resource.data);
+    }
+  }
+}

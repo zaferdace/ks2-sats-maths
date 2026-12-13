@@ -235,3 +235,15 @@ body { background: var(--page); color: var(--ink); }
   .parent-row > span:first-child { min-width: 120px; }
   .daily-set { padding: 12px; gap: 8px; }
 }
+
+/* The linked report also opens directly on narrow parent phones. */
+.family-phone > .page { margin: 0; padding: 0; }
+.family-phone > [data-slot="card"] { width: min(100%, 600px); align-self: center; }
+.family-code { display: block; padding: 14px 4px; text-align: center; font: 700 clamp(15px, 4vw, 24px) monospace; border-radius: 14px; background: var(--accent-soft); }
+.family-phone :is(.parent-row, section, .tile) { min-width: 0; }
+@media (max-width: 540px) {
+  .family-phone [data-slot="card"] { padding: 14px; }
+  .family-phone :is(.target-grid, .period-grid, .insight-grid) { grid-template-columns: minmax(0, 1fr); }
+  .family-phone [data-slot="button"] { white-space: normal; }
+  .family-phone .result-spread { grid-template-columns: minmax(0, 1fr); }
+}

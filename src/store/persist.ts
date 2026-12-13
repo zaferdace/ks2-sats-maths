@@ -1,5 +1,5 @@
 // Persistence (IndexedDB, with a localStorage copy while it fits) plus backup/restore.
-// Everything stays on the device.
+// Local persistence is independent of optional parent reports.
 import { awaitingMark, isBlank } from '../answer/answer';
 import { PAPER_KINDS } from '../gen/types';
 import { idbGet, idbSet } from './idb';

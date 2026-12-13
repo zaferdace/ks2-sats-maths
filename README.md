@@ -72,8 +72,28 @@ SATs-style practice for Year 6, maths and English, as an offline web app made fo
   English or both.
 - **School tests.** A grown-up can type in the marks from a mock test at school (each paper, and the
   scaled scores); the report shows them beside the practice, against the expected standard.
-- **Private.** Everything happens on the device; results stay in the browser's storage
-  (IndexedDB). Settings has backup and restore.
+- **Local by default.** Practice and backups use the existing IndexedDB and localStorage store.
+  Family sync is optional and does not replace backups.
+
+## Family sync
+
+Open [Parent report](https://zaferdace.github.io/ks2-sats-maths/#parent) on the phone.
+Sign in with the authorised Google account and create a private code. In the existing iPad
+installation select the pupil and open **My progress → Parent report → Pair this iPad**.
+Enter the code within ten minutes. The phone displays a read-only report, including the latest
+ten sessions, mocks and targets. Corrections and updated targets are made on the iPad.
+
+Only one profile on one paired device publishes to Firestore. The report contains the
+profile name, targets, marked papers, answers and timings. Draft answers and manually
+entered school tests stay local. Reopen the app online to catch up after offline practice.
+Stop sharing on the tablet to stop uploads. Disconnect on the phone to revoke the device.
+Neither deletes stored results. Clearing Safari storage can still remove local practice.
+
+The checked-in Firestore rules use an example owner for local tests. The private Firebase
+console uses the real verified owner. Never deploy the example address over the live rules.
+For an isolated test use Auth and Firestore emulators for `demo-sats-family` on 18999 and
+18888 with the example rules, run `VITE_FAMILY_DEMO=true npm run dev -- --port 5191` and
+`npx playwright test -c scripts/family.config.ts`. No real accounts are used in this test.
 
 ## Install on an iPad
 
