@@ -30,6 +30,8 @@ import { resultAward } from '../report/eraser/awards';
 import { EraserScene } from '../report/eraser/EraserScene';
 import { ScoreRing } from '../report/ScoreRing';
 import { RichText } from '../ui/RichText';
+import { Coach } from '../learning/Coach';
+import { coachTip } from '../learning/tips';
 import { formatDateTime, formatDuration, formatSeconds } from '../ui/time';
 import { gpsPractice, mathsPractice } from './practiceRequests';
 
@@ -286,6 +288,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
             const got = attempt.marks[i] ?? 0;
             const right = got === max;
             const given = attempt.answers[i];
+            const tip = !right && attempt.paper === 'gps' && isItem(q) ? coachTip(q, given) : '';
             const selfQ = isItem(q) && q.input.kind === 'self';
             const waiting = awaitingMark(q, given);
             const note = right ? null : formNote(q, given);
@@ -363,11 +366,15 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
                         {given?.accepted ? 'Undo: mark it wrong again' : 'Grown-up: the meaning is right (a spelling slip), accept it'}
                       </button>
                     )}
+                    {tip && <span className="coach-tip">{tip}</span>}
                     {!right && isItem(q) && q.explain && (
                       <div className={q.format === 'reasoning' ? 'explain explain-steps' : 'explain'}>
                         {q.format === 'reasoning' && <strong className="explain-title">How to work it out</strong>}
                         <RichText text={q.explain} />
                       </div>
+                    )}
+                    {!right && attempt.paper === 'gps' && isItem(q) && onPractise && !fromParent && (
+                      <Coach attempt={attempt} index={i} q={q} />
                     )}
                     <span className="muted small">
                       {typeInfo(q.typeId)?.label}

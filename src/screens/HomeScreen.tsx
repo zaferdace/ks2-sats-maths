@@ -184,7 +184,7 @@ export function HomeScreen(props: Props) {
   const { panel, onPanel } = props;
   const today = panel === 'today';
   const unfinished = attempts
-    .filter((a) => !a.smart && SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
+    .filter((a) => !a.smart && !a.mission && SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
     .sort((a, b) => b.createdAt - a.createdAt)[0];
   const session = unfinished ? openSession(unfinished) : null;
   const daily: StartRequest = subject === 'maths'
@@ -258,7 +258,7 @@ export function HomeScreen(props: Props) {
           </div>
           <img src={`${import.meta.env.BASE_URL}art/${art}.webp`} alt="" />
         </section>
-        <DailyPractice subject={subject} attempts={attempts} records={subjectRecords} onStart={onStart} onContinue={onContinue} onOpen={onOpenResult} />
+        <DailyPractice profileId={profile.id} subject={subject} attempts={attempts} records={subjectRecords} onStart={onStart} onContinue={onContinue} onOpen={onOpenResult} />
         <div className="studio-explore">
           <h2>Explore</h2>
           <div>

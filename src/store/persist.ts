@@ -161,6 +161,7 @@ function tidySchoolTest(t: SchoolTest): SchoolTest {
 /** How far an attempt has got: marked questions, then answered questions, then time spent. */
 const progress = (a: Attempt): number[] => [
   a.marks.filter((m) => m !== null).length,
+  a.mission ? a.answers.filter(x => x?.checked).length : 0,
   a.answers.filter((x) => !isBlank(x)).length,
   a.timeMs.reduce((s, t) => s + t, 0),
 ];

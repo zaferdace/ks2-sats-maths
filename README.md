@@ -75,6 +75,12 @@ SATs-style practice for Year 6, maths and English, as an offline web app made fo
 - **Local by default.** Practice and backups use the existing IndexedDB and localStorage store.
   Family sync is optional and does not replace backups.
 
+## Smart Learning (v6)
+
+English → Smart Mixed Practice opens a 15-question daily grammar mission. Under Learn the difference, try a short comparison quiz or a five-question focused set. A mission has an independent resume slot. The first checked answer counts. Optional follow-ups and the comparison quiz do not change marks. Full papers show coaching only after submission.
+
+Parent report → Topic mastery compares focused work with mixed sets and delayed checks. A missed skill is scheduled for days 1, 3, 7, 14 and 30. A new miss resets it. A delayed review shifts the remaining dates. Open work stays on the device until submission. Completed results use the existing linked child history. Review dates and mastery are computed locally from that history, including earlier results. No new account, storage migration or external AI service is needed.
+
 ## Family Hub (v5.1)
 
 1. Open [Family Hub](https://zaferdace.github.io/ks2-sats-maths/#parent) on a phone and sign

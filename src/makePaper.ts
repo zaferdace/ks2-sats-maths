@@ -10,6 +10,8 @@ import { seenReasoningItems } from './gen/reasoning/bank';
 import { generateReasoningPaper } from './gen/reasoning/paper';
 import { SUBJECT_OF, type AnyQuestion } from './gen/types';
 import { newPaperCode } from './gen/rng';
+import { focusedQuestions, missionQuestions, MISSION_SIZE } from './learning/mission';
+import { localDay } from './stats/daily';
 import { createAttempt, type Attempt, type StartRequest } from './store/model';
 
 export function makePaper(
@@ -20,6 +22,17 @@ export function makePaper(
   code = newPaperCode(),
 ): Attempt | null {
   const { paper, mode, size, types, groups, topic, mock, grammarTopic } = request;
+  if (request.focusSkill) {
+    const items = focusedQuestions(attempts.filter(a => a.profileId === profileId), request.focusSkill, code);
+    if (items.length !== 5) return null;
+    return { ...createAttempt(profileId, 'practice', code, items, now, undefined, 'gps', 'mixed'), topic };
+  }
+  if (request.mission) {
+    const items = missionQuestions(attempts, profileId, localDay(now), code);
+    if (items.length !== MISSION_SIZE) return null;
+    return { ...createAttempt(profileId, 'practice', code, items, now, undefined, 'gps', 'mixed'),
+      mission: true, topic: 'Smart Mixed Practice' };
+  }
   // A mock is the real test: mixed levels (easy to hard) and its full length.
   const level = mock ? 'mixed' : (request.level ?? 'mixed');
   // English papers avoid what this pupil has already seen and bring back mistakes.

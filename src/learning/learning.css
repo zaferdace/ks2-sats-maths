@@ -1,0 +1,76 @@
+/* Daily grammar, in the English section's ink and lilac palette. */
+.mission-card, .coach-panel, .mission-question, .mini-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mission-card, .coach-panel {
+  background: #f4effb;
+  border: 1px solid #cbbdd8;
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 24px);
+}
+.mission-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mission-actions > * { min-width: 0; max-width: 100%; }
+.mission-actions > svg { color: var(--english); width: 38px; height: 38px; }
+.mission-card small, .mastery-row small { display: block; font-size: 14px; font-weight: 800; color: var(--english); }
+.mission-card h2 { margin: 0; font-size: clamp(21px, 2.5vw, 28px); font-weight: 900; }
+.mission-card p, .mastery-summary p, .coach-note p { margin: 4px 0; }
+.mission-card select, .lesson-toggle {
+  color: var(--ink);
+  border-radius: 12px;
+  border: 1px solid #d2c5de;
+  background: var(--card);
+  min-height: 48px;
+  font: inherit;
+  font-weight: 800;
+  max-width: 100%;
+  padding: 8px 12px;
+}
+.lesson-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; text-align: left; }
+.lesson-toggle span { margin-left: auto; color: var(--english); font-size: 16px; }
+.mini-lesson > button, .coach-panel > button { justify-self: start; }
+.contrast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; }
+.contrast-grid > div { padding: 14px; background: var(--card); border-radius: 14px; font-size: 16px; }
+.contrast-grid p, .contrast-example { font-size: 20px; line-height: 1.5; }
+.contrast-grid strong, .contrast-example strong { background: #e2efbc; box-shadow: 0 2px #628456; }
+.mission-page { gap: 18px; max-width: 870px; }
+.mission-track { display: flex; gap: 5px; }
+.mission-track i { flex: 1; height: 9px; border-radius: 8px; background: #dfdce4; }
+.mission-track [data-state=current] { background: var(--english); }
+.mission-track [data-state=right] { background: #49804b; }
+.mission-track [data-state=review] { background: #d98736; }
+.mission-page .mission-question { border-top: 4px solid var(--english); min-height: 0; padding: clamp(12px, 3vw, 30px); }
+.mission-question .letters, .coach-panel .letters { width: 100%; }
+.coach-panel { flex-basis: 100%; text-align: left; width: 100%; }
+.coach-note, .coach-tip, .mastery-summary { color: var(--ink); border-radius: 12px; padding: 12px 16px; background: #f9eacb; text-align: left; }
+.coach-note.success { background: var(--color-good-soft); }
+.coach-panel .r-question, .mission-question .r-question { font-size: clamp(18px, 2.3vw, 23px); }
+.mastery-summary { background: var(--english-soft); line-height: 1.45; }
+.mastery-row { display: grid; grid-template-columns: minmax(155px, 2fr) repeat(3, 1fr) 104px; gap: 10px; align-items: center; border-bottom: 1px solid var(--border); padding: 12px 0; font-size: 16px; }
+.mastery-row b { text-align: center; font-size: 15px; border-radius: 20px; padding: 5px 8px; background: #fae8ca; }
+.mastery-row [data-level=Improving] { background: #dce7f9; }
+.mastery-row [data-level=Secure] { background: var(--color-good-soft); color: var(--color-good-ink); }
+.mastery summary { cursor: pointer; color: var(--accent); font-weight: 800; padding: 10px 0; }
+@media (max-width: 780px) {
+  .mastery-row { grid-template-columns: repeat(3, minmax(0,1fr)); font-size: 14px; gap: 6px; }
+  .mastery-row > div:first-child { grid-column: 1/3; font-size: 16px; }
+  .mastery-row b { grid-row: 1; grid-column: 3; font-size: 13px; }
+  .mastery-row small { font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .mission-card .mission-actions > svg { display: none; }
+  .mission-actions > button { white-space: normal; }
+  .mission-page .letters-row, .coach-panel .letters-row { gap: 2px; }
+  .mission-page .key.lkey, .coach-panel .key.lkey { font-size: 16px; height: 46px; }
+  .mission-page .key.lkey.wide, .coach-panel .key.lkey.wide { font-size: 12px; }
+  .coach-panel { padding: 8px; }
+}

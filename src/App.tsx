@@ -5,6 +5,8 @@ import { Device } from './family/Device';
 import { useSharing } from './family/useSharing';
 import { isItem } from './gen/types';
 import { makePaper } from './makePaper';
+import { currentMission } from './learning/mastery';
+import './learning/learning.css';
 import { PAPER_NAME } from './gen/catalog';
 import { ParentScreen } from './screens/ParentScreen';
 import { HomeScreen, type HomePanel } from './screens/HomeScreen';
@@ -115,6 +117,13 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   const [replacement, setReplacement] = useState<StartRequest | null>(null);
   const startPaper = (request: StartRequest) => {
     if (!profile) return;
+    if (request.mission) {
+      const existing = currentMission(view.attempts.filter(a => a.profileId === profile.id));
+      if (!existing) begin(request);
+      else if (existing.completedAt === null) openTest(existing);
+      else setScreen({ name: 'result', attemptId: existing.id, at: existing.completedAt });
+      return;
+    }
     if (replacedBy(data, profile.id, request.paper, request.mode, request.mock)) {
       setReplacement(request);
       return;

@@ -36,7 +36,7 @@ export function SharedReport({ child }: { child: Child }) {
   const sessions = attempts.flatMap(a => [...new Set(a.markedAt)].flatMap(at => {
     if (at === null) return [];
     const { from, to } = sessionAt(a, a.markedAt.indexOf(at));
-    return [{ id: a.id, at, name: PAPER_NAME[a.paper], ...scoreOf(a, from, to) }];
+    return [{ id: a.id, at, name: a.mission ? 'Smart Mixed Practice' : PAPER_NAME[a.paper], ...scoreOf(a, from, to) }];
   })).sort((a, b) => b.at - a.at);
   return <ParentScreen profile={profile} attempts={attempts}
     onOpen={(id, at, index) => setReview({ id, at, index })}>

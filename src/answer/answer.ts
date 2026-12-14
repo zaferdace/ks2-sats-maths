@@ -18,7 +18,7 @@ export interface AnswerInput {
   text?: string;
   /** True/false per statement. */
   tf?: (boolean | null)[];
-  /** Explanation question: the model answer has been shown, so the written answer is locked. */
+  /** The model answer or mission feedback was shown. Lock the original response. */
   checked?: boolean;
   /** Marks given to an explanation question (after Finish, with a grown-up). */
   self?: number;

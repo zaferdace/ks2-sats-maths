@@ -37,6 +37,7 @@ import { dictate, stopSpeaking } from '../ui/speech';
 import { sessionTitle } from '../ui/labels';
 import { formatDuration } from '../ui/time';
 import { onBeforeSave } from '../useStore';
+import { MissionQuestion } from '../learning/Coach';
 
 interface Props {
   attempt: Attempt;
@@ -120,7 +121,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     if (started === null) return;
     const ms = Math.min(now - started, MAX_CHUNK_MS);
     const i = indexRef.current;
-    editRef.current((a) => addTime(a, i, ms));
+    editRef.current((a) => a.mission && a.answers[i]?.checked ? a : addTime(a, i, ms));
   }, []);
 
   useEffect(() => {
@@ -319,6 +320,13 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     setConfirming(false);
     onFinished(now);
   };
+
+  if (attempt.mission && item) return <MissionQuestion key={index} q={question} attempt={attempt} index={index}
+    save={onAnswer} check={() => {
+      flush();
+      onAnswer({ ...(answer ?? emptyAnswer()), checked: true });
+    }}
+    next={isLast ? finish : () => goTo(index + 1)} exit={onExit} />;
 
   const layout = [
     'test-body',

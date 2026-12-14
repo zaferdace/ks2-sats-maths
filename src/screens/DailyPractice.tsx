@@ -1,12 +1,14 @@
 import { CalendarCheck, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { PAPER_NAME } from '../gen/catalog';
+import { MissionCard } from '../learning/MissionCard';
 import { SUBJECT_OF, type Subject } from '../gen/types';
 import { dailyPlan, localDay, skillLabel } from '../stats/daily';
 import type { QuestionRecord } from '../stats/stats';
 import type { Attempt, StartRequest } from '../store/model';
 
 interface Props {
+  profileId: string;
   subject: Subject;
   attempts: Attempt[];
   records: QuestionRecord[];
@@ -15,7 +17,7 @@ interface Props {
   onOpen: (id: string, at: number) => void;
 }
 
-export function DailyPractice({ subject, attempts, records, onStart, onContinue, onOpen }: Props) {
+export function DailyPractice({ profileId, subject, attempts, records, onStart, onContinue, onOpen }: Props) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const refresh = () => setNow(Date.now());
@@ -41,7 +43,8 @@ export function DailyPractice({ subject, attempts, records, onStart, onContinue,
     else onOpen(existing.id, existing.completedAt);
   }
 
-  return (
+  return (<>
+    {subject === 'english' && <MissionCard key={profileId} attempts={attempts} profileId={profileId} now={now} onStart={onStart} />}
     <button type="button" className="daily-set" onClick={open}>
       <CalendarCheck aria-hidden />
       <span>
@@ -51,5 +54,5 @@ export function DailyPractice({ subject, attempts, records, onStart, onContinue,
       <strong>{action}</strong>
       <ChevronRight aria-hidden />
     </button>
-  );
+  </>);
 }

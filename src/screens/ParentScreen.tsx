@@ -7,6 +7,7 @@ import { PAPER_NAME } from '../gen/catalog';
 import { REFERENCE_YEAR, scaledScore, STANDARD } from '../gen/exam';
 import { scoreLevel } from '../report/levels';
 import { Readiness } from '../report/Readiness';
+import { MasteryReport } from '../learning/MasteryReport';
 import { skillLabel } from '../stats/daily';
 import { mathsMarks, mockResults, periodReport, type MockResult } from '../stats/parent';
 import { collectRecords, inPaper } from '../stats/stats';
@@ -112,6 +113,7 @@ export function ParentScreen({ profile, attempts, onSave, onBack, onOpen, childr
         {onBack && <Button onClick={onBack}><ArrowLeft aria-hidden />My progress</Button>}
       </header>
       {children}
+      {subject !== 'maths' && <MasteryReport key={profile.id} profileId={profile.id} attempts={attempts} now={now} />}
       <MathsTargets targets={profile.targets ?? DEFAULT_TARGETS} mocks={mocks} onSave={onSave} />
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">

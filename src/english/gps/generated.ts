@@ -30,7 +30,7 @@ export interface GenFocus {
   targets?: readonly Target[];
 }
 
-const LABEL: Record<Target, string> = {
+export const LABEL: Record<Target, string> = {
   noun: 'noun',
   verb: 'verb',
   modal: 'modal verb',
@@ -42,7 +42,7 @@ const LABEL: Record<Target, string> = {
   conj: 'conjunction',
 };
 
-const targetOf = (tag: Tag): Target | null => {
+export const targetOf = (tag: Tag): Target | null => {
   if (tag === 'conj-co' || tag === 'conj-sub') return 'conj';
   return tag in LABEL ? (tag as Target) : null;
 };

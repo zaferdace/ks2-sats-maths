@@ -129,7 +129,7 @@ function generated(type: string, level: Level, rng: Rng, used: Set<string>, narr
   return otherLevel;
 }
 
-function question(type: string, level: Level, rng: Rng, used: Set<string>, history: History, narrow?: Narrow): ItemQuestion | null {
+export function gpsQuestion(type: string, level: Level, rng: Rng, used: Set<string>, history: History, narrow?: Narrow): ItemQuestion | null {
   // End punctuation comes from both sources.
   if (type === 'g-end-punctuation' && rng.chance(0.5)) return generated(type, level, rng, used, narrow) ?? readyMade(type, level, rng, used, history, narrow);
   return isGenerated(type) && type !== 'g-end-punctuation' ? generated(type, level, rng, used, narrow) : readyMade(type, level, rng, used, history, narrow);
@@ -153,7 +153,7 @@ export function buildGpsPaper(code: string, choice: LevelChoice, history: Histor
     for (const pool of pools) {
       const types = rng.shuffle(pool).sort((a, b) => (typeUse.get(a) ?? 0) - (typeUse.get(b) ?? 0));
       for (const type of types) {
-        const candidate = question(type, level, rng, used, history);
+        const candidate = gpsQuestion(type, level, rng, used, history);
         if (candidate?.difficulty === level) {
           q = candidate;
           break;
@@ -186,7 +186,7 @@ export function buildGpsPractice(code: string, types: string[], choice: LevelCho
   const pool = new Set(types);
   for (let i = 0; i < count * 4 && out.length < count && pool.size; i++) {
     const type = prioritise && i < types.length ? types[i] : rng.pick([...pool]);
-    const q = question(type, levelAt(out.length, count, choice), rng, used, history, narrow);
+    const q = gpsQuestion(type, levelAt(out.length, count, choice), rng, used, history, narrow);
     if (!q || (q.sourceId && used.has(q.sourceId))) {
       if (!q) pool.delete(type);
       continue;
