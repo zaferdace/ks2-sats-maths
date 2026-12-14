@@ -10,7 +10,7 @@ import { mergeStores, parseStore } from '../store/persist';
 import { currentMission, mastery, skillOf, skills } from './mastery';
 import { focusedQuestions, followUps, missionQuestions } from './mission';
 import { coachTip } from './tips';
-import { lessons } from './lessons';
+import { lessonFor, lessons } from './lessons';
 
 const time = (d: number) => new Date(2026, 2, 26 + d, 12).getTime();
 const day = localDay(time(0));
@@ -21,6 +21,12 @@ function sample(d: number, right: boolean, count = 1, offset = 0, focused = fals
 }
 
 describe('Smart learning', () => {
+  it('covers every skill once and keeps the subjunctive separate from passive voice', () => {
+    expect(lessons.flatMap(l => l.skills).sort()).toEqual([...skills].sort());
+    expect(lessonFor('g-subjunctive').examples.some(e => e[2].includes('subjunctive'))).toBe(true);
+    expect(lessonFor('g-active-passive').title).toBe('Change the voice, keep the time');
+  });
+
   it('reviews at local calendar days 1, 3, 7, 14, 30, across summer time, and restarts on any new miss', () => {
     const history = [sample(0, false), sample(0, true), sample(1, true, 2, 1, true)];
     const row = (n: number) => mastery(history, 'p', day + n)[0];

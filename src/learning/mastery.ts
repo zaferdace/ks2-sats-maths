@@ -77,6 +77,10 @@ function summarise(id: string, events: Evidence[], today: number) {
 }
 export type Mastery = ReturnType<typeof summarise>;
 
+export function recommendedSkill(rows: Mastery[]) {
+  return rows.find(r => r.week.hits < r.week.total) ?? rows.find(r => r.ready);
+}
+
 export function mastery(attempts: Attempt[], profileId: string, today: number): Mastery[] {
   const bySkill = new Map<string, Evidence[]>();
   for (const a of attempts) {

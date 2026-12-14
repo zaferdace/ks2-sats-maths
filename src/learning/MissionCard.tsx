@@ -6,7 +6,7 @@ import { localDay } from '../stats/daily';
 import type { Attempt, StartRequest } from '../store/model';
 import { RichInline } from '../ui/RichText';
 import { lessonFor, lessons, type Contrast } from './lessons';
-import { currentMission, mastery, skillName } from './mastery';
+import { currentMission, mastery, recommendedSkill, skillName } from './mastery';
 import { MISSION_SIZE } from './mission';
 
 function MiniLesson({ lesson, today }: { lesson: Contrast; today: number }) {
@@ -49,8 +49,10 @@ export function MissionCard({ attempts, profileId, now, onStart }: {
   const due = rows.filter(r => r.ready).length;
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Contrast>();
-  const lesson = selected ?? lessonFor(rows[0]?.id ?? '');
-  const focus = rows.find(r => lesson.skills.includes(r.id))?.id ?? lesson.skills[0];
+  const suggested = recommendedSkill(rows) ?? rows[0];
+  const lesson = selected ?? lessonFor(suggested?.id ?? '');
+  const focus = suggested && lesson.skills.includes(suggested.id) ? suggested.id :
+    rows.find(r => lesson.skills.includes(r.id))?.id ?? lesson.skills[0];
   const done = !!mission?.completedAt;
   const checked = mission?.answers.filter(a => a?.checked).length ?? 0;
   return <section className="mission-card" aria-label="Daily mission">

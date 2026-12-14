@@ -4,7 +4,7 @@ import { Card, CardDescription, CardTitle } from '../components/ui/card';
 import { localDay } from '../stats/daily';
 import type { Attempt } from '../store/model';
 import { lessonFor } from './lessons';
-import { mastery, skillName, type Mastery } from './mastery';
+import { mastery, recommendedSkill, skillName, type Mastery } from './mastery';
 
 function reviewLabel(row: Mastery, today: number) {
   if (row.ready) return 'Due now';
@@ -23,18 +23,18 @@ export function MasteryReport({ profileId, attempts, now }: { profileId: string;
   const rows = useMemo(() => mastery(attempts, profileId, today), [attempts, profileId, today]);
   const week = rows.reduce((acc, row) => ({ hits: acc.hits + row.week.hits, total: acc.total + row.week.total }), { hits: 0, total: 0 });
   const due = rows.filter(r => r.ready);
-  const focus = rows.find(r => r.week.hits < r.week.total) ?? due[0];
+  const focus = recommendedSkill(rows);
   const missions = attempts.filter(a => a.profileId === profileId && a.mission && a.completedAt && localDay(a.completedAt) > today - 7).length;
   return <Card className="mastery">
     <CardTitle>Topic mastery · Grammar</CardTitle>
     {!rows.length ? <CardDescription>Finish a grammar paper or try English → Start mission to see how skills hold up in mixed practice.</CardDescription> : <>
       <div className="mastery-summary">
         <strong>Last 7 days · {week.total ? week.hits + '/' + week.total + ' correct' : 'No grammar answers'} · {missions} {missions === 1 ? 'mission' : 'missions'}</strong>
-        <p>{due.length} skills due for review · {rows.filter(r => r.status === 'Secure').length} secure</p>
+        <p>{due.length} {due.length === 1 ? 'skill' : 'skills'} due for review · {rows.filter(r => r.status === 'Secure').length} secure</p>
         {focus && <p>Try “{lessonFor(focus.id).title}” in English → Learn the difference, then check {skillName(focus.id).toLowerCase()} in a mixed set.</p>}
       </div>
       <div>{(all ? rows : rows.slice(0, 4)).map(r => <section key={r.id} className="mastery-row">
-        <div><strong>{skillName(r.id)}</strong><small>{reviewLabel(r, today)} · {r.goodDays} clear days</small></div>
+        <div><strong>{skillName(r.id)}</strong><small>{reviewLabel(r, today)} · {r.goodDays} {r.goodDays === 1 ? 'day' : 'days'} without a miss</small></div>
         <div><small>Focused</small>{rate(r.focused)}</div>
         <div><small>Mixed</small>{rate(r.mixed)}</div>
         <div><small>After 7 days</small>{rate(r.retention)}</div>
