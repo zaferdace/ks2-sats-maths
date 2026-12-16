@@ -26,6 +26,7 @@ export type Target = 'noun' | 'verb' | 'modal' | 'adj' | 'adv' | 'prep' | 'det' 
 
 /** Narrows what a template asks: a topic practice wants only its tenses, or only its word class. */
 export interface GenFocus {
+  candidates?: (sentences: GrammarSentence[]) => GrammarSentence[];
   tenses?: readonly Tense[];
   targets?: readonly Target[];
 }
@@ -67,8 +68,9 @@ const POOL_MIN = 12;
  * level (level 1 from level 2 before level 3), and each question records the level of the
  * sentence it actually uses.
  */
-function pool(level: Level, ok: (s: GrammarSentence) => boolean): GrammarSentence[] {
+function pool(level: Level, focus: GenFocus | undefined, ok: (s: GrammarSentence) => boolean): GrammarSentence[] {
   const all = SENTENCES.filter(ok);
+  if (focus?.candidates) return focus.candidates(all);
   let out: GrammarSentence[] = [];
   for (const distance of [0, 1, 2]) {
     out = [...out, ...all.filter((s) => Math.abs(s.level - level) === distance)];
@@ -106,7 +108,7 @@ function wordClass(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | nul
   const atLevel = askableWord(level);
   // A topic practice underlines only words of its own classes.
   const askable = (t: [string, Tag]) => atLevel(t) && (!focus?.targets?.length || focus.targets.includes(targetOf(t[1])!));
-  const candidates = pool(level, (s) => s.tokens.some(askable));
+  const candidates = pool(level, focus, (s) => s.tokens.some(askable));
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const indexes = s.tokens.map((t, i) => (askable(t) ? i : -1)).filter((i) => i >= 0);
@@ -151,7 +153,7 @@ const findWordOk =
 
 function findWord(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
   const target = rng.pick<Target>(focus?.targets?.length ? [...focus.targets] : FIND_TARGETS);
-  const candidates = pool(level, findWordOk(target));
+  const candidates = pool(level, focus, findWordOk(target));
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const answerIdx = hitsOf(s, target);
@@ -168,9 +170,9 @@ function findWord(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null
 
 const TYPES = ['statement', 'question', 'command', 'exclamation'] as const;
 
-function sentenceType(rng: Rng, level: Level): ItemQuestion | null {
+function sentenceType(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
   const kind = rng.pick(TYPES);
-  const candidates = pool(level, (s) => s.type === kind);
+  const candidates = pool(level, focus, (s) => s.type === kind);
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const options = [...TYPES];
@@ -186,11 +188,11 @@ function sentenceType(rng: Rng, level: Level): ItemQuestion | null {
 /** A sentence without its final punctuation mark. */
 const unpunctuated = (s: GrammarSentence) => joinTokens(words(s).slice(0, -1));
 
-function endPunctuation(rng: Rng, level: Level): ItemQuestion | null {
+function endPunctuation(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
   // Only questions and exclamations: an exciting statement could fairly end with "!" too.
   const kind = rng.pick(['question', 'exclamation'] as const);
   const mark = kind === 'question' ? 'question mark' : 'exclamation mark';
-  const candidates = pool(level, (s) => s.type === kind);
+  const candidates = pool(level, focus, (s) => s.type === kind);
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   if (rng.chance(0.5)) {
@@ -222,7 +224,7 @@ const hasTense = (s: GrammarSentence): boolean => (TENSES as readonly string[]).
 
 function tense(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
   const wanted = focus?.tenses?.length ? focus.tenses : null;
-  const candidates = pool(level, (s) => hasTense(s) && (!wanted || wanted.includes(s.tense!)));
+  const candidates = pool(level, focus, (s) => hasTense(s) && (!wanted || wanted.includes(s.tense!)));
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const { input, answer } = choices(rng, [s.tense!], rng.shuffle(TENSES.filter((t) => t !== s.tense)).slice(0, 3));
@@ -261,8 +263,8 @@ const subjectDistractors = (s: GrammarSentence): string[] =>
 const subjectOk = (s: GrammarSentence): boolean =>
   Boolean(s.subject) && s.type !== 'command' && subjectDistractors(s).length >= 2;
 
-function subject(rng: Rng, level: Level): ItemQuestion | null {
-  const candidates = pool(level, subjectOk);
+function subject(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
+  const candidates = pool(level, focus, subjectOk);
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const right = spanText(s, s.subject!);
@@ -297,10 +299,10 @@ function tapSpan(s: GrammarSentence, span: Span): Pick<ItemQuestion, 'input' | '
 const hasSubordinate = (s: GrammarSentence): boolean => Boolean(s.subordinateClause) && !s.relativeClause;
 const hasRelative = (s: GrammarSentence): boolean => Boolean(s.relativeClause);
 
-function clauses(rng: Rng, level: Level): ItemQuestion | null {
+function clauses(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
   const variant = rng.pick(['subordinate', 'relative', 'which-relative'] as const);
   if (variant === 'which-relative') {
-    const withRel = pool(level, hasRelative);
+    const withRel = pool(level, focus, hasRelative);
     const without = SENTENCES.filter((s) => !s.relativeClause && !s.tokens.some(([w]) => ['who', 'which', 'that', 'whose'].includes(w.toLowerCase())));
     if (!withRel.length || without.length < 3) return null;
     const s = rng.pick(withRel);
@@ -313,7 +315,7 @@ function clauses(rng: Rng, level: Level): ItemQuestion | null {
       explain: `"${spanText(s, s.relativeClause!)}" is a relative clause.`,
     };
   }
-  const candidates = pool(level, variant === 'subordinate' ? hasSubordinate : hasRelative);
+  const candidates = pool(level, focus, variant === 'subordinate' ? hasSubordinate : hasRelative);
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const span = (variant === 'subordinate' ? s.subordinateClause : s.relativeClause)!;
@@ -358,8 +360,8 @@ export function mainClauseSpan(s: GrammarSentence): Span | null {
 
 const mainClauseAskable = (s: GrammarSentence): boolean => mainClauseSpan(s) !== null;
 
-function mainClause(rng: Rng, level: Level): ItemQuestion | null {
-  const candidates = pool(level, mainClauseAskable);
+function mainClause(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
+  const candidates = pool(level, focus, mainClauseAskable);
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const span = mainClauseSpan(s)!;
@@ -371,9 +373,9 @@ function mainClause(rng: Rng, level: Level): ItemQuestion | null {
   };
 }
 
-function fronted(rng: Rng, level: Level): ItemQuestion | null {
+function fronted(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
   if (rng.chance(0.5)) {
-    const candidates = pool(level, (s) => Boolean(s.frontedAdverbial));
+    const candidates = pool(level, focus, (s) => Boolean(s.frontedAdverbial));
     // Distractors start with their subject, so none of them opens with an adverbial.
     const plainStart = SENTENCES.filter(
       (s) => !s.frontedAdverbial && s.subordinateClause?.[0] !== 0 && ['det', 'noun', 'pron'].includes(s.tokens[0][1]),
@@ -389,7 +391,7 @@ function fronted(rng: Rng, level: Level): ItemQuestion | null {
       explain: `"${spanText(s, s.frontedAdverbial!)}" is a fronted adverbial, followed by a comma.`,
     };
   }
-  const candidates = pool(level, (s) => Boolean(s.frontedAdverbial));
+  const candidates = pool(level, focus, (s) => Boolean(s.frontedAdverbial));
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const span = s.frontedAdverbial!;
@@ -449,10 +451,10 @@ export function nounPhraseAskable(s: GrammarSentence): boolean {
   return premodifiedNounPhrases(s, span).every((p) => spanWords(s, p).length !== size);
 }
 
-function nounPhrase(rng: Rng, level: Level): ItemQuestion | null {
+function nounPhrase(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
   // The keyed phrase is the only expanded noun phrase with that many words, and the screen says
   // how many words to tap, so where the phrase ends is not left to guesswork.
-  const candidates = pool(level, nounPhraseAskable);
+  const candidates = pool(level, focus, nounPhraseAskable);
   if (!candidates.length) return null;
   const s = rng.pick(candidates);
   const span = s.expandedNounPhrase!;
@@ -465,8 +467,8 @@ function nounPhrase(rng: Rng, level: Level): ItemQuestion | null {
   };
 }
 
-function voice(rng: Rng, level: Level): ItemQuestion | null {
-  const passive = pool(level, (s) => s.voice === 'passive');
+function voice(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
+  const passive = pool(level, focus, (s) => s.voice === 'passive');
   const active = SENTENCES.filter((s) => s.voice === 'active' && s.type === 'statement');
   if (!passive.length || active.length < 3) return null;
   const s = rng.pick(passive);

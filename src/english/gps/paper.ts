@@ -2,7 +2,7 @@
 import { createRng, type Rng } from '../../gen/rng';
 import type { ItemQuestion, LevelChoice } from '../../gen/types';
 import { GPS_ITEMS } from '../bank';
-import { freshFirst, type History } from '../history';
+import type { History } from '../history';
 import { shuffleOptions } from '../options';
 import { grammarTopic } from '../topics';
 import type { GpsItem, GrammarTopicId, Level } from '../types';
@@ -98,41 +98,71 @@ function sourceLabel(src: NonNullable<GpsItem['source']>): string {
 
 /** What a topic practice narrows questions to: its ready-made items, its tenses, its word classes. */
 interface Narrow {
+  strict?: boolean;
   topic?: GrammarTopicId;
   focus?: GenFocus;
 }
 
-function readyMade(type: string, level: Level, rng: Rng, used: Set<string>, history: History, narrow?: Narrow): ItemQuestion | null {
-  const items = GPS_ITEMS.filter((it) => it.type === type && !used.has(it.id) && (!narrow?.topic || it.topic === narrow.topic));
-  if (!items.length) return null;
-  const atLevel = items.filter((it) => it.level === level);
-  const pool = atLevel.length ? atLevel : items;
-  // Now and then bring back something answered wrongly last time.
-  const mistakes = pool.filter((it) => history.get(it.id)?.lastCorrect === false);
-  const item = mistakes.length && rng.chance(0.3) ? rng.pick(mistakes) : freshFirst(pool, (it) => it.id, history, rng.shuffle)[0];
-  return fromGpsItem(item, rng);
+// Draw unseen material before recycling the oldest examples, even after a mistake.
+// For a full paper the requested difficulty is fixed. Practice can borrow a nearby
+// level when the pupil has already worked through that part of the bank.
+function candidates<T extends { id: string; level: Level }>(
+  items: readonly T[], level: Level, used: Set<string>, history: History, strict: boolean,
+): T[] {
+  let oldest = Infinity;
+  let distance = Infinity;
+  const best: T[] = [];
+  for (const item of items) {
+    if (used.has(item.id) || (strict && level !== item.level)) continue;
+    const last = history.get(item.id)?.last ?? -Infinity;
+    const gap = Math.abs(item.level - level);
+    if (last > oldest || (last === oldest && gap > distance)) continue;
+    if (last < oldest || gap < distance) best.length = 0;
+    oldest = last;
+    distance = gap;
+    best.push(item);
+  }
+  return best;
 }
 
-/**
- * A question from a sentence template. When a level has only a few sentences the template may use
- * one from the nearest level (and says so in `difficulty`); a question at the level asked for wins.
- */
-function generated(type: string, level: Level, rng: Rng, used: Set<string>, narrow?: Narrow): ItemQuestion | null {
+function readyMade(type: string, level: Level, rng: Rng, used: Set<string>, history: History, narrow?: Narrow): ItemQuestion | null {
+  const items = GPS_ITEMS.filter(it => it.type === type && (!narrow?.topic || it.topic === narrow.topic));
+  const pool = candidates(items, level, used, history, !!narrow?.strict);
+  return pool.length ? fromGpsItem(rng.pick(pool), rng) : null;
+}
+
+function generated(type: string, level: Level, rng: Rng, used: Set<string>, history: History, narrow?: Narrow): ItemQuestion | null {
   if (!isGenerated(type)) return null;
-  let otherLevel: ItemQuestion | null = null;
+  const focus: GenFocus = {
+    ...narrow?.focus,
+    candidates: items => candidates(items, level, used, history, !!narrow?.strict),
+  };
+  // Some generators first choose a word class or sentence pattern.
+  let fallback: ItemQuestion | null = null;
   for (let t = 0; t < 12; t++) {
-    const q = GENERATORS[type](rng, level, narrow?.focus);
-    if (!q || used.has(q.sourceId ?? '')) continue;
-    if (q.difficulty === level) return q;
-    otherLevel ??= q;
+    const q = GENERATORS[type](rng, level, focus);
+    if (!q?.sourceId) continue;
+    const seen = history.get(q.sourceId);
+    if (!seen && q.difficulty === level) return q;
+    const prev = fallback && history.get(fallback.sourceId!);
+    if (!fallback || (prev && (!seen || seen.last < prev.last))) fallback = q;
+    if (!['g-find-word', 'g-clauses', 'g-sentence-type', 'g-end-punctuation'].includes(type)) break;
   }
-  return otherLevel;
+  return fallback;
 }
 
 export function gpsQuestion(type: string, level: Level, rng: Rng, used: Set<string>, history: History, narrow?: Narrow): ItemQuestion | null {
-  // End punctuation comes from both sources.
-  if (type === 'g-end-punctuation' && rng.chance(0.5)) return generated(type, level, rng, used, narrow) ?? readyMade(type, level, rng, used, history, narrow);
-  return isGenerated(type) && type !== 'g-end-punctuation' ? generated(type, level, rng, used, narrow) : readyMade(type, level, rng, used, history, narrow);
+  if (!isGenerated(type)) return readyMade(type, level, rng, used, history, narrow);
+  if (type !== 'g-end-punctuation') return generated(type, level, rng, used, history, narrow);
+  const [first, second] = rng.chance(0.5) ? [generated, readyMade] : [readyMade, generated];
+  const q = first(type, level, rng, used, history, narrow);
+  if (q && !history.has(q.sourceId!)) return q;
+  return older(q, second(type, level, rng, used, history, narrow), history);
+}
+
+function older(a: ItemQuestion | null, b: ItemQuestion | null, history: History) {
+  if (!a || !b) return a ?? b;
+  return (history.get(a.sourceId!)?.last ?? -Infinity) <= (history.get(b.sourceId!)?.last ?? -Infinity) ? a : b;
 }
 
 /**
@@ -149,20 +179,24 @@ export function buildGpsPaper(code: string, choice: LevelChoice, history: Histor
     const level = levelAt(i, count, choice);
     const pools = [CYCLE[i % CYCLE.length], GPS_TYPES_IN_PAPER];
     let q: ItemQuestion | null = null;
-    let otherLevel: ItemQuestion | null = null;
+    let recycled: ItemQuestion | null = null;
     for (const pool of pools) {
       const types = rng.shuffle(pool).sort((a, b) => (typeUse.get(a) ?? 0) - (typeUse.get(b) ?? 0));
       for (const type of types) {
-        const candidate = gpsQuestion(type, level, rng, used, history);
+        const candidate = gpsQuestion(type, level, rng, used, history, { strict: true });
+        if (candidate && history.has(candidate.sourceId!)) {
+          recycled = older(recycled, candidate, history);
+          continue;
+        }
         if (candidate?.difficulty === level) {
           q = candidate;
           break;
         }
-        otherLevel ??= candidate;
+
       }
       if (q) break;
     }
-    q ??= otherLevel;
+    q ??= recycled;
     if (!q) break; // no content at all
     out.push(q);
     if (q.sourceId) used.add(q.sourceId);
@@ -186,7 +220,16 @@ export function buildGpsPractice(code: string, types: string[], choice: LevelCho
   const pool = new Set(types);
   for (let i = 0; i < count * 4 && out.length < count && pool.size; i++) {
     const type = prioritise && i < types.length ? types[i] : rng.pick([...pool]);
-    const q = gpsQuestion(type, levelAt(out.length, count, choice), rng, used, history, narrow);
+    const level = levelAt(out.length, count, choice);
+    let q = gpsQuestion(type, level, rng, used, history, narrow);
+    // A topic may have exhausted one format but still have new examples in another.
+    if (!prioritise && q && history.has(q.sourceId!)) {
+      for (const alternative of pool) {
+        if (alternative === type) continue;
+        q = older(q, gpsQuestion(alternative, level, rng, used, history, narrow), history);
+        if (q && !history.has(q.sourceId!)) break;
+      }
+    }
     if (!q || (q.sourceId && used.has(q.sourceId))) {
       if (!q) pool.delete(type);
       continue;
