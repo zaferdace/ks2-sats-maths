@@ -1,3 +1,5 @@
+import { TrickCard, Hint } from './TrickCards';
+import { questionTrick } from './tricks';
 import { ArrowLeft, ArrowRight, Lightbulb } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { emptyAnswer, formatCorrect, isBlank, isCorrect, typeLetter, type AnswerInput } from '../answer/answer';
@@ -32,13 +34,14 @@ function Question({ q, answer, save, check }: QuestionProps) {
         onSelect={checked ? undefined : sel => save(sel.length ? { ...emptyAnswer(), sel } : null)}
         mark={checked ? right ? 'right' : 'wrong' : undefined} />
     </div>
+    {!checked && <Hint q={q} />}
     {!checked && q.input.kind === 'text' && <LetterKeyboard onKey={k => save({ ...emptyAnswer(), text: typeLetter(answer?.text ?? '', k) })} />}
     {!checked ? <div className="mission-actions">
       <Button variant="primary" disabled={isBlank(answer)} onClick={check}>Check answer</Button>
       {isBlank(answer) && <Button variant="ghost" onClick={check}>Pass for 0 marks</Button>}
     </div> : <div ref={feedback} role="status" className={'coach-note' + (right ? ' success' : '')}>
       <strong>{right ? 'You got it!' : 'Let’s work it out'}</strong>
-      {!right && <><p>{coachTip(q, answer)}</p><p>Answer · <b>{formatCorrect(q)}</b></p></>}
+      {!right && <><TrickCard trick={questionTrick(q)} /><p>{coachTip(q, answer)}</p><p>Answer · <b>{formatCorrect(q)}</b></p></>}
       {q.explain && <RichText text={q.explain} />}
     </div>}
   </>;

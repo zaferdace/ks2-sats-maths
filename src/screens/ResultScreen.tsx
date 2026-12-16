@@ -1,3 +1,5 @@
+import { TrickCard } from '../learning/TrickCards';
+import { questionTrick } from '../learning/tricks';
 import { BAR, percent, scoreLevel } from '../report/levels';
 import {
   ArrowRight,
@@ -366,6 +368,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
                         {given?.accepted ? 'Undo: mark it wrong again' : 'Grown-up: the meaning is right (a spelling slip), accept it'}
                       </button>
                     )}
+                    {!right && attempt.paper === 'gps' && isItem(q) && <TrickCard trick={questionTrick(q)} />}
                     {tip && <span className="coach-tip">{tip}</span>}
                     {!right && isItem(q) && q.explain && (
                       <div className={q.format === 'reasoning' ? 'explain explain-steps' : 'explain'}>

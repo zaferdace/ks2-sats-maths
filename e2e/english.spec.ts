@@ -112,6 +112,7 @@ test('grammar topics: a topic explains itself, then a practice set asks only abo
   await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
   await card(page, 'Grammar topics').getByRole('button', { name: 'Present perfect', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Present perfect', exact: true })).toBeVisible();
+  await expect(page.locator(".trick-card")).toContainText("Connect to now");
   await expect(page.getByRole('heading', { name: 'In the test' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Practise this topic' }).first().tap();
@@ -144,4 +145,31 @@ test('punctuation topics: a topic that owns a question type practises every kind
   expect(paper.topic).toBe('Commas');
   expect(paper.questions.length).toBe(10);
   for (const q of paper.questions) expect(q.typeId).toBe('g-commas');
+});
+
+test('My Tricks opens a focused set with optional hints that reset between questions', async ({ page }) => {
+  await page.getByRole('button', { name: /My Tricks/ }).tap();
+  const book = page.getByRole('dialog', { name: 'My Tricks' });
+  await book.getByLabel('All grammar skills').selectOption('g-prepositions');
+  await expect(book.getByText('Find the verb')).toBeVisible();
+  expect(await book.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await book.getByRole('button', { name: 'Replay trick' }).tap();
+  await book.getByRole('button', { name: /Practise/ }).tap();
+  const paper = await openedPaper(page);
+  expect(paper.questions).toHaveLength(5);
+  await page.getByRole('button', { name: 'Give me a hint' }).tap();
+  await expect(page.locator('.trick-card')).toBeVisible();
+  await goToQuestion(page, 1);
+  await expect(page.locator('.trick-card')).toHaveCount(0);
+  await finish(page, 0, 5);
+  await expect(page.locator('ol.review .trick-card')).toHaveCount(5);
+  await expect(resultScore(page)).toHaveText('0 / 5');
+});
+
+test('grammar mocks only reveal tricks at review', async ({ page }) => {
+  await startPaper(page, 'Grammar, punctuation & vocabulary', 'Mock test');
+  await expect(page.getByLabel('Time left in the mock test')).toBeVisible();
+  await expect(page.locator('.trick-hint, .trick-card')).toHaveCount(0);
+  await finish(page, 0, 50);
+  await expect(page.locator('ol.review .trick-card')).toHaveCount(50);
 });

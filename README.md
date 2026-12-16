@@ -75,6 +75,10 @@ SATs-style practice for Year 6, maths and English, as an offline web app made fo
 - **Local by default.** Practice and backups use the existing IndexedDB and localStorage store.
   Family sync is optional and does not replace backups.
 
+## SATs Tricks (v7)
+
+In English, open My Tricks to revisit skills ranked by the current child's marked grammar work or start a five-question practice. Each grammar lesson opens with a replayable example. Give me a hint uses a separate example in practice. Full papers and timed mocks show tricks only during review. Smart Mixed Practice shows feedback after each checked answer. After a mistake, Try a similar question offers two unscored examples. Opening hints and doing these examples leave existing scores unchanged.
+
 ## Smart Learning (v6)
 
 English → Smart Mixed Practice opens a 15-question daily grammar mission. Under Learn the difference, try a short comparison quiz or a five-question focused set. A mission has an independent resume slot. The first checked answer counts. Optional follow-ups and the comparison quiz do not change marks. Full papers show coaching only after submission.

@@ -1,4 +1,5 @@
-import { gpsQuestion } from '../english/gps/paper';
+import { GPS_ITEMS } from '../english/bank';
+import { fromGpsItem, gpsQuestion } from '../english/gps/paper';
 import { englishHistory, type History } from '../english/history';
 import { createRng, type Rng } from '../gen/rng';
 import type { ItemQuestion } from '../gen/types';
@@ -95,7 +96,19 @@ export function followUps(id: string, original: ItemQuestion, attempt: Attempt, 
   const used = new Set(attempt.questions.flatMap(q => 'sourceId' in q && q.sourceId ? [q.sourceId] : []));
   const rng = createRng(attempt.paperCode + '-coach-' + index);
   const questions: ItemQuestion[] = [];
-  for (let n = 0; n < 2; n++) {
+  // Keep the contrast that caused the slip, even within a broad word-class skill.
+  const prompt = original.body.flatMap(b => b.b === 'text' ? [b.text] : []).join(' ');
+  const contrast = id === 'g-pronouns' && /possessive/i.test(prompt) ? /possessive/i :
+    id === 'g-prepositions' && /\b(until|after|before|since)\b/i.test(prompt + ' ' +
+      (original.input.kind === 'words' ? original.input.tokens.join(' ') : '')) ? /in which sentence is .* a preposition/i : null;
+  if (contrast) {
+    const options = GPS_ITEMS.filter(i => i.type === id && !used.has(i.id) && contrast.test(i.prompt));
+    for (const item of rng.shuffle(options).slice(0, 2)) {
+      used.add(item.id);
+      questions.push(fromGpsItem(item, rng));
+    }
+  }
+  for (let n = questions.length; n < 2; n++) {
     const q = draw(id, rng, used, new Map(), original);
     if (q) {
       used.add(q.sourceId!);

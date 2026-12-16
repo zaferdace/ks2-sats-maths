@@ -1,3 +1,5 @@
+import { TrickCard } from '../learning/TrickCards';
+import { topicTrick } from '../learning/tricks';
 import { ArrowLeft, BookOpenCheck, Eye, Lightbulb, PenLine, Play, ScrollText } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '../components/ui/badge';
@@ -83,6 +85,7 @@ export function TopicScreen({ topic, onBack, onPractise }: Props) {
             <CardDescription className="mt-1">{topic.blurb}</CardDescription>
           </div>
         </div>
+        {request?.grammarTopic && <TrickCard trick={topicTrick(request.grammarTopic, request.types ?? [])} />}
         {topic.title === 'Fractions' && <figure className="fraction-model">
           <figcaption>Different names for the same amount</figcaption>
           {[2, 4].map((parts) => <div key={parts}><span>{parts / 2}/{parts}</span>

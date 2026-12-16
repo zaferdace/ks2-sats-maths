@@ -19,7 +19,11 @@ test('daily mission preserves other work, locks marks, coaches and reports on a 
   await fits();
   await tap('Start mission');
   await expect(page.getByText('1 of 15', { exact: true })).toBeVisible();
+  await tap('Give me a hint');
+  await expect(page.locator('.trick-card')).toBeVisible();
+  await fits();
   await tap('Pass for 0 marks');
+  await expect(page.locator('.coach-note .trick-card')).toBeVisible();
   await tap('Try a similar question');
   await expect(page.getByText('Extra practice · 1 of 2 · Unscored')).toBeVisible();
   await fits();

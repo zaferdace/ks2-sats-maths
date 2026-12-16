@@ -1,3 +1,4 @@
+import { Hint } from '../learning/TrickCards';
 import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -19,6 +20,7 @@ import { promptText } from '../gen/format';
 import { PACE } from '../gen/exam';
 import { isItem, type AnyQuestion, type Block } from '../gen/types';
 import {
+  isMock,
   addTime,
   openSession,
   setAnswer,
@@ -415,6 +417,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
                 onSelect={onSelect}
                 onAnswer={onAnswer}
               />
+              {attempt.paper === 'gps' && attempt.mode === 'practice' && !isMock(attempt) && <Hint q={question} />}
               {question.input.kind === 'fraction' && (
                 <p className="muted small hint">Tap a box to fill it. Leave the whole-number box empty if there isn't one.</p>
               )}

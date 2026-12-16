@@ -1,3 +1,4 @@
+import { MyTricks } from './TrickCards';
 import { ArrowRight, BookOpen, CheckCircle2, Compass } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '../components/ui/button';
@@ -69,6 +70,7 @@ export function MissionCard({ attempts, profileId, now, onStart }: {
         {done ? 'Review mission' : mission ? 'Continue mission' : 'Start mission'} <ArrowRight aria-hidden />
       </Button>
     </div>
+    <MyTricks rows={rows} onStart={onStart} />
     <button className="lesson-toggle" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       <BookOpen aria-hidden /> Learn the difference <span>{open ? 'Hide' : lesson.title}</span>
     </button>
