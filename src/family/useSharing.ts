@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { newId, type Profile, type StoreData } from '../store/model';
 import { progressView, type Report } from './report';
+import { retryDelay, startSync, type SyncState } from './sync';
 import type { Invitation } from './cloud';
 import { linkKey, links, oldKey, receipts, saveLinks, type Link } from './links';
 
@@ -16,10 +17,25 @@ export function useSharing(data: StoreData, testing: boolean) {
   const account = history?.link === current ? history : undefined;
   const view = useMemo(() => !testing && profile && account?.report ? progressView(data, profile, account.report) : data,
     [data, profile, account, testing]);
-  const [statuses, setStatuses] = useState(new Map<string, string>());
+  const [statuses, setStatuses] = useState(new Map<string, SyncState>());
+  // Keep sending the last submitted snapshot while the next paper is open.
+  // Typing answers must neither cancel the upload nor start a new one.
+  const [snapshot, setSnapshot] = useState(data);
+  if (!testing && snapshot !== data) setSnapshot(data);
   const [attempt, retry] = useState(0);
+  const failedLink = account?.failed ? current : undefined;
   useEffect(() => {
-    const resume = () => retry(n => n + 1);
+    let timer: ReturnType<typeof setTimeout>;
+    const resume = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (failedLink && navigator.onLine) setDevices(readLinks());
+        retry(n => n + 1);
+      }, 150);
+    };
+    const visible = () => { if (document.visibilityState === 'visible') resume(); };
+    document.addEventListener('visibilitychange', visible);
+    window.addEventListener('focus', visible);
     const reload = (event: StorageEvent) => {
       if (event.key === null || event.key === linkKey || event.key === oldKey) setDevices(readLinks());
     };
@@ -28,59 +44,68 @@ export function useSharing(data: StoreData, testing: boolean) {
     window.addEventListener('offline', resume);
     window.addEventListener('pageshow', resume);
     return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', visible);
+      window.removeEventListener('focus', visible);
       window.removeEventListener('storage', reload);
       window.removeEventListener('online', resume);
       window.removeEventListener('offline', resume);
       window.removeEventListener('pageshow', resume);
     };
-  }, []);
+  }, [failedLink]);
 
   useEffect(() => {
     if (!current || current.child === 'legacy') return;
+    const link = current;
+    let stopped = false;
     let stop: (() => void) | undefined;
-    let live = true;
-    const fail = () => {
-      if (!live) return;
-      live = false;
-      stop?.();
-      setHistory({ link: current, failed: true });
-    };
-    void import('./cloud').then(async cloud => {
-      await cloud.auth.authStateReady();
-      if (!live) return;
-      if (!cloud.auth.currentUser?.isAnonymous) return fail();
-      let enabled = false;
-      stop = cloud.watchAccount(current, report => {
-        if (!live) return;
-        setHistory({ link: current, report: report ?? undefined });
-        // The owner may enable multi-device sync while this app is open.
-        if (report && !enabled) { enabled = true; retry(n => n + 1); }
-      }, fail);
-    }).catch(fail);
-    return () => { live = false; stop?.(); };
+    let failures = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    let enabled = false;
+    function subscribe() {
+      let live = true;
+      const fail = () => {
+        if (stopped || !live) return;
+        live = false;
+        stop?.();
+        setHistory({ link, failed: true });
+        timer = setTimeout(subscribe, retryDelay(failures++));
+      };
+      void import('./cloud').then(async cloud => {
+        await cloud.auth.authStateReady();
+        if (stopped || !live) return;
+        if (!cloud.auth.currentUser?.isAnonymous) return fail();
+        stop = cloud.watchAccount(link, report => {
+          if (stopped || !live) return;
+          failures = 0;
+          setHistory({ link, report: report ?? undefined });
+          // Multi-device sharing may be enabled while the app is open.
+          if (report && !enabled) { enabled = true; retry(n => n + 1); }
+        }, fail);
+      }).catch(fail);
+    }
+    subscribe();
+    return () => { stopped = true; clearTimeout(timer); stop?.(); };
   }, [current]);
 
   useEffect(() => {
-    if (testing || !devices.length) return;
-    let stopped = false;
-    async function sync(link: Link) {
-      const active = () => !stopped && readLinks().some(item => item.profile === link.profile && item.child === link.child && item.owner === link.owner && item.source === link.source);
-      const status = (message: string) => {
-        if (active()) setStatuses(old => new Map(old).set(link.profile, message));
-      };
-      status('Checking for new results…');
-      if (!navigator.onLine) return status('Offline · results will sync when this app is online.');
-      try {
-        await (await import('./cloud')).publish(data, link, active);
-        status('Submitted results synced');
-      } catch {
-        status('Sync paused. Check your connection or stop sharing and pair again.');
-      }
-    }
-    // Isolate errors. Revoking one child must not block a sibling.
-    for (const link of devices) void sync(link);
-    return () => { stopped = true; };
-  }, [devices, data, testing, attempt]);
+    const cancel = devices.filter(link => snapshot.profiles.some(p => p.id === link.profile)).map(link =>
+      startSync(
+        async active => {
+          const cloud = await import('./cloud');
+          if (active()) await cloud.publish(snapshot, link, active);
+        },
+        () => readLinks().some(item => item.profile === link.profile && item.child === link.child &&
+          item.owner === link.owner && item.source === link.source),
+        () => navigator.onLine,
+        state => setStatuses(old => new Map(old).set(link.profile, state)),
+      ));
+    return () => cancel.forEach(stop => stop());
+  }, [devices, snapshot, attempt]);
+
+  const state = current && statuses.get(current.profile);
+  const syncState: SyncState | undefined = !current ? undefined : state === 'offline' ? state :
+    account?.failed ? 'failed' : state ?? 'syncing';
 
   async function connect(existing: Profile | undefined, invitation: Invitation) {
     if (!existing && !invitation.child) throw new Error('Select a profile');
@@ -105,6 +130,6 @@ export function useSharing(data: StoreData, testing: boolean) {
     if (!next.length) await (await import('./cloud')).logout();
   }
 
-  return { devices, statuses, connect, disconnect, view, account,
+  return { devices, syncState, connect, disconnect, view, account,
     retry: () => { setDevices(readLinks()); retry(n => n + 1); } };
 }

@@ -1,6 +1,7 @@
 import { ChartColumn, Sailboat, Settings, Users } from 'lucide-react';
 import { Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { FamilyEntry } from './family/FamilyEntry';
+import { SyncBadge } from './family/SyncBadge';
 import { Device } from './family/Device';
 import { useSharing } from './family/useSharing';
 import { isItem } from './gen/types';
@@ -274,6 +275,8 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     <div className="app">
       {screen.name !== 'test' && <header className="studio-mast">
         <span className="studio-wordmark"><Sailboat aria-hidden /> SATs Studio</span>
+        {sharing.syncState && profile && (screen.name === 'home' || screen.name === 'result') &&
+          <SyncBadge state={sharing.syncState} retry={sharing.retry} />}
         {screen.name !== 'phone' && <button className="family-entry" type="button" onClick={openPhone}><Users aria-hidden />Family Hub</button>}
         {profile && screen.name !== 'profiles' && screen.name !== 'phone' && <nav aria-label="Studio">
           {screen.name !== 'report' && screen.name !== 'parent' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}

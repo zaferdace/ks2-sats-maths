@@ -367,3 +367,40 @@ test('a module failure leaves local practice available without a forced reload',
   await expect(page.getByRole('heading', { name: 'Hi, Sam' })).toBeVisible();
   expect(await savedData(page)).toEqual(old);
 });
+
+test('cloud badge and automatic catch-up for a submitted offline paper', async ({ page, browser }) => {
+  const phone = await browser.newPage();
+  await createProfile(page, 'Robin');
+  const badge = page.locator('.sync-badge');
+  await expect(badge).toHaveCount(0);
+  await login(phone, 'catchup' + Date.now() + '@example.com');
+  await pair(page, phone, 'Robin');
+  await button(page, 'Back to practice').tap();
+  await expect(badge).toHaveText('Synced');
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await fit(page);
+  await page.getByRole('button', { name: /Daily 10/ }).tap();
+  await page.context().setOffline(true);
+  await finish(page, 0, 10);
+  await expect(badge).toHaveText('Offline');
+  await expect.poll(async () => (await savedData(page))?.attempts[0]?.completedAt).toBeTruthy();
+  const before = (await savedData(page))!.attempts;
+  await expect(phone.locator('.parent-row')).toHaveCount(0);
+  await page.context().setOffline(false);
+  await expect(badge).toHaveText('Synced', { timeout: 15000 });
+  await expect(phone.locator('.parent-row')).toHaveCount(1);
+  await page.reload();
+  await expect(badge).toHaveText('Synced');
+  await page.evaluate(() => {
+    const cloud = document.querySelector('.sync-badge')!;
+    new MutationObserver(() => {
+      if (cloud.textContent === 'Syncing') cloud.setAttribute('data-restarted', 'yes');
+    }).observe(cloud, { subtree: true, characterData: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(badge).toHaveAttribute('data-restarted', 'yes');
+  await expect(badge).toHaveText('Synced');
+  await expect(phone.locator('.parent-row')).toHaveCount(1);
+  expect((await savedData(page))!.attempts).toEqual(before);
+  await phone.close();
+});

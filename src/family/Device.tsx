@@ -1,3 +1,4 @@
+import { syncMessages } from './sync';
 import { useState } from 'react';
 import { Cloud, KeyRound } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -52,7 +53,7 @@ export function Device({ profile, sharing, open, onConnect, count }: {
     <Card>
       <CardTitle className="flex items-center gap-2"><KeyRound aria-hidden />{paired ? 'Family sync' : 'Child sign-in'}{profile && ' · ' + profile.name}</CardTitle>
       {paired ? <>
-        <p role="status">{sharing.account?.failed ? 'Sync paused. Check this device’s access.' : sharing.statuses.get(profile.id) ?? 'Connecting…'}</p>
+        <p role="status">{syncMessages[sharing.syncState ?? 'syncing']}</p>
         {sharing.account?.report && <CardDescription>Signed in as {sharing.account.report.profile.name}. My progress brings together results from all linked devices.</CardDescription>}
         <div className="flex flex-wrap gap-3">
           <Button onClick={sharing.retry}><Cloud aria-hidden />Sync now</Button>

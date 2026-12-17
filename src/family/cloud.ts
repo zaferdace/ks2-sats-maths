@@ -231,6 +231,8 @@ export async function publish(data: StoreData, link: Link, active: () => boolean
   if (link.source && link.source !== user.uid) throw new Error('Device changed');
   const child = link.child === 'legacy' ? null : (await getDocFromServer(childRef(link))).data();
   if (child && !link.source && child.profile !== link.profile) throw new Error('Profile changed');
+  if (!active()) return;
+  if (auth.currentUser !== user || (link.child !== 'legacy' && !child)) throw new Error('Link lost');
   const items = reportItems(data, link.profile, child?.sync === true);
   const receiptKey = receipts(link);
   let sent = new Map<string, string>();
@@ -241,7 +243,8 @@ export async function publish(data: StoreData, link: Link, active: () => boolean
     if (sent.get(key) !== hash) pending.push([key, json, hash]);
   }
   for (let start = 0; start < pending.length; start += 8) {
-    if (!active() || auth.currentUser !== user) return;
+    if (!active()) return;
+    if (auth.currentUser !== user) throw new Error('Device changed');
     const batch = writeBatch(db);
     const chunk = pending.slice(start, start + 8);
     for (const [key, json] of chunk) {
