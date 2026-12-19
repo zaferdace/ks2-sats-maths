@@ -1,3 +1,4 @@
+import { buildDetective } from './learning/detective';
 import { buildGpsPaper, buildGpsPractice } from './english/gps/paper';
 import { englishHistory } from './english/history';
 import { buildReading, dailyReading } from './english/reading';
@@ -22,6 +23,10 @@ export function makePaper(
   code = newPaperCode(),
 ): Attempt | null {
   const { paper, mode, size, types, groups, topic, mock, grammarTopic } = request;
+  if (request.detective) return {
+    ...createAttempt(profileId, 'practice', code, buildDetective(code), now, undefined, 'reasoning'),
+    detective: true, topic: 'Detective Mode',
+  };
   if (request.focusSkill) {
     const items = focusedQuestions(attempts.filter(a => a.profileId === profileId), request.focusSkill, code);
     if (items.length !== 5) return null;

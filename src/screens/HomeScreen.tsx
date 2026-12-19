@@ -184,7 +184,7 @@ export function HomeScreen(props: Props) {
   const { panel, onPanel } = props;
   const today = panel === 'today';
   const unfinished = attempts
-    .filter((a) => !a.smart && !a.mission && SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
+    .filter((a) => !a.smart && !a.mission && !a.detective && SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
     .sort((a, b) => b.createdAt - a.createdAt)[0];
   const session = unfinished ? openSession(unfinished) : null;
   const daily: StartRequest = subject === 'maths'

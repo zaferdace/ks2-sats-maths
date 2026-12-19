@@ -118,6 +118,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   const [replacement, setReplacement] = useState<StartRequest | null>(null);
   const startPaper = (request: StartRequest) => {
     if (!profile) return;
+    if (request.detective) return begin(request);
     if (request.mission) {
       const existing = currentMission(view.attempts.filter(a => a.profileId === profile.id));
       if (!existing) begin(request);
@@ -207,6 +208,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         onHome={editable ? goHome : backToReport}
         onReport={backToReport}
         fromParent={screen.fromParent}
+        reviewIndex={screen.reviewIndex}
         onContinue={editable ? () => openTest(attempt) : undefined}
         onSelfMark={editable ? (index, marks) => editAttempt(attempt.id)((a) => setSelfMark(a, index, marks)) : undefined}
         onAccept={editable ? (index, accepted) => editAttempt(attempt.id)((a) => setAccepted(a, index, accepted)) : undefined}

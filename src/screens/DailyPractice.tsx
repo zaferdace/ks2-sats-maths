@@ -1,4 +1,5 @@
-import { CalendarCheck, ChevronRight } from 'lucide-react';
+import { Toolbox } from '../learning/MathsCoach';
+import { Search, CalendarCheck, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { PAPER_NAME } from '../gen/catalog';
 import { MissionCard } from '../learning/MissionCard';
@@ -31,6 +32,8 @@ export function DailyPractice({ profileId, subject, attempts, records, onStart, 
     };
   }, [now]);
 
+  const detective = attempts.find(a=>a.detective && a.profileId===profileId && a.abandonedAt===undefined &&
+    (a.completedAt===null || localDay(a.completedAt)===localDay(now)));
   const existing = attempts.find((a) => a.smart && SUBJECT_OF[a.paper] === subject && a.abandonedAt === undefined &&
     (a.completedAt === null || localDay(a.completedAt) === localDay(now)));
   const plan = useMemo(() => dailyPlan(records, subject, now), [records, subject, now]);
@@ -54,5 +57,14 @@ export function DailyPractice({ profileId, subject, attempts, records, onStart, 
       <strong>{action}</strong>
       <ChevronRight aria-hidden />
     </button>
+    {subject === 'maths' && <>
+      <button className="daily-set" onClick={()=>{
+        if(!detective) onStart({paper:'reasoning',mode:'practice',detective:true});
+        else if(detective.completedAt===null) onContinue(detective.id);
+        else onOpen(detective.id,detective.completedAt);
+      }}><Search aria-hidden/><span><strong>Detective Mode</strong><span>10 cases · Think before you calculate</span></span>
+      <strong>{!detective?'Start':detective.completedAt===null?'Continue':'Review'}</strong><ChevronRight aria-hidden/></button>
+      <Toolbox/>
+    </>}
   </>);
 }

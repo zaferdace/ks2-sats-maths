@@ -24,6 +24,7 @@ export type Mode = 'daily' | 'full' | 'practice';
 
 /** What the home screen asks for. */
 export interface StartRequest {
+  detective?: boolean;
   mission?: boolean;
   focusSkill?: string;
   paper: PaperKind;
@@ -43,7 +44,8 @@ export interface StartRequest {
 }
 
 export interface Attempt {
-  /** Daily grammar mission has its own resume slot alongside other practice. */
+  /** Guided activities have independent resume slots alongside other practice. */
+  detective?: boolean;
   mission?: boolean;
   id: string;
   profileId: string;
@@ -226,7 +228,7 @@ export function activeAttempt(data: StoreData, profileId: string, paper: PaperKi
 /** The profile's unfinished topic practice in a subject, if any. */
 export function activePractice(data: StoreData, profileId: string, subject: Subject): Attempt | undefined {
   return data.attempts
-    .filter((a) => a.profileId === profileId && a.mode === 'practice' && !a.mission && SUBJECT_OF[a.paper] === subject && inProgress(a))
+    .filter((a) => a.profileId === profileId && a.mode === 'practice' && !a.mission && !a.detective && SUBJECT_OF[a.paper] === subject && inProgress(a))
     .sort((a, b) => b.createdAt - a.createdAt)[0];
 }
 
@@ -237,7 +239,7 @@ export function replacedBy(data: StoreData, profileId: string, paper: PaperKind,
 
 /** Starts a paper: the unfinished one of the same kind is put aside (kept, but no longer in progress). */
 export function startAttempt(data: StoreData, attempt: Attempt, now: number): StoreData {
-  if (attempt.mission) return addAttempt(data, attempt);
+  if (attempt.mission || attempt.detective) return addAttempt(data, attempt);
   const old = replacedBy(data, attempt.profileId, attempt.paper, attempt.mode, isMock(attempt));
   const kept = old ? replaceAttempt(data, { ...old, abandonedAt: now }) : data;
   return addAttempt(kept, attempt);

@@ -8,6 +8,7 @@ import { add, eq, fromDecimalString, rat, ratFromString, toDecimalString, type R
  * number answers use `boxes`; choice and ordering answers use `sel` (option indexes, tap order).
  */
 export interface AnswerInput {
+  standalone?: boolean;
   whole: string;
   num: string;
   den: string;

@@ -15,6 +15,7 @@ import {
   isItem,
   item,
   marksOf,
+  savedData,
   openedPaper,
   promptDigits,
   questionChip,
@@ -63,7 +64,14 @@ test('arithmetic fractions practice: a fraction typed in the boxes scores', asyn
   const index = paper.questions.findIndex((q) => !isItem(q) && q.kind === 'frac' && fraction(q.answer).d > 1);
   expect(index, 'the practice has a question with a fraction answer').toBeGreaterThanOrEqual(0);
   await goToQuestion(page, index);
+  const integer = page.getByRole('button', { name: /^Integer answer/ });
+  await integer.tap();
+  await tapNumber(page, '45');
+  await expect(integer).toHaveText('45');
+  await page.getByRole('button', { name: /^Numerator/ }).tap();
+  await expect(integer).toHaveText('45');
   await answerArithmetic(page, arithmetic(paper.questions[index]));
+  await expect(integer).toHaveText('');
   await expectAnswered(page, index);
 
   const count = paper.questions.length;
@@ -76,6 +84,7 @@ test('arithmetic fractions practice: a fraction typed in the boxes scores', asyn
 test('reasoning full paper: numbers typed on the keypad score their marks', async ({ page }) => {
   await createProfile(page);
   const paper = await startPaper(page, 'Papers 2 & 3: Reasoning', 'New full paper');
+  await expect(page.getByText(/Think before you calculate/)).toHaveCount(0);
 
   // Questions with one number box (the time boxes are tested elsewhere): the first whole number,
   // and the first decimal and negative answers when the paper has them (the . and − keys).
@@ -115,7 +124,12 @@ test('time answers: typed as the timetable shows them (08:58), the leading zero 
   const mm = String(m).padStart(2, '0');
 
   await goToQuestion(page, index);
-  await tapNumber(page, hh + mm);
+  await tapNumber(page, hh + '75');
+  await page.getByRole('button', {name:'Finish',exact:true}).first().tap();
+  await page.getByRole('button',{name:'Let me check again'}).tap();
+  await page.getByRole('button',{name:'Delete',exact:true}).tap();
+  await page.getByRole('button',{name:'Delete',exact:true}).tap();
+  await tapNumber(page, mm);
   await expect(page.getByRole('button', { name: `Hours: ${hh}` })).toBeVisible();
   await expect(page.getByRole('button', { name: `Minutes: ${mm}` })).toBeVisible();
 
@@ -127,6 +141,7 @@ test('portrait: the box being typed into is never hidden under the keypad', asyn
   test.skip(testInfo.project.name !== 'ipad-portrait', 'the keypad sits below the question only in portrait');
   await createProfile(page);
   const paper = await startPaper(page, 'Papers 2 & 3: Reasoning', 'New full paper');
+  await expect(page.getByText(/Think before you calculate/)).toHaveCount(0);
   const clearOfKeypad = () =>
     page.evaluate(() => {
       const box = document.querySelector('.question-card .abox.focus')?.getBoundingClientRect();
@@ -188,4 +203,40 @@ test('reasoning topics: a topic explains itself, then its practice asks only abo
   await finish(page, 0, 10);
   const first = page.locator('ol.review > li').first();
   await expect(first).toContainText('No answer');
+});
+
+test('detective saves a locked answer, resumes and reviews ten cases', async ({ page }) => {
+  test.setTimeout(90000);
+  await createProfile(page);
+  const detective = page.getByRole('button', { name: /Detective Mode/ });
+  await page.getByText('Magic words & maths tricks').tap();
+  await page.getByRole('button',{name:'Money still in the purse'}).tap();
+  await expect(page.getByText(/£10 spent leaves £30/)).toBeVisible();
+  await page.getByLabel('Maths trick', {exact:true}).selectOption('volume');
+  await expect(page.getByText(/Stack two layers/)).toBeVisible();
+  await detective.tap();
+  await expect.poll(async () => (await savedData(page))?.attempts.some(a=>a.detective)).toBe(true);
+  const paper = (await savedData(page))!.attempts.find(a=>a.detective)!;
+  expect(paper.questions.length).toBe(50);
+  const picks = page.locator('.mc-pick');
+  for (const [i,q] of paper.questions.entries()) {
+    await picks.nth(Number(q.answer)).tap();
+    if (i===0) {
+      await page.getByRole('button', {name:'Save and exit'}).tap();
+      await expect(detective).toContainText('Continue');
+      await page.reload();
+      await detective.tap();
+      await expect(picks.first()).toBeDisabled();
+    }
+    await page.getByRole('button', {name:/Next clue|Next case|See results/}).tap();
+  }
+  await expect(page.getByRole('heading',{name:/Detective Mode · 50/})).toBeVisible();
+  await page.getByRole('button',{name:'Home',exact:true}).tap();
+  await expect(detective).toContainText('Review');
+  await detective.tap();
+  await page.getByRole('button',{name:'Back to report'}).tap();
+  await page.getByRole('button',{name:'Parent report'}).tap();
+  await page.getByText(/Maths · Reasoning review/).tap();
+  await expect(page.getByText(/Question understanding · 0/)).toBeVisible();
+  await expect(page.getByRole('button',{name:/Detective Mode.*50/})).toBeVisible();
 });

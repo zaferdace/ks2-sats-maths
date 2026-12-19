@@ -1,3 +1,6 @@
+import { Detective } from '../learning/DetectiveView';
+import { MathsCoach } from '../learning/MathsCoach';
+import { senseCheck } from '../learning/reasoningSignals';
 import { Hint } from '../learning/TrickCards';
 import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -98,7 +101,8 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
   const session = openSession(attempt);
   const index = session ? Math.min(Math.max(attempt.current, session.from), session.to - 1) : 0;
   const question = attempt.questions[index];
-  const [focus, setFocus] = useState<Focus>(firstFocus(question));
+  const [focus, setFocus] = useState<Focus>(attempt.answers[index]?.standalone ? 'integer' : firstFocus(question));
+  const [warning,setWarning] = useState<false|'finish'|'next'>(false);
   const [confirming, setConfirming] = useState(false);
   const [overTimeOk, setOverTimeOk] = useState(false);
   // Clock for the on-screen timer, and when the current timing segment began (null while hidden).
@@ -123,7 +127,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     if (started === null) return;
     const ms = Math.min(now - started, MAX_CHUNK_MS);
     const i = indexRef.current;
-    editRef.current((a) => a.mission && a.answers[i]?.checked ? a : addTime(a, i, ms));
+    editRef.current((a) => (a.mission || a.detective) && a.answers[i]?.checked ? a : addTime(a, i, ms));
   }, []);
 
   useEffect(() => {
@@ -181,13 +185,13 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
       if (i === indexRef.current) return;
       flush();
       edit((a) => setCurrent(a, i));
-      setFocus(firstFocus(attempt.questions[i]));
+      setFocus(attempt.answers[i]?.standalone ? 'integer' : firstFocus(attempt.questions[i]));
       // Spelling: read the next word straight away (iPadOS only speaks in response to a tap).
       const speak = speakOf(attempt.questions[i]);
       if (speak) dictate(speak.word, speak.sentence);
       else stopSpeaking();
     },
-    [attempt.questions, edit, flush, setFocus],
+    [attempt.answers, attempt.questions, edit, flush, setFocus],
   );
 
   const onKey = useCallback(
@@ -215,9 +219,14 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
         return;
       }
       if (typeof focus !== 'string') return;
-      const field: AnswerField = focus;
+      const integer = focus === 'integer';
+      if (integer && key === '.') return;
+      const field: AnswerField = integer ? 'whole' : focus;
       edit((a) => {
-        const prev: AnswerInput = a.answers[i] ?? emptyAnswer();
+        const old = a.answers[i];
+        const switching = integer !== !!old?.standalone;
+        if (switching && !/^[0-9.]$/.test(key)) return a;
+        const prev: AnswerInput = switching ? { ...emptyAnswer(), standalone: integer } : old ?? emptyAnswer();
         const next = { ...prev, [field]: typeKey(prev[field], key, field) };
         return setAnswer(a, i, isBlank(next) ? null : next);
       });
@@ -286,6 +295,13 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
   const suggested = limit === null && pace ? Math.max(Math.round((sessionMarks / pace[0]) * pace[1]), 1) * 60_000 : null;
   const timeUp = left !== null && left <= 0 && !overTimeOk && !confirming;
 
+  const coaching = attempt.paper==='reasoning' && attempt.mode==='practice' && !isMock(attempt) && !attempt.detective;
+  const check = coaching && item ? senseCheck(question, answer) : undefined;
+  const advance = (finish:boolean) => {
+    if (finish) setConfirming(true);
+    else goTo(index+1);
+  };
+  const forward = (finish:boolean) => check ? setWarning(finish ? 'finish' : 'next') : advance(finish);
   const nav = (where: string) => (
     <div className={`q-nav ${where}`}>
       <button type="button" className="btn" disabled={position === 1} onClick={() => goTo(index - 1)}>
@@ -302,11 +318,11 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
         {attempt.flagged[index] ? 'Flagged' : 'Flag'}
       </button>
       {isLast ? (
-        <button type="button" className="btn btn-primary" onClick={() => setConfirming(true)}>
+        <button type="button" className="btn btn-primary" onClick={() => forward(true)}>
           Finish
         </button>
       ) : (
-        <button type="button" className="btn btn-primary" onClick={() => goTo(index + 1)}>
+        <button type="button" className="btn btn-primary" onClick={() => forward(false)}>
           Next
           <ArrowRight aria-hidden />
         </button>
@@ -323,6 +339,8 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     onFinished(now);
   };
 
+  if (attempt.detective && item) return <Detective key={index} q={question} index={index} answer={answer}
+    save={a => { flush(); onAnswer(a); }} next={isLast ? finish : () => goTo(index+1)} exit={onExit} last={isLast}/>;
   if (attempt.mission && item) return <MissionQuestion key={index} q={question} attempt={attempt} index={index}
     save={onAnswer} check={() => {
       flush();
@@ -338,6 +356,11 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
 
   return (
     <div className={`page test-page paper-${attempt.paper} ${passage ? 'reading-page' : ''} ${passage && keyboard === 'letters' ? 'fit-screen' : ''}`}>
+      {warning && <div className="backdrop" role="dialog" aria-modal="true" aria-label="Sense check">
+        <div className="mc" style={{maxWidth:440}}><strong>Does that sound right?</strong><p>{check}</p>
+          <button className="btn btn-primary" onClick={()=>setWarning(false)}>Let me check again</button>
+          <button className="btn" onClick={()=>{setWarning(false);advance(warning==='finish');}}>I'm sure</button>
+        </div></div>}
       <header className="topbar test-top">
         <button type="button" className="btn btn-ghost" onClick={onExit} aria-label="Save and go home">
           <ArrowLeft aria-hidden />
@@ -365,7 +388,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
               : `${formatDuration(-left)} over`}
           {suggested !== null && <span className="muted small"> / {formatDuration(suggested)}</span>}
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setConfirming(true)}>
+        <button type="button" className="btn btn-primary" onClick={() => forward(true)}>
           Finish
         </button>
       </header>
@@ -417,9 +440,10 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
                 onSelect={onSelect}
                 onAnswer={onAnswer}
               />
+              {coaching && <MathsCoach key={index} types={[question.typeId]} q={question}/>}
               {attempt.paper === 'gps' && attempt.mode === 'practice' && !isMock(attempt) && <Hint q={question} />}
               {question.input.kind === 'fraction' && (
-                <p className="muted small hint">Tap a box to fill it. Leave the whole-number box empty if there isn't one.</p>
+                <p className="muted small hint">{question.input.form ? 'Give your answer as a ' + (question.input.form === 'mixed' ? 'mixed number.' : 'fraction with the larger number on top.') : 'Use the right box for a whole number or the left boxes for a fraction.'}</p>
               )}
             </div>
           ) : (
@@ -439,8 +463,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
               </div>
               {question.kind === 'frac' && (
                 <p className="muted small hint">
-                  Tap a box to fill it. Leave the whole-number box empty if there isn't one. A decimal goes in the
-                  whole-number box.
+                  Use the left boxes for a fraction, mixed number or decimal. Use the right box for a whole number.
                 </p>
               )}
             </>
@@ -451,13 +474,13 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
         {keyboard === 'numbers' && (
           <aside className="keypad-wrap">
             {nav('keypad-nav')}
-            <Keypad onKey={onKey} allowDecimal={allowDecimal} allowNegative={allowNegative} enabled={!confirming && !timeUp} />
+            <Keypad onKey={onKey} allowDecimal={allowDecimal} allowNegative={allowNegative} enabled={!warning && !confirming && !timeUp} />
           </aside>
         )}
         {keyboard === 'letters' && (
           <aside className="keypad-wrap letters-wrap">
             {nav('keypad-nav')}
-            <LetterKeyboard onKey={onLetter} enabled={!confirming && !timeUp} />
+            <LetterKeyboard onKey={onLetter} enabled={!warning && !confirming && !timeUp} />
           </aside>
         )}
       </div>

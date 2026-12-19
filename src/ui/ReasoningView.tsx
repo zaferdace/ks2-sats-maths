@@ -6,7 +6,7 @@ import { Figure } from './Figure';
 import { RichInline, RichText } from './RichText';
 
 /** Keypad target: a fraction field, or the index of a number box. */
-export type Focus = AnswerField | number;
+export type Focus = AnswerField | 'integer' | number;
 
 /** The question's paragraphs and figures. `review` shows it after marking. */
 export function ReasoningBody({ q, review }: { q: ItemQuestion; review?: boolean }) {
@@ -223,7 +223,7 @@ export function ReasoningAnswer(props: AnswerProps) {
       return (
         <div className="r-answer r-fraction">
           <AnswerBoxes
-            kind="frac"
+            kind="frac" requireFraction={!!q.input.form}
             value={props.answer}
             focus={typeof props.focus === 'string' ? props.focus : undefined}
             onFocus={props.onFocus}

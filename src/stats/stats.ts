@@ -65,6 +65,7 @@ export const inPaper = (filter: PaperFilter) => (r: { paper: PaperKind }) => mat
 export function collectRecords(attempts: Attempt[]): QuestionRecord[] {
   const out: QuestionRecord[] = [];
   for (const a of attempts) {
+    if (a.detective) continue;
     a.questions.forEach((q, index) => {
       const mark = a.marks[index];
       if (mark === null || awaitingMark(q, a.answers[index])) return;
@@ -93,6 +94,7 @@ export function collectRecords(attempts: Attempt[]): QuestionRecord[] {
 export function collectSessions(attempts: Attempt[]): SessionRecord[] {
   const out: SessionRecord[] = [];
   for (const a of attempts) {
+    if (a.detective) continue;
     let i = 0;
     while (i < a.questions.length) {
       const at = a.markedAt[i];

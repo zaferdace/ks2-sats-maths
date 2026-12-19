@@ -1,3 +1,5 @@
+import { MathsCoach } from '../learning/MathsCoach';
+import { DetectiveReview } from '../learning/DetectiveView';
 import { TrickCard } from '../learning/TrickCards';
 import { questionTrick } from '../learning/tricks';
 import { BAR, percent, scoreLevel } from '../report/levels';
@@ -42,6 +44,7 @@ interface Props {
   at: number;
   justFinished: boolean;
   fromParent?: boolean;
+  reviewIndex?: number;
   onHome: () => void;
   onReport: () => void;
   onContinue?: () => void;
@@ -56,7 +59,7 @@ interface Props {
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
+export function ResultScreen({ attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
   const first = attempt.markedAt.indexOf(at);
   if (first === -1) {
     return (
@@ -68,6 +71,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
       </div>
     );
   }
+  if (attempt.detective) return <DetectiveReview reviewIndex={reviewIndex} a={attempt} home={onHome} back={onReport}/>;
   const session = sessionAt(attempt, first);
   const { score, total, pending, pendingMarks } = scoreOf(attempt, session.from, session.to);
   const pct = percent(score, total);
@@ -369,6 +373,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, onHome, on
                       </button>
                     )}
                     {!right && attempt.paper === 'gps' && isItem(q) && <TrickCard trick={questionTrick(q)} />}
+                    {!right && !waiting && attempt.paper==='reasoning' && isItem(q) && <MathsCoach types={[q.typeId]} q={q}/>}
                     {tip && <span className="coach-tip">{tip}</span>}
                     {!right && isItem(q) && q.explain && (
                       <div className={q.format === 'reasoning' ? 'explain explain-steps' : 'explain'}>
