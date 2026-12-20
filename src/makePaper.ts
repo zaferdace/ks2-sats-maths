@@ -13,9 +13,16 @@ import { SUBJECT_OF, type AnyQuestion } from './gen/types';
 import { newPaperCode } from './gen/rng';
 import { focusedQuestions, missionQuestions, MISSION_SIZE } from './learning/mission';
 import { localDay } from './stats/daily';
-import { createAttempt, type Attempt, type StartRequest } from './store/model';
+import { hintsAllowed, createAttempt, type Attempt, type StartRequest } from './store/model';
 
-export function makePaper(
+export function makePaper(...args: Parameters<typeof buildAttempt>): Attempt | null {
+  const a = buildAttempt(...args);
+  if (!a) return null;
+  if (args[2].mock) return { ...a, mock: true };
+  return hintsAllowed(a) ? { ...a, hintLevels: a.questions.map(() => 0) } : a;
+}
+
+function buildAttempt(
   profileId: string,
   attempts: Attempt[],
   request: StartRequest,

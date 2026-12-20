@@ -44,6 +44,9 @@ export interface StartRequest {
 }
 
 export interface Attempt {
+  /** Highest hint opened per question. Missing or null means no tracking. */
+  hintLevels?: (number | null)[];
+  mock?: boolean;
   /** Guided activities have independent resume slots alongside other practice. */
   detective?: boolean;
   mission?: boolean;
@@ -212,6 +215,18 @@ export const findAttempt = (data: StoreData, id: string): Attempt | undefined =>
   data.attempts.find((a) => a.id === id);
 
 const inProgress = (a: Attempt) => a.completedAt === null && a.abandonedAt === undefined;
+
+export function hintsAllowed(a: Attempt) {
+  return !isMock(a) && !a.mock && a.paper !== 'arithmetic';
+}
+
+export function recordHint(a: Attempt, i: number, level: number): Attempt {
+  if (!hintsAllowed(a) || !a.questions[i] || a.marks[i] !== null || a.answers[i]?.checked ||
+      ![1, 2, 3].includes(level) || (a.hintLevels?.[i] ?? 0) >= level) return a;
+  const hintLevels = a.hintLevels?.slice() ?? a.questions.map(() => null);
+  hintLevels[i] = level;
+  return { ...a, hintLevels };
+}
 
 export const isMock = (a: Attempt): boolean => a.timeLimitMs !== undefined;
 

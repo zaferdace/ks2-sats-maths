@@ -1,4 +1,6 @@
-import { TrickCard, Hint } from './TrickCards';
+import { QuestionHints } from './QuestionHints';
+import { hintsAllowed } from '../store/model';
+import { TrickCard } from './TrickCards';
 import { questionTrick } from './tricks';
 import { ArrowLeft, ArrowRight, Lightbulb } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,13 +16,15 @@ import { skillOf } from './mastery';
 import { followUps } from './mission';
 
 interface QuestionProps {
+  onHint?: (step: number) => void;
+  disabled?: boolean;
   q: ItemQuestion;
   answer: AnswerInput | null;
   save: (value: AnswerInput | null) => void;
   check: () => void;
 }
 
-function Question({ q, answer, save, check }: QuestionProps) {
+function Question({ onHint, disabled, q, answer, save, check }: QuestionProps) {
   const checked = answer?.checked;
   const right = checked && isCorrect(q, answer);
   const feedback = useRef<HTMLDivElement>(null);
@@ -28,13 +32,14 @@ function Question({ q, answer, save, check }: QuestionProps) {
     if (checked) feedback.current?.scrollIntoView({ block: 'nearest' });
   }, [checked]);
   return <>
-    <div className="r-question">
-      <ReasoningBody q={q} />
-      <ReasoningAnswer q={q} answer={answer} onAnswer={checked ? undefined : save}
-        onSelect={checked ? undefined : sel => save(sel.length ? { ...emptyAnswer(), sel } : null)}
-        mark={checked ? right ? 'right' : 'wrong' : undefined} />
-    </div>
-    {!checked && <Hint q={q} />}
+    <QuestionHints disabled={disabled || !!checked} q={q} onHint={onHint}>
+      <div className="r-question">
+        <ReasoningBody q={q} />
+        <ReasoningAnswer q={q} answer={answer} onAnswer={checked ? undefined : save}
+          onSelect={checked ? undefined : sel => save(sel.length ? { ...emptyAnswer(), sel } : null)}
+          mark={checked ? right ? 'right' : 'wrong' : undefined} />
+      </div>
+    </QuestionHints>
     {!checked && q.input.kind === 'text' && <LetterKeyboard onKey={k => save({ ...emptyAnswer(), text: typeLetter(answer?.text ?? '', k) })} />}
     {!checked ? <div className="mission-actions">
       <Button variant="primary" disabled={isBlank(answer)} onClick={check}>Check answer</Button>
@@ -73,8 +78,8 @@ export function Coach({ q, attempt, index }: CoachProps) {
   </div>;
 }
 
-export function MissionQuestion({ attempt, index, q, save, check, next, exit }: CoachProps & {
-  save: QuestionProps['save']; check: () => void; next: () => void; exit: () => void;
+export function MissionQuestion({ onHint, attempt, index, q, save, check, next, exit }: CoachProps & {
+  onHint: (step: number) => void; save: QuestionProps['save']; check: () => void; next: () => void; exit: () => void;
 }) {
   const answer = attempt.answers[index];
   const last = index + 1 === attempt.questions.length;
@@ -88,7 +93,7 @@ export function MissionQuestion({ attempt, index, q, save, check, next, exit }: 
     <div className="mission-track" aria-hidden>{attempt.questions.map((item, i) => <i key={i}
       data-state={attempt.answers[i]?.checked ? isCorrect(item, attempt.answers[i]) ? 'right' : 'review' : index === i ? 'current' : ''} />)}</div>
     <section className="card question-card mission-question">
-      <Question q={q} answer={answer} save={save} check={check} />
+      <Question disabled={!hintsAllowed(attempt)} onHint={onHint} q={q} answer={answer} save={save} check={check} />
       {answer?.checked && <div className="mission-actions">
         {!isCorrect(q, answer) && <Coach attempt={attempt} index={index} q={q} />}
         <Button variant="primary" onClick={next}>{last ? 'See my result' : 'Next question'}<ArrowRight aria-hidden /></Button>

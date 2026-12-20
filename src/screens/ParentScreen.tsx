@@ -7,6 +7,7 @@ import { PAPER_NAME } from '../gen/catalog';
 import { REFERENCE_YEAR, scaledScore, STANDARD } from '../gen/exam';
 import { scoreLevel } from '../report/levels';
 import { Readiness } from '../report/Readiness';
+import { HintReport } from '../learning/HintReport';
 import { ReasoningReport } from '../learning/ReasoningReport';
 import { MasteryReport } from '../learning/MasteryReport';
 import { skillLabel } from '../stats/daily';
@@ -115,6 +116,7 @@ export function ParentScreen({ profile, attempts, onSave, onBack, onOpen, childr
       </header>
       {children}
       {subject !== 'maths' && <MasteryReport key={profile.id} profileId={profile.id} attempts={attempts} now={now} />}
+      <HintReport attempts={attempts} now={now} days={days} subject={subject} onOpen={onOpen}/>
       {subject !== 'english' && <ReasoningReport attempts={attempts} now={now} days={days} onOpen={onOpen}/>}
       <MathsTargets targets={profile.targets ?? DEFAULT_TARGETS} mocks={mocks} onSave={onSave} />
       <Card>

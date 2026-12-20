@@ -50,6 +50,8 @@ test('daily mission preserves other work, locks marks, coaches and reports on a 
   await expect(resultScore(page)).toHaveText('14 / 15');
   await tap('See the report');
   await tap('Parent report');
+  await page.getByText(/Hints used ·/).tap();
+  await expect(page.getByText(/1 hint · 0\/1 full marks/)).toBeVisible();
   await expect(page.getByText('Topic mastery · Grammar')).toBeVisible();
   await expect(page.locator('.mastery-summary')).toContainText('14/15 correct');
   await page.setViewportSize({ width: 375, height: 812 });

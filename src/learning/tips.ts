@@ -33,6 +33,14 @@ export function coachTip(q: ItemQuestion, answer: AnswerInput | null): string {
   const target = targets.get(id);
   if (input.kind === 'words' && target) {
     const wrong = selected.find(i => !correct.includes(i));
+    if (target === 'prep' && wrong !== undefined) {
+      const word = input.tokens[wrong];
+      const link = correct.find(i => wrong > i && wrong <= i + 3);
+      if (/^(is|was|were|ran|visited|walked|walking|barking|packed|working|travelled|borrow|return)$/i.test(word))
+        return '“' + word + '” is part of the verb here. Look for the link starting “' + input.tokens.slice(correct[0],correct[0]+2).join(' ') + '”.';
+      if (link !== undefined && !correct.some(i => i > link && i < wrong) && !/^(and|until|who|but)$/i.test(word))
+        return '“' + word + '” comes after the link. Read “' + input.tokens.slice(link,wrong+1).join(' ') + '”. The preposition here is “' + input.tokens[link] + '”.';
+    }
     const tagged = wrong !== undefined && sentences.get(q.sourceId ?? '')?.tokens[wrong];
     const tag = tagged && targetOf(tagged[1]);
     if (tagged && tag) return '“' + tagged[0] + '” works as ' + withArticle(LABEL[tag]) + ' here. ' + clues[target];

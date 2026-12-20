@@ -321,6 +321,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                     </div>
                   )}
                   <div className="review-meta">
+                    {attempt.hintLevels?.[i] != null && <span>{['No hints', '1 hint used', '2 hints used', '3 hints used'][attempt.hintLevels[i]]}</span>}
                     <span className={`status ${waiting ? 'wait' : right ? 'good' : got > 0 ? 'part' : 'bad'}`}>
                       <span className="dot" aria-hidden="true">
                         {waiting ? '?' : right ? '✓' : got > 0 ? '½' : '✕'}

@@ -92,6 +92,10 @@ function isAttempt(x: unknown): x is Attempt {
 /** Fills in what older versions did not store. */
 const normalise = (a: Attempt): Attempt => ({
   ...a,
+  ...(a.hintLevels !== undefined && {hintLevels: a.questions.map((_, i) => {
+    const level = Array.isArray(a.hintLevels) ? a.hintLevels[i] : null;
+    return level != null && [0, 1, 2, 3].includes(level) ? level : null;
+  })}),
   paper: a.paper ?? paperOf(a.questions),
   completedAt: a.completedAt ?? null,
   current: typeof a.current === 'number' && a.current >= 0 && a.current < Math.max(a.questions.length, 1) ? a.current : 0,
@@ -179,6 +183,13 @@ function mergeAttempt(local: Attempt, incoming: Attempt): Attempt {
   const newer = ahead(progress(incoming), progress(local)) ? incoming : local;
   const other = newer === local ? incoming : local;
   if (newer.paperCode !== other.paperCode || newer.questions.length !== other.questions.length) return newer;
+  const hintLevels = newer.questions.map((_, i) => {
+    const level = newer.hintLevels?.[i] ?? null;
+    const alt = other.hintLevels?.[i];
+    return alt != null && newer.markedAt[i] === other.markedAt[i] ? Math.max(level ?? 0, alt) : level;
+  });
+  const merged = hintLevels.some((v, i) => v !== (newer.hintLevels?.[i] ?? null))
+    ? { ...newer, hintLevels } : newer;
   const answers = [...newer.answers];
   const marks = [...newer.marks];
   let changed = false;
@@ -196,7 +207,7 @@ function mergeAttempt(local: Attempt, incoming: Attempt): Attempt {
       changed = true;
     }
   }
-  return changed ? { ...newer, answers, marks } : newer;
+  return changed ? { ...merged, answers, marks } : merged;
 }
 
 /** Union by id; for the same attempt the incoming copy wins only when it has got further. */

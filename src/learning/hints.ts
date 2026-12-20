@@ -1,0 +1,487 @@
+import { readingText } from '../english/bank';
+import type { ItemQuestion } from '../gen/types';
+import { sentences, skillOf } from './mastery';
+import { questionTrick } from './tricks';
+import { mathsHints } from './mathsHints';
+
+type Trio = [string, string, string];
+const tidy = (s: string) =>
+  s
+    .replace(/\*\*|__([^_]+)__|\[\[|\]\]/g, '$1')
+    .replace(/\s+([.,?!])/g, '$1')
+    .trim();
+const quote = (s: string) => '“' + tidy(s).replace(/[“”]/g, '') + '”';
+const list = (items: string[]) => items.filter(Boolean).map(quote).join(', ');
+const chunk = (text: string, n = 7) => text.split(/\s+/).slice(0, n).join(' ');
+const tail = (text: string, n = 5) => text.split(/\s+/).slice(-n).join(' ');
+
+const scenes: [RegExp, ...Trio][] = [
+  [
+    /puppy ran through/i,
+    'Trace the route the puppy ran with your finger. Where does it pass and who is it heading for?',
+    '“ran” gives the action. Find two short words that add details about the route.',
+    'Look just before “the gate” and “Ben”. Which words show the path and the direction?',
+  ],
+  [
+    /postman who/i,
+    'Picture two actions. Who hears the barking, and which way does the postman move?',
+    'Set “was barking” and “was walking” aside. Each action has a link to a person or a place.',
+    'Look before “the postman” and “the path”. Which words connect them to the actions?',
+  ],
+  [
+    /July.*train.*Europe/i,
+    'Sort the family trip into when, how and where.',
+    '“travelled” and “visited” are actions. Look for the links that add a month, transport and a route.',
+    'Check the words immediately before “July”, “train” and “Europe”.',
+  ],
+  [
+    /Nile.*pyramids/i,
+    'Picture the farmers at work. What are they building?',
+    '“While” introduces a whole event with its own verb. Look for a link to just a noun group.',
+    'Read from “working” to “the pyramids”. Which word joins them?',
+  ],
+  [
+    /Amir.*lunch/i,
+    'Think about who was meant to receive the lunch.',
+    '“packed” is the action. Find the link that introduces the intended recipient.',
+    'What word connects “packed” to “him”?',
+  ],
+  [
+    /borrow.*friend/i,
+    'Think about who supplied the item and how it should come back.',
+    '“borrow” and “return” are actions. Look for a source and a condition.',
+    'Look immediately before “a friend” and “perfect condition”.',
+  ],
+  [
+    /playtime.*classroom/i,
+    'When does the rule start, and where must you stay?',
+    '“until it is lunchtime” contains a subject and a verb. Look instead for links to noun groups.',
+    'Check the words before “playtime” and “the classroom”.',
+  ],
+];
+function prepWords(tokens: string[], indices: number[]): Trio {
+  const story = tokens.join(' ');
+  const match = scenes.find(([re]) => re.test(story));
+  if (match) return [match[1], match[2], match[3]];
+  const groups = indices.map((i) => {
+    const end = tokens.findIndex(
+      (t, j) =>
+        j > i &&
+        (indices.includes(j) ||
+          /^[.,!?;:]$|^(and|but|we|I|he|she|is|was|runs|arrived|leads|they|you|our|theirs)$/i.test(t)),
+    );
+    return tokens.slice(i + 1, Math.min(end < 0 ? tokens.length : end, i + 4)).join(' ') || tokens[i + 1] || '';
+  });
+  const roles = indices.map((j, k) => {
+    const w = tokens[j].toLowerCase(),
+      x = groups[k];
+    if (/^(after|before|during|since|until)$/.test(w) || /dawn|noon|Monday|breakfast/.test(x)) return 'when';
+    return (
+      (
+        {
+          from: 'where from',
+          with: 'who or what was involved',
+          without: 'what was missing',
+          despite: 'what made it surprising',
+          for: 'who it was meant for',
+          by: 'how or by whom',
+          to: 'where to',
+          towards: 'which direction',
+          into: 'where it ended up',
+          through: 'which route',
+          across: 'which route',
+          along: 'which route',
+        } as Record<string, string>
+      )[w] ?? 'where'
+    );
+  });
+  const topic = indices[0] > 0 ? tokens.slice(0, indices[0]).slice(-6).join(' ') : groups[0];
+  const scene = tokens.slice(0, indices[0]).join(' ');
+  if (indices.length === 1 && scene) {
+    const group = quote(groups[0]);
+    const role = roles[0];
+    const action = quote(scene);
+    return [
+      'Picture this: ' + action + '. What extra detail tells you ' + role + '?',
+      'Read ' + action + ' again, then add ' + group + '. Which small word makes the two parts fit together?',
+      'Find ' +
+        group +
+        '. Look just to its left for the link that tells you ' +
+        role +
+        '. Leave the noun group unselected.',
+    ];
+  }
+  return [
+    'Picture the scene around ' +
+      quote(topic) +
+      '. Find details that tell you ' +
+      [...new Set(roles)].join(' and ') +
+      '.',
+    'Try leaving out ' +
+      list(groups) +
+      '. Which short linking ' +
+      (indices.length === 1 ? 'word now feels' : 'words now feel') +
+      ' unfinished?',
+    'Look immediately before ' +
+      list(groups) +
+      '. Choose the ' +
+      (indices.length === 1 ? 'link' : 'links') +
+      ', leaving the noun groups untouched.',
+  ];
+}
+
+const prepTasks: Record<string, Trio> = {
+  '002': [
+    'Imagine a ball and a chair. Which option could describe their positions?',
+    'Try each word in “The ball is ___ the chair.”',
+    'A word like “happy” describes a feeling. Look for a link to the chair instead.',
+  ],
+  '003': [
+    'How often do they go swimming?',
+    '“Saturdays” means repeated days of the week.',
+    'Replace “Saturdays” with “Mondays”. Say the sentence aloud with each choice.',
+  ],
+  '004': [
+    'Find the exact moment the film starts.',
+    "“six o'clock” is a point on a clock, not a whole day.",
+    'Try saying “The film starts ___ midnight.” Use the same link here.',
+  ],
+  '005': [
+    'How much of the calendar does “May” cover?',
+    'The birthday sentence gives a month with no day number.',
+    'Try “My birthday is ___ December.” The same word fits both months.',
+  ],
+  '006': [
+    'When do the leaves change colour?',
+    '“autumn” is a season lasting several months.',
+    'Try the same link in “Flowers appear ___ spring.”',
+  ],
+  '012': [
+    'Picture the plane and draw a line for the clouds.',
+    '“above” puts the plane on the higher side of that line.',
+    'Move the plane to the other side. Which word describes its new height?',
+  ],
+  '013': [
+    'Imagine a concert. You need two words that tell you when something happens.',
+    'Try each choice before “the concert”. Does it tell you when or where?',
+    'Look for a link meaning later than the event and one meaning while it is happening.',
+  ],
+  '014': [
+    'Imagine walking from one end of the tunnel to the other.',
+    'The dark tunnel is a route, not a starting time.',
+    'Try “The train went ___ the tunnel and came out the other end.”',
+  ],
+  '015': [
+    'Mark the library opening days on a calendar.',
+    '“from Monday” gives the start. What does “Friday” tell you?',
+    'Use the same pair of links as “from start ___ finish”.',
+  ],
+  '016': [
+    'Find the time of the meeting at the gates.',
+    '“noon” is exactly twelve o’clock.',
+    'Try “We will meet ___ twelve o’clock.” Which link fits a precise time?',
+  ],
+  '017': [
+    'Picture a location you could point to.',
+    'Test the choices with “the floor”. Which describes a position?',
+    'Imagine the space below the floorboards. Find a word for that position.',
+  ],
+  '024': [
+    'Imagine three chairs in a row. Where is the teacher?',
+    '“Ella and Theo” are two distinct people.',
+    'Picture Ella on one side and Theo on the other. Which link puts the teacher in the middle?',
+  ],
+  '025': [
+    'Check how precise the date of the school play is.',
+    '“the first of July” identifies one particular day.',
+    'Replace the date with “Friday”. Use the same link for both.',
+  ],
+};
+
+function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
+  const ids = q.answer.split(',').map(Number);
+  if (skill === 'g-prepositions') return prepWords(tokens, ids);
+  const safe = (i: number) => (!ids.includes(i) && tokens[i] && /[a-z]/i.test(tokens[i]) ? tokens[i] : '');
+  const context = tidy(tokens.join(' '));
+  const neighbours = [...new Set(ids.flatMap((i) => [safe(i + 1), safe(i - 1)]).filter(Boolean))];
+  const near = list(neighbours.slice(0, 3)) || quote(context);
+  const tagged = sentences.get(q.sourceId ?? '')?.tokens;
+  const nouns = (skill === 'g-determiners' || skill === 'adjectives' ? ids : [])
+    .map((i) => tagged?.findIndex(([, t], j) => j > i && t === 'noun') ?? -1)
+    .map(safe)
+    .filter(Boolean);
+  const tasks: Record<string, string> = {
+    'g-determiners': 'Which words introduce the nouns and tell you whose, which or how many?',
+    'g-pronouns': 'Which words stand in for people or things already understood?',
+    'g-conjunctions': 'Which words join the ideas on either side?',
+    'g-modals': 'Find a helper that changes how certain or necessary the action is.',
+    'g-adverbials': 'Find the detail telling you how, where or when the action happens.',
+    verbs: 'Try changing the time. Which action or state words change form?',
+    nouns: 'Which words name a person, place, object or idea?',
+    adjectives: 'What tells you what the nouns are like?',
+  };
+  const [title, rule] = questionTrick(q, true);
+  const first = tasks[skill] || title + '. ' + rule.split('. ')[0];
+  return [
+    first + ' Start with ' + chunk(context, 6) + '.',
+    nouns.length
+      ? 'Find ' + list(nouns) + '. Look to the left, skipping any extra descriptions.'
+      : 'Read around ' + near + '. ' + rule,
+    'Try removing your ' +
+      (ids.length === 1 ? 'word' : 'words') +
+      ' from the sentence near ' +
+      near +
+      '. ' +
+      (skill === 'g-determiners'
+        ? 'Can you put “those” or “my” in the same slot before a noun?'
+        : skill === 'g-main-clause'
+          ? 'Does the part you picked still make a complete sentence on its own?'
+          : 'Which detail disappears? Check that your selection matches the job in the question.'),
+  ];
+}
+const readingTips: Record<string, string> = {
+  'rd-2a': 'Try a replacement in the original sentence. Keep the meaning and tone the same.',
+  'rd-2b': 'Scan for the name or detail, then read one sentence on each side.',
+  'rd-2c': 'Give each paragraph a short heading. Keep the idea that connects them.',
+  'rd-2d': 'Connect what the character says or does to a reason. What does the writer leave unsaid?',
+  'rd-2e': 'Use an earlier event to explain why your prediction would follow.',
+  'rd-2f': 'Compare the job of the opening with what the next section adds.',
+  'rd-2g': 'Picture the scene without the writer’s chosen words. What effect disappears?',
+  'rd-2h': 'Use the same question for both things. Pair one detail from each.',
+};
+export function hintsFor(q: ItemQuestion): Trio {
+  const raw = q.body.flatMap((b) => (b.b === 'text' ? [b.text] : [])).join('\n');
+  const text = tidy(raw);
+  if (q.format === 'reasoning') return mathsHints(q, text);
+  const speak = q.body.find((b) => b.b === 'speak');
+  if (speak) {
+    const w = speak.word;
+    const at = speak.sentence.toLowerCase().indexOf(w.toLowerCase());
+    const context =
+      at < 0 ? '' : quote(speak.sentence.slice(0, at) + '___' + speak.sentence.slice(at + w.length)) + ' ';
+    const double = w.match(/([a-z])\1/i);
+    return [
+      context + 'Listen again. The word has ' + w.length + ' letters. Tap out the sounds before writing.',
+      double
+        ? 'Watch for a doubled letter starting at position ' + (w.indexOf(double[0]) + 1) + '.'
+        : 'Check the vowel letters. There are ' + (w.match(/[aeiou]/gi)?.length ?? 0) + ' using a, e, i, o, u.',
+      'Fill in the missing letters: ' +
+        w
+          .split('')
+          .map((c, i) => (i % 3 === 0 ? c : '_'))
+          .join(' '),
+    ];
+  }
+  const passage = q.body.find((b) => b.b === 'passage');
+  const input = q.input;
+  const lines = text.split('\n').filter(Boolean);
+  const target = raw.match(/__([^_]+)__/)?.[1];
+  const focus = target || raw.match(/\*\*([^*]+)\*\*/)?.[1];
+  if (passage) {
+    const story = readingText(passage.textId);
+    const part = story?.questions.find((x) => story.id + '#' + x.id === q.sourceId)?.paragraph;
+    const clue = target || tail(text, 8);
+    const where = part ? 'paragraph ' + part : story?.title || 'the passage';
+    const strategy = readingTips[q.typeId] || 'Check the text for a sentence supporting your idea.';
+    return [
+      'What does the question ask about ' + quote(clue) + '? ' + strategy,
+      'Return to ' + where + '. Look for words related to ' + quote(clue) + ' or a phrase with the same meaning.',
+      input.kind === 'order'
+        ? 'Locate ' + quote(input.items[0]) + ' in ' + where + '. Mark earlier and later events around it.'
+        : input.kind === 'tf'
+          ? 'Test ' +
+            quote(input.statements[0]) +
+            ' against ' +
+            where +
+            '. Check every detail, then repeat for the next row.'
+          : input.kind === 'choice'
+            ? 'Check ' +
+              quote(input.options[0]) +
+              ' against ' +
+              where +
+              '. Can you point to evidence? Test each alternative the same way.'
+            : 'For ' +
+              quote(clue) +
+              ', ' +
+              (input.kind === 'text'
+                ? 'copy only the requested words from ' + where + '.'
+                : 'link your point to a detail from ' +
+                  where +
+                  '. ' +
+                  (q.marks > 1 ? 'Check whether you need another point or explanation.' : '')),
+    ];
+  }
+  const skill = skillOf(q);
+  if (input.kind === 'words') return words(q, input.tokens, skill);
+  const tag = q.sourceId ?? '';
+  if (skill === 'g-prepositions' && q.typeId !== 'g-word-class') {
+    const special = tag.startsWith('gi-prepositions-') && prepTasks[tag.slice(-3)];
+    if (special) return special;
+    if (tag === 'gi-past-2026-029')
+      return [
+        'Sketch the bridge and the stream. What is the relationship between them?',
+        'Read the part before “was broken”. Which word links the bridge to a noun group?',
+        'Check which word introduces “the stream”. A word giving direction without a following noun group does a different job here.',
+      ];
+    if (tag === 'gi-prepositions-007')
+      return [
+        'Think of a cat and two boxes. Which words might link the cat to the boxes?',
+        'Try each word before “the boxes”. Does it tell you about position or movement?',
+        'A describing word like “sleepy” does a different job. Check which words can introduce a noun group.',
+      ];
+    if (input.kind === 'tf') {
+      const [one, two] = input.statements;
+      return [
+        'Read ' + quote(one) + '. Is there a link to a person, place or time?',
+        'Compare it with ' + quote(two) + '. Look for a noun group that belongs to a linking word.',
+        'In ' +
+          quote(one) +
+          ', test whether the link introduces a noun group or simply describes an action. Repeat the test for each row.',
+      ];
+    }
+    if (
+      input.kind === 'choice' &&
+      focus &&
+      input.options.every((s) => s.toLowerCase().includes(focus.toLowerCase()))
+    ) {
+      const ends = input.options.map(
+        (s) =>
+          s.slice(s.toLowerCase().indexOf(focus.toLowerCase()) + focus.length).replace(/^[\s,]+|[.!]$/g, '') ||
+          '(end of sentence)',
+      );
+      return [
+        'Read ' + quote(input.options[0]) + '. Pause just after ' + quote(focus) + '. What follows it?',
+        'Compare ' + list(ends) + '. Which groups have their own subject and verb?',
+        'Keep ' +
+          quote(focus) +
+          ' with a noun group. In ' +
+          quote(ends[0]) +
+          ', can you find a verb with its own subject? If so, that group is a clause. Check every choice.',
+      ];
+    }
+  }
+  const [title, rule] = questionTrick(q, true);
+  const subject = lines.at(-1) || text;
+  if (input.kind === 'gap') {
+    const t = input.tokens;
+    const pos = Number(q.answer.split(',')[0]);
+    const around = t.slice(Math.max(0, pos - 2), pos + 3).join(' ');
+    return [
+      title + '. Read ' + quote(chunk(t.join(' '))) + ' aloud.',
+      rule + ' Try it with ' + quote(tail(t.join(' '))) + '.',
+      'Test the gaps around ' +
+        quote(around) +
+        '. Which boundary needs ' +
+        (['“', '”'].includes(input.mark) ? 'the speech mark' : quote(input.mark)) +
+        '?',
+    ];
+  }
+  if (input.kind === 'tf')
+    return [
+      'Start with ' + quote(input.statements[0]) + '. ' + title + '.',
+      rule + ' Apply it separately to ' + quote(input.statements.at(-1)!) + '.',
+      'Compare ' +
+        list(input.statements.slice(0, 2)) +
+        '. Find evidence for each separately. Both could have the same result.',
+    ];
+  if (q.typeId === 'g-word-class' && target) {
+    const phrase = subject.split(target);
+    return [
+      'Read ' + quote(target) + ' in ' + quote(subject) + '. What job does it do here?',
+      'Cover ' +
+        quote(target) +
+        '. Read ' +
+        quote(tail(phrase[0], 3) + ' ___ ' + chunk(phrase.slice(1).join(target), 3)) +
+        '. What kind of word would fit?',
+      'Try swapping ' +
+        quote(target) +
+        ' for a similar word. ' +
+        ((
+          {
+            nouns: 'Could you put “the” in front of the replacement?',
+            verbs: 'Can it change tense?',
+            adjectives: 'Does it describe a noun?',
+            'g-prepositions': 'Does it link a noun group to the rest of the sentence?',
+            'g-determiners': 'Does it introduce a noun, even if a description comes between?',
+            'g-pronouns': 'Does it replace a name?',
+            'g-conjunctions': 'Does it connect two ideas?',
+            'g-modals': 'Does it change how certain the action is?',
+          } as Record<string, string>
+        )[skill] ?? 'What detail does it add to the action?'),
+    ];
+  }
+  const options = input.kind === 'choice' ? input.options : [];
+  const sentence = lines.length > 1 ? subject : options[0] || subject;
+  const centre = target || chunk(sentence);
+  if ((skill === 'g-voice' || skill === 'g-active-passive') && options.length > 1 && lines.length === 1) {
+    const example = quote(options[0]);
+    const other = quote(options[1]);
+    return [
+      'Read ' +
+        example +
+        ' Who or what is the sentence about? Decide whether that subject performs the action or receives it.',
+      'Now try ' +
+        other +
+        ' Look for a form of “be” paired with a past participle. An -ing word alone is not a passive verb.',
+      'Compare ' +
+        example +
+        ' with ' +
+        other +
+        ' Can you add “by a robot” to say who did the action, or is a doer already named after “by”? Test each choice for a subject receiving the action.',
+    ];
+  }
+  const verb = sentences
+    .get(tag)
+    ?.tokens.filter(([, t]) => t === 'verb' || t === 'aux')
+    .map(([w]) => w)
+    .join(' ');
+  const end = (lines.length > 1 && verb) || tail(sentence);
+  const pair = options.length ? list([options[0], options.at(-1)!]) : quote(subject);
+  const anchor =
+    lines.length > 1 && options.length ? ' Compare these with ' + quote(tail(subject, 7)) + ': ' : ' ';
+  if (skill === 'g-determiners' && options.length && sentence.includes(' '))
+    return [
+      'Find the noun in ' + quote(sentence) + '. Is there a word telling you which one, whose or how many?',
+      'In ' +
+        quote(sentence) +
+        ', set aside describing words for a moment. Look back from the noun to the start of its group.',
+      'Test ' +
+        pair +
+        '. A determiner introduces a noun group. If it replaces the whole group instead, it is doing a pronoun’s job.',
+    ];
+  if (skill === 'g-tense' && verb)
+    return [
+      'Read ' + quote(subject) + '. Imagine the action on a timeline. Is it present or past?',
+      'Look at ' + quote(verb) + '. Which verb carries the time? A helper may be doing that job.',
+      'Check ' +
+        quote(verb) +
+        ' for a form of “be” with -ing or a form of “have” with a past participle. If neither fits, try a simple tense.',
+    ];
+  if (skill === 'g-contractions' && input.kind === 'text')
+    return [
+      'Say ' + quote(centre) + ' slowly. Which two words are involved?',
+      'Write the long and short forms of ' + quote(centre) + ' side by side on paper. Which letters disappear?',
+      'Use an apostrophe where letters have been left out. Check the meaning by reading ' +
+        quote(subject) +
+        ' with your new form.',
+    ];
+  const direction: Record<string, string> = {
+    'g-voice': 'Who does the action? Does the subject do it or receive it?',
+    'g-active-passive': 'Keep the action and tense. Swap the focus from doer to receiver or back.',
+    'g-tense': 'Look for a helper such as had, has or was. Check the ending of the main verb.',
+    'g-subject': 'Replace the complete subject with “they”. Does the rest still make sense?',
+    'g-prepositions': 'Look for a link followed by a noun group, rather than a clause with its own verb.',
+    'g-sentence-type': 'Is the speaker asking, telling, giving an instruction or exclaiming?',
+    'g-commas': 'Try lifting out the extra detail. Where does the main sentence resume?',
+  };
+  return [
+    title + '. Start with ' + quote(centre) + '.',
+    rule + ' Try this on ' + quote(end) + '.',
+    (direction[skill] ||
+      (options.length
+        ? 'Test these two first, then check every remaining choice against the same rule.'
+        : 'Read the completed line aloud. Check the words on either side of your change.')) +
+      anchor +
+      pair,
+  ];
+}

@@ -22,6 +22,7 @@ function submitted(a: Attempt) {
   return {
     ...a,
     current: 0,
+    ...(a.hintLevels && { hintLevels: a.hintLevels.map((v, i) => marked(i) ? v : null) }),
     answers: a.answers.map((v, i) => marked(i) ? v : null),
     flagged: a.flagged.map((v, i) => marked(i) && v),
     timeMs: a.timeMs.map((v, i) => marked(i) ? v : 0),

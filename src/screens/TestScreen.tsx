@@ -1,7 +1,7 @@
 import { Detective } from '../learning/DetectiveView';
-import { MathsCoach } from '../learning/MathsCoach';
+import { hintsAllowed, recordHint } from '../store/model';
 import { senseCheck } from '../learning/reasoningSignals';
-import { Hint } from '../learning/TrickCards';
+import { QuestionHints } from '../learning/QuestionHints';
 import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -257,6 +257,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
   if (!session) return null;
 
   // Bound to this question, so a late save (a written answer) never lands on the next one.
+  const onHint = (step: number) => edit(a => recordHint(a, index, step));
   const onAnswer = (a: AnswerInput | null) => edit((att) => setAnswer(att, index, a));
 
   const answer = attempt.answers[index];
@@ -339,9 +340,9 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     onFinished(now);
   };
 
-  if (attempt.detective && item) return <Detective key={index} q={question} index={index} answer={answer}
+  if (attempt.detective && item) return <Detective onHint={hintsAllowed(attempt) ? onHint : undefined} key={index} q={question} index={index} answer={answer}
     save={a => { flush(); onAnswer(a); }} next={isLast ? finish : () => goTo(index+1)} exit={onExit} last={isLast}/>;
-  if (attempt.mission && item) return <MissionQuestion key={index} q={question} attempt={attempt} index={index}
+  if (attempt.mission && item) return <MissionQuestion onHint={onHint} key={index} q={question} attempt={attempt} index={index}
     save={onAnswer} check={() => {
       flush();
       onAnswer({ ...(answer ?? emptyAnswer()), checked: true });
@@ -431,17 +432,17 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
           </div>
           {item ? (
             <div className="r-question" key={index}>
-              <ReasoningBody q={question} />
-              <ReasoningAnswer
-                q={question}
-                answer={answer}
-                focus={focus}
-                onFocus={setFocus}
-                onSelect={onSelect}
-                onAnswer={onAnswer}
-              />
-              {coaching && <MathsCoach key={index} types={[question.typeId]} q={question}/>}
-              {attempt.paper === 'gps' && attempt.mode === 'practice' && !isMock(attempt) && <Hint q={question} />}
+              <QuestionHints disabled={!hintsAllowed(attempt)} q={question} onHint={onHint}>
+                <ReasoningBody q={question} />
+                <ReasoningAnswer
+                  q={question}
+                  answer={answer}
+                  focus={focus}
+                  onFocus={setFocus}
+                  onSelect={onSelect}
+                  onAnswer={onAnswer}
+                />
+              </QuestionHints>
               {question.input.kind === 'fraction' && (
                 <p className="muted small hint">{question.input.form ? 'Give your answer as a ' + (question.input.form === 'mixed' ? 'mixed number.' : 'fraction with the larger number on top.') : 'Use the right box for a whole number or the left boxes for a fraction.'}</p>
               )}

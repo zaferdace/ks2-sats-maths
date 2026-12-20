@@ -1,3 +1,4 @@
+import { HintText } from './HintMark';
 import { Fragment, type ReactNode } from 'react';
 import { FracView } from './MathText';
 
@@ -12,7 +13,7 @@ function inline(text: string, key: string): ReactNode[] {
     if (/^__[^_]/.test(piece) && piece.endsWith('__')) return <u key={k}>{inline(piece.slice(2, -2), k)}</u>;
     const m = /^\[\[(?:(\d+) )?(\d+)\/(\d+)\]\]$/.exec(piece);
     if (m) return <FracView key={k} w={m[1]} n={m[2]} d={m[3]} />;
-    return <Fragment key={k}>{piece.replace(/-(?=\d)/g, '−')}</Fragment>;
+    return <HintText key={k} text={piece.replace(/-(?=\d)/g, '−')} />;
   });
 }
 

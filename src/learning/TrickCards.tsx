@@ -1,10 +1,9 @@
 import { Bookmark, Bot, Lightbulb, RotateCcw, Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '../components/ui/button';
-import type { ItemQuestion } from '../gen/types';
 import type { StartRequest } from '../store/model';
 import { skills, skillName, type Mastery } from './mastery';
-import { priority, questionTrick, trickFor, type Trick } from './tricks';
+import { priority, trickFor, type Trick } from './tricks';
 import './tricks.css';
 
 export function TrickCard({ trick }: { trick: Trick }) {
@@ -23,16 +22,6 @@ export function TrickCard({ trick }: { trick: Trick }) {
         {i === 0 && <Search size={21} aria-hidden />}
       </div>)}
     </div>
-  </div>;
-}
-
-export function Hint({ q }: { q: ItemQuestion }) {
-  const [open, toggle] = useState(false);
-  return <div className="trick-hint">
-    <button type="button" aria-expanded={open} onClick={() => toggle(!open)}>
-      <Lightbulb size={18} aria-hidden />{open ? 'Hide hint' : 'Give me a hint'}
-    </button>
-    {open && <TrickCard trick={questionTrick(q, true)} />}
   </div>;
 }
 

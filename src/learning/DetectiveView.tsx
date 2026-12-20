@@ -1,3 +1,4 @@
+import { QuestionHints } from './QuestionHints';
 import { emptyAnswer, type AnswerInput } from '../answer/answer';
 import { isItem, type ItemQuestion } from '../gen/types';
 import { scoreOf, type Attempt } from '../store/model';
@@ -16,6 +17,7 @@ export function Detective({
   next,
   exit,
   last,
+  onHint,
 }: {
   q: ItemQuestion;
   index: number;
@@ -24,6 +26,7 @@ export function Detective({
   next: () => void;
   exit: () => void;
   last: boolean;
+  onHint?: (level: number) => void;
 }) {
   if (q.input.kind !== 'choice') return null;
   const picked = answer?.sel?.[0];
@@ -42,20 +45,22 @@ export function Detective({
         <strong>
           Step {step + 1} of 5 · {steps[step]}
         </strong>
-        <h2>{text(q, 0)}</h2>
-        <p>{text(q, 1)}</p>
-        {q.input.options.map((option, i) => (
-          <button
-            key={i}
-            className="mc-pick"
-            disabled={picked !== undefined}
-            data-state={picked === undefined ? '' : right === i ? 'right' : picked === i ? 'wrong' : ''}
-            onClick={() => save({ ...emptyAnswer(), sel: [i], checked: true })}
-          >
-            {picked !== undefined && right === i ? '✓ ' : picked === i ? 'Your pick · ' : ''}
-            {option}
-          </button>
-        ))}
+        <QuestionHints disabled={!onHint || picked !== undefined} q={q} onHint={onHint}>
+          <h2>{text(q, 0)}</h2>
+          <p>{text(q, 1)}</p>
+          {q.input.options.map((option, i) => (
+            <button
+              key={i}
+              className="mc-pick"
+              disabled={picked !== undefined}
+              data-state={picked === undefined ? '' : right === i ? 'right' : picked === i ? 'wrong' : ''}
+              onClick={() => save({ ...emptyAnswer(), sel: [i], checked: true })}
+            >
+              {picked !== undefined && right === i ? '✓ ' : picked === i ? 'Your pick · ' : ''}
+              {option}
+            </button>
+          ))}
+        </QuestionHints>
         {picked !== undefined && (
           <>
             <p role="status">
@@ -127,6 +132,8 @@ export function DetectiveReview({
                     <p key={j} id={'review-' + (i + j)}>
                       <b>
                         {steps[j]} · {a.marks[i + j] ? '✓' : 'Review'}
+                        {a.hintLevels?.[i + j] != null &&
+                          ' · ' + ['No hints', '1 hint', '2 hints', '3 hints'][a.hintLevels[i + j]!]}
                       </b>
                       <br />
                       {!a.marks[i + j] && (

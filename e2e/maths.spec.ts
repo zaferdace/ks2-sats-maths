@@ -85,6 +85,7 @@ test('reasoning full paper: numbers typed on the keypad score their marks', asyn
   await createProfile(page);
   const paper = await startPaper(page, 'Papers 2 & 3: Reasoning', 'New full paper');
   await expect(page.getByText(/Think before you calculate/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Give me a hint' })).toBeVisible();
 
   // Questions with one number box (the time boxes are tested elsewhere): the first whole number,
   // and the first decimal and negative answers when the paper has them (the . and − keys).
@@ -198,11 +199,19 @@ test('reasoning topics: a topic explains itself, then its practice asks only abo
   expect(paper.questions).toHaveLength(10);
   for (const q of paper.questions) expect(q.typeId, 'an angles question').toMatch(/^r-(angles-|angle-types|regular-polygon)/);
   await expect(page.getByText('Practice: Angles')).toBeVisible();
+  await page.getByRole('button', { name: 'Give me a hint' }).tap();
+  await expect(page.getByText(/Hint 1 of 3/)).toBeVisible();
+  await page.getByRole('button', { name: 'Another hint' }).tap();
+  await expect(page.getByText(/Hint 2 of 3/)).toBeVisible();
+  await page.getByRole('button', { name: 'Another hint' }).tap();
+  await expect(page.getByText(/Hint 3 of 3/)).toBeVisible();
+  await page.getByRole('button', { name: 'Previous hint' }).tap();
 
   // A wrong answer shows how to work it out.
   await finish(page, 0, 10);
   const first = page.locator('ol.review > li').first();
   await expect(first).toContainText('No answer');
+  await expect(first).toContainText('3 hints used');
 });
 
 test('detective saves a locked answer, resumes and reviews ten cases', async ({ page }) => {
@@ -239,4 +248,11 @@ test('detective saves a locked answer, resumes and reviews ten cases', async ({ 
   await page.getByText(/Maths · Reasoning review/).tap();
   await expect(page.getByText(/Question understanding · 0/)).toBeVisible();
   await expect(page.getByRole('button',{name:/Detective Mode.*50/})).toBeVisible();
+});
+
+test('timed reasoning never offers hints', async ({ page }) => {
+  await createProfile(page);
+  await startPaper(page, 'Papers 2 & 3: Reasoning', 'Mock test');
+  await expect(page.getByLabel('Time left in the mock test')).toBeVisible();
+  await expect(page.locator('.trick-hint, .trick-card')).toHaveCount(0);
 });
