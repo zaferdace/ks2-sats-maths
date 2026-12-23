@@ -2372,14 +2372,14 @@
     "id": "gi-relative-pronouns-004",
     "type": "g-relative-pronouns",
     "level": 1,
-    "prompt": "Which relative pronoun completes the sentence?\nThis is the park ___ we play football.",
+    "prompt": "Which word introduces the relative clause correctly?\nThis is the park ___ we play football.",
     "input": {
       "kind": "choice",
       "options": ["where", "who", "whose", "which"],
       "pick": 1
     },
     "answer": [0],
-    "explain": "Where is the relative pronoun we use for places."
+    "explain": "Where starts a relative clause about a place, such as the park."
   },
   {
     "id": "gi-relative-pronouns-005",
@@ -2424,14 +2424,14 @@
     "id": "gi-relative-pronouns-008",
     "type": "g-relative-pronouns",
     "level": 2,
-    "prompt": "Which relative pronoun completes the sentence?\nSaturday is the day ___ we visit Grandma.",
+    "prompt": "Which word introduces the relative clause correctly?\nSaturday is the day ___ we visit Grandma.",
     "input": {
       "kind": "choice",
       "options": ["when", "who", "whose", "what"],
       "pick": 1
     },
     "answer": [0],
-    "explain": "When is the relative pronoun we use for times, such as a day."
+    "explain": "When starts a relative clause about a time, such as a day."
   },
   {
     "id": "gi-relative-pronouns-009",
@@ -2499,10 +2499,10 @@
     "prompt": "Read the sentence.\nThe village where my gran grew up has a tiny school, which is closing.\nTap true or false for each statement.",
     "input": {
       "kind": "tf",
-      "statements": ["The word \"where\" is a relative pronoun.", "The word \"which\" is a relative pronoun.", "The word \"tiny\" is a relative pronoun."]
+      "statements": ["The word \"where\" introduces a relative clause.", "The word \"which\" is a relative pronoun.", "The word \"tiny\" is a relative pronoun."]
     },
     "answer": [true, true, false],
-    "explain": "Where and which both start relative clauses; tiny is an adjective."
+    "explain": "Where and which both start relative clauses. Which is a relative pronoun; tiny is an adjective."
   },
   {
     "id": "gi-relative-pronouns-015",
@@ -2534,12 +2534,12 @@
     "id": "gi-relative-pronouns-017",
     "type": "g-relative-pronouns",
     "level": 2,
-    "prompt": "Complete the sentence with a relative pronoun.\nThis is the shop ___ Mum bought my trainers.",
+    "prompt": "Complete the sentence by introducing the relative clause.\nThis is the shop ___ Mum bought my trainers.",
     "input": {
       "kind": "text"
     },
     "answer": ["where", "in which", "at which", "from which"],
-    "explain": "Where is the relative pronoun we use for places, like the shop."
+    "explain": "Where starts a relative clause about a place, like the shop."
   },
   {
     "id": "gi-relative-pronouns-018",
@@ -2584,7 +2584,7 @@
     "id": "gi-relative-pronouns-021",
     "type": "g-relative-pronouns",
     "level": 3,
-    "prompt": "In which sentence is **when** a relative pronoun?",
+    "prompt": "In which sentence does **when** introduce a relative clause?",
     "input": {
       "kind": "choice",
       "options": ["We cheered when the team scored.", "When will we arrive?", "I remember the day when we moved house.", "Call me when you get home."],
@@ -2621,7 +2621,7 @@
     "id": "gi-relative-pronouns-024",
     "type": "g-relative-pronouns",
     "level": 2,
-    "prompt": "Tap the relative pronoun.",
+    "prompt": "Tap the word that introduces the relative clause.",
     "input": {
       "kind": "words",
       "tokens": ["After", "we", "reached", "the", "house", "where", "Grandad", "was", "born", ",", "we", "took", "a", "photo", "."],

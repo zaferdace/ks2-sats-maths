@@ -11,12 +11,19 @@ const collect = <T>(pattern: RegExp): T[] =>
     .map(([, mod]) => mod.default as T);
 
 export const SENTENCES: readonly GrammarSentence[] = collect<GrammarSentence[]>(/grammar-sentences.*\.json$/).flat();
+/** The app writes "co-ordinating" as the National Curriculum does, but a child may type it without the hyphen. */
+const withPlainSpelling = (it: GpsItem): GpsItem => {
+  if (it.input.kind !== 'text') return it;
+  const answer = it.answer as string[];
+  const plain = answer.filter((a) => a.includes('co-ordinat')).map((a) => a.replaceAll('co-ordinat', 'coordinat'));
+  return plain.length ? { ...it, answer: [...answer, ...plain] } : it;
+};
 /** Every ready-made item. One without a topic of its own takes the topic that owns its type (commas, prefixes...). */
 export const GPS_ITEMS: readonly GpsItem[] = collect<GpsItem[]>(/gps-items.*\.json$/)
   .flat()
   .map((it) => {
     const topic = it.topic ?? topicOfType(it.type);
-    return topic && !it.topic ? { ...it, topic } : it;
+    return withPlainSpelling(topic && !it.topic ? { ...it, topic } : it);
   });
 export const SPELLING_WORDS: readonly SpellingWord[] = collect<SpellingWord[]>(/spelling.*\.json$/).flat();
 export const READING_TEXTS: readonly ReadingText[] = collect<ReadingText>(/reading\/.*\.json$/);

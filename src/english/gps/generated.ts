@@ -60,6 +60,13 @@ const hasPossessive = (s: GrammarSentence) => s.tokens.some(([w]) => isPossessiv
 /** Two nouns side by side ("football boots", "Mr Patel") make "tap the nouns" arguable. */
 const hasNounPair = (s: GrammarSentence) => s.tokens.some(([, t], i) => t === 'noun' && s.tokens[i + 1]?.[1] === 'noun');
 
+/**
+ * "Sold out", "woke up", "pushed on": the little word belongs to the verb. It is tagged as an adverb
+ * but looks like a preposition, so no question asks for its class.
+ */
+const PARTICLES = ['on', 'out', 'up'];
+const isParticle = ([w, t]: [string, Tag]) => t === 'adv' && PARTICLES.includes(w.toLowerCase());
+
 /** Fewer sentences than this at a level and the pool is topped up from the nearest level. */
 const POOL_MIN = 12;
 
@@ -101,7 +108,7 @@ const askableWord =
   (level: Level) =>
   ([w, tag]: [string, Tag]): boolean => {
     const target = targetOf(tag);
-    return target !== null && !isPossessive(w) && (level > 1 || EASY_CLASSES.includes(target));
+    return target !== null && !isPossessive(w) && !isParticle([w, tag]) && (level > 1 || EASY_CLASSES.includes(target));
   };
 
 function wordClass(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | null {
@@ -146,6 +153,7 @@ const findWordOk =
       s.tokens.some(([, t]) => t === 'other') ||
       (target === 'verb' && s.tokens.some(([w, t]) => t === 'aux' || t === 'modal' || isContraction(w))) ||
       ((target === 'det' || target === 'pron') && hasPossessive(s)) ||
+      ((target === 'adv' || target === 'prep') && s.tokens.some(isParticle)) ||
       (target === 'noun' && hasNounPair(s));
     const n = hitsOf(s, target).length;
     return n >= 1 && n <= 3 && !risky;
