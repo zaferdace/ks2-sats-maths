@@ -223,6 +223,39 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
     const known = angles.labels.filter((t) => /\d/.test(t));
     const target = angles.labels.filter((t) => /[a-z]/i.test(t));
     const total = angles.shape === 'line' || angles.shape === 'triangle' ? 180 : 360;
+    if (angles.shape === 'cross' && known.length) {
+      const at = angles.labels.findIndex((t) => /\d/.test(t));
+      if (angles.labels.length === 4) {
+        const opposite = angles.labels[(at + 2) % 4];
+        return [
+          'Locate ' + known[0] + '. Trace both lines right through the crossing.',
+          opposite
+            ? 'Compare ' +
+              opposite +
+              ' with the given angle. Do they share an edge or meet only at the centre?'
+            : 'Angle a shares an edge with the given angle. Trace the straight line they make together.',
+          opposite && target.length === 1
+            ? 'Vertically opposite angles match. Check you used the angle directly across the centre.'
+            : 'Neighbours on a straight line total 180°. Subtract ' +
+              known[0] +
+              ' for the adjacent angle.' +
+              (opposite ? ' Use equal opposite angles for the other label.' : ''),
+        ];
+      }
+      return [
+        'Trace three straight lines. Mark ' + known.join(' and ') + '.',
+        'Copy each given angle into its opposite space. Find a half turn containing a.',
+        'Use 180° − ' +
+          known.join(' − ') +
+          '. Check the three neighbouring angles together make a straight line.',
+      ];
+    }
+    if (angles.shape === 'triangle' && angles.labels.includes('') && /isosceles/i.test(text))
+      return [
+        'Mark the two corners on the bottom edge. One is labelled ' + known[0] + '.',
+        'Both base angles are equal. Copy the known angle into the blank corner.',
+        'Subtract two copies of ' + known[0] + ' from 180° to find the top angle.',
+      ];
     if (known.length && angles.shape !== 'cross')
       return [
         'Trace the ' +
@@ -250,6 +283,26 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
       ];
   }
   if (q.typeId === 'r-angle-types') {
+    const clock = text.match(/(\d+) o.clock/i);
+    const compass = text.match(/facing ([a-z-]+).*turns (anticlockwise|clockwise) until facing ([a-z-]+)/i);
+    const bounds =
+      'Compare with 90° and 180°. Below 90° is acute, exactly 90° is right, between the two is obtuse and above 180° is reflex.';
+    if (clock)
+      return [
+        'Mark 12 and ' + clock[1] + ' on a clock. Trace the shorter path.',
+        'A whole turn is 360°. Divide by 12 and multiply by the number of gaps on that path.',
+        bounds,
+      ];
+    if (compass)
+      return [
+        'Sketch all eight compass directions. Begin at ' + compass[1] + '.',
+        'Count gaps ' +
+          compass[2] +
+          ' to ' +
+          compass[3] +
+          ', even if that is the longer way. Each gap is 45°.',
+        bounds,
+      ];
     const kind = text.match(/acute|obtuse|reflex|right angle/i)?.[0];
     const set = q.body.find((b) => b.b === 'angleset');
     const ref = kind || text.split(/[.\n]/)[0];

@@ -998,6 +998,7 @@ function undoTranslation(rng: Rng): ReasoningDraft | undefined {
       `The opposite of ${moved(dy, 'up', 'down')} is ${moved(-dy, 'up', 'down')}: ${shifted(q.y, -dy)}.`,
       `The point started at ${boldAt(p)}.`,
     ),
+    { kind: 'undo', x: q.x, y: q.y, dx, dy },
   );
 }
 

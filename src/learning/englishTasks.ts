@@ -110,15 +110,15 @@ const memory: Record<string, string> = {
 };
 export function spellingStep(word: string, note: string, type: string) {
   const w = word.toLowerCase();
-  const pairs = [...w.matchAll(/([bcdfghjklmnpqrstvwxyz])\1/g)].map((m) => 'double ' + m[1]);
+  const pairs = [...w.matchAll(/([bcdfghjklmnpqrstvwxyz])\1/g)].map((m) => 'double ' + m[1] + ' in slots ' + (m.index + 1) + ' and ' + (m.index + 2));
   if (w === 'occurred')
     return 'Keep the double c in the root. The stress falls on the last syllable, so write double r before adding -ed.';
   if (pairs.length && type !== 's-homophones')
     return (
-      'Listen for the consonants that sound like one letter. Check for ' +
+      'Count from the first letter. Look for ' +
       pairs.join(' and then ') +
       '. ' +
-      (memory[w] || 'Mark each pair before you check the ending.')
+      (memory[w] || 'Cover the pairs and write them again from memory.')
     );
   if (memory[w]) return memory[w];
   if (w === 'fair')
@@ -150,6 +150,8 @@ export function spellingStep(word: string, note: string, type: string) {
       'Say the tricky part slowly. Remember this pattern — ' + safe + '. Check that part again after writing.'
     );
   const silent = note.match(/\bsilent ([a-z])\b/i);
+  if (w === 'breathe')
+    return 'Compare the noun breath with the action you do. A silent e at the very end changes the vowel sound.';
   if (silent)
     return (
       'One letter is silent. Picture a “' +
@@ -189,7 +191,7 @@ export function spellingStep(word: string, note: string, type: string) {
   )?.[1];
   if (suffix && w.length > suffix.length + 1)
     return (
-      'Break off the ending. The last ' +
+      'Find the letter “' + w[w.length-suffix.length-1] + '” just before the ending. The last ' +
       suffix.length +
       ' letters form the pattern “-' +
       suffix +

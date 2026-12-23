@@ -873,24 +873,24 @@ export const remainders: ReasoningType = {
         const s = rng.pick(ROUND_UP)(rng);
         const { q, r, line } = divided(s);
         if (r === 0 || q < 2) return undefined;
-        return asked(s.question, s.box, q + 1, line, s.short(q, r), `One more ${s.one} is needed: ${q} + 1 = **${q + 1}** ${s.box.suffix}.`);
+        return { ...asked(s.question, s.box, q + 1, line, s.short(q, r), `One more ${s.one} is needed: ${q} + 1 = **${q + 1}** ${s.box.suffix}.`), plan: { kind: 'groups' as const, total: s.total, size: s.size } };
       }
       if (d === 2) {
         const s = rng.pick(ROUND_DOWN)(rng);
         const { q, line } = divided(s);
-        return asked(s.question, s.box, q, line, s.spare(s.total % s.size), `So the answer is **${q}** ${s.box.suffix}.`);
+        return { ...asked(s.question, s.box, q, line, s.spare(s.total % s.size), `So the answer is **${q}** ${s.box.suffix}.`), plan: { kind: 'groups' as const, total: s.total, size: s.size } };
       }
       const s = rng.pick(LEFT_OVER)(rng);
       const { q, r } = divided(s);
       if (s.total > 500 || r < 2) return undefined;
-      return asked(
+      return { ...asked(
         s.question,
         s.box,
         r,
         `Divide to see ${s.groups}: ${fmt(s.total)} ÷ ${s.size} = ${q} remainder ${r}.`,
         `Check: ${s.size} × ${q} = ${fmt(s.size * q)}, and ${fmt(s.total)} − ${fmt(s.size * q)} = ${r}.`,
         `The remainder is what is left over: **${s.box.prefix ?? ''}${r}**${s.box.suffix ? ` ${s.box.suffix}` : ''}.`,
-      );
+      ), plan: { kind: 'groups' as const, total: s.total, size: s.size } };
     });
   },
 };

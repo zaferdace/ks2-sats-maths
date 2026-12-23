@@ -1,3 +1,4 @@
+import { englishFocus, readingProbe } from './englishFocus';
 import { grammarTask, highlight, probe } from './grammarTasks';
 import { spellingStep, voiceTask } from './englishTasks';
 import { readingText } from '../english/bank';
@@ -218,6 +219,44 @@ function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
   // Do not point at the two words either side of the answer.
   const near = quote(context);
   const tagged = sentences.get(q.sourceId ?? '')?.tokens;
+  if (tagged && q.typeId === 'g-noun-phrase') {
+    const group = tagged.filter((_, i) => ids.includes(i));
+    const head = group.find(([, tag]) => tag === 'noun')?.[0];
+    const after = group.some(([, tag]) => tag === 'prep');
+    if (head)
+      return [
+        'Picture the scene in ' + near + ' Which person, place or thing gets extra description?',
+        'Try replacing the complete group around ' +
+          quote(head) +
+          ' with a pronoun. ' +
+          (after
+            ? 'A phrase after the noun can tell you which one.'
+            : 'Look for descriptions before the noun.'),
+        'Collect the noun, any determiner and all its descriptions. Leave the action outside. Does the sentence still work if one pronoun replaces your selection?',
+      ];
+  }
+  if (tagged && (q.typeId === 'g-clauses' || q.typeId === 'g-main-clause')) {
+    const actions = tagged.filter(([, t]) => t === 'verb').map(([t]) => t);
+    const relative = /relative clause/i.test(
+      q.body.flatMap((b) => (b.b === 'text' ? [b.text] : [])).join(' '),
+    );
+    const main = q.typeId === 'g-main-clause';
+    return [
+      'Read ' +
+        near +
+        ' Listen for separate ideas' +
+        (actions.length > 1 ? ' around ' + list(actions) : '') +
+        '.',
+      relative
+        ? 'Which idea describes a noun? Try removing that extra information while keeping the main event.'
+        : 'Find the link that makes one idea depend on the other. Try reading each part on its own.',
+      main
+        ? 'Keep the idea that works independently, including its details. Exclude the dependent link and the words belonging to it.'
+        : relative
+          ? 'Include the relative word and its entire description. Leave out the noun it describes and any words that resume the main clause.'
+          : 'Include the linking word, subject, verb and details that belong to that idea. The main clause can come before or after it.',
+    ];
+  }
   const nouns = (skill === 'g-determiners' || skill === 'adjectives' ? ids : [])
     .map((i) => tagged?.findIndex(([, t], j) => j > i && t === 'noun') ?? -1)
     .map(safe)
@@ -308,6 +347,8 @@ export function hintsFor(q: ItemQuestion): Trio {
       .replace(/(?:^|\s+)tick (?:one|two|three)(?: boxes?)?(?: in each row[^.\n]*)?[.!]?\s*$/i, '')
       .trim() || tidy(raw);
   if (q.format === 'reasoning') return mathsHints(q, text);
+  const focused = englishFocus(q, text);
+  if (focused) return focused;
   const speak = q.body.find((b) => b.b === 'speak');
   if (speak) {
     const w = speak.word;
@@ -357,7 +398,10 @@ export function hintsFor(q: ItemQuestion): Trio {
       lines.find((l) => l.includes('?')) ||
       lines.find((l) => !/^(look at|read |tick |explain,|give evidence)/i.test(l)) ||
       text;
-    const clue = target || question.match(/[“‘]([^”’]+)[”’]/)?.[1] || tail(question.replace(/\?$/, ''), 9);
+    const clue =
+      input.kind === 'tf'
+        ? input.statements[0]
+        : target || question.match(/[“‘]([^”’]+)[”’]/)?.[1] || question.replace(/[.?]$/, '');
     const tip = readingTips[q.typeId] || 'Check the text for a sentence supporting your idea.';
     const strategy = poetry ? tip.replace(/paragraph/g, 'verse') : tip;
     const verses: Record<string, Trio> = {
@@ -419,25 +463,9 @@ export function hintsFor(q: ItemQuestion): Trio {
         ),
     );
     const anchor = candidates.sort((a, b) => b.length - a.length)[0];
-    const find = anchor
-      ? 'Find “' +
-        anchor +
-        '” in ' +
-        where +
-        '. ' +
-        (input.kind === 'tf'
-          ? 'Compare the detail there with the first claim. Watch for a changed number or name.'
-          : /suggest|impression/i.test(question)
-            ? 'What does the action or comparison tell you that the writer never says directly?'
-            : 'Read the lines on either side. Which detail helps you answer?')
-      : 'Return to ' +
-        where +
-        '. ' +
-        (q.typeId === 'rd-2c'
-          ? 'Compare the beginning and ending. Which idea covers both?'
-          : input.kind === 'tf'
-            ? 'Underline the main claim in each row. Look for a detail that supports or contradicts it.'
-            : 'Underline the detail that supports your idea. Read the surrounding lines to check its meaning.');
+    const find =
+      (anchor ? 'Find “' + anchor + '” in ' + where + '. ' : 'Return to ' + where + '. ') +
+      readingProbe(q, question, where);
     const last =
       input.kind === 'order'
         ? 'Locate ' + quote(input.items[0]) + ' in ' + where + '. Mark earlier and later events around it.'
@@ -483,17 +511,11 @@ export function hintsFor(q: ItemQuestion): Trio {
           'Reject a choice if it only covers one detail. ' + last,
         ];
     }
-    if (!anchor && /find and copy/i.test(text))
+    if (/find and copy/i.test(text))
       return [
-        'In ' +
-          where +
-          ' you need words already printed by the writer. Which meaning is described by ' +
-          quote(clue) +
-          '?',
-        'Read the sentences in ' +
-          (story?.title ?? where) +
-          ' one at a time. Replace a possible expression with the meaning in the question. Does the sentence still make sense?',
-        last,
+        'Look in ' + where + '. ' + question,
+        find,
+        'Copy only the requested words exactly as printed. Check your selection in its original sentence.',
       ];
     return ['Focus on ' + quote(clue) + '. ' + strategy, find, last];
   }

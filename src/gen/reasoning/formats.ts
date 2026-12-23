@@ -1444,10 +1444,10 @@ const ratioAsFraction: ExplainMaker = (rng) => {
   };
 };
 
-const EXPLAINS: Record<Difficulty, ExplainMaker[]> = {
-  1: [decimalSize, roundingSlip, unitSizes, oddAndEven, multipleByEnding, digitWorth, negativeSize],
-  2: [fractionSize, fractionAdding, timesTen, triangleAngles, areaOrPerimeter, hoursAndMinutes, fractionAsDecimal, squaresAndCubes, multiplesAllOdd],
-  3: [meanSlip, percentSlip, primeSlip, orderOfOperations, doubledSides, fractionOrder, multiplyingMakesBigger, ratioAsFraction],
+const EXPLAINS: Record<Difficulty, Record<string, ExplainMaker>> = {
+  1: { decimalSize, roundingSlip, unitSizes, oddAndEven, multipleByEnding, digitWorth, negativeSize },
+  2: { fractionSize, fractionAdding, timesTen, triangleAngles, areaOrPerimeter, hoursAndMinutes, fractionAsDecimal, squaresAndCubes, multiplesAllOdd },
+  3: { meanSlip, percentSlip, primeSlip, orderOfOperations, doubledSides, fractionOrder, multiplyingMakesBigger, ratioAsFraction },
 };
 
 export const explainWhy: ReasoningType = {
@@ -1455,7 +1455,8 @@ export const explainWhy: ReasoningType = {
   label: 'Explain how you know',
   topic: 'place-value',
   generate(rng, d) {
-    const e = rng.pick(EXPLAINS[d])(rng);
+    const [skill, make] = rng.pick(Object.entries(EXPLAINS[d]));
+    const e = make(rng);
     const name = rng.pick(NAMES);
     const verdict = e.right ? 'correct' : 'not correct';
     const ask = rng.chance(0.5) ? `Explain why ${name} is ${verdict}.` : `${name} is ${verdict}.\nExplain how you know.`;
@@ -1465,7 +1466,7 @@ export const explainWhy: ReasoningType = {
       e.point,
       `Do not give the mark for only saying that ${name} is ${e.right ? 'right' : 'wrong'}, or for repeating the question: there must be a reason, a calculation or an example.`,
     ];
-    return draft(body, { kind: 'self', model: e.model, points }, '', steps(...e.idea));
+    return draft(body, { kind: 'self', model: e.model, points }, '', steps(...e.idea), { kind: 'claim', skill });
   },
 };
 

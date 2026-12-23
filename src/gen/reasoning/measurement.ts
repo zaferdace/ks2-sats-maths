@@ -645,6 +645,7 @@ export const timeProblems: ReasoningType = {
           story.dir === 'on' ? `Start at ${hhmm(given)} and count on ${duration(length)}.` : `Start at ${hhmm(given)} and count back ${duration(length)}.`,
           ...(story.dir === 'on' ? addingTime(given, length) : goingBack(given, length)),
         ),
+        { kind: 'duration', given: hhmm(given), back: story.dir !== 'on', span: duration(length) },
       );
     }
     if (d === 2) {
@@ -658,6 +659,7 @@ export const timeProblems: ReasoningType = {
         number({ suffix: 'minutes' }),
         nums(length),
         steps(...(lines.length > 1 ? lines : [`Find how long it is from ${hhmm(start)} to ${hhmm(start + length)}.`, ...lines])),
+        { kind: 'elapsed', start: hhmm(start), end: hhmm(start + length) },
       );
     }
     return timetable(rng);
@@ -847,6 +849,7 @@ export const areaFormula: ReasoningType = {
           'The perpendicular height is measured straight up from the base. It is not the length of the sloping side.',
           `${base} × ${height} = **${area}** ${u}².`,
         ),
+        { kind: 'area', shape: 'parallelogram', base, height, unit: u },
       );
     }
     const shape = rng.pick(TRIANGLES);
@@ -860,6 +863,7 @@ export const areaFormula: ReasoningType = {
         `${base} × ${height} = ${area}.`,
         `Do not forget to halve it (a triangle is half of a rectangle): ${area} ÷ 2 = **${fmt(rat(area, 2))}** ${u}².`,
       ),
+      { kind: 'area', shape: 'triangle', base, height, unit: u },
     );
   },
 };

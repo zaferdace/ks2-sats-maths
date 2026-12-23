@@ -948,6 +948,7 @@ export const twoUnknowns: ReasoningType = {
             `${s} = ${2 * x} ÷ 2 = **${x}**`,
             `${t} = ${x + y} − ${x} = **${y}**`,
           ),
+          { kind: 'difference', perimeter: false, total: fmt(x + y), gap: fmt(x - y) },
         );
       }
       if (d === 2) {
@@ -968,6 +969,7 @@ export const twoUnknowns: ReasoningType = {
             `One part is ${show(big + small)} ÷ ${k + 1} = ${bold(small)}. That is the smaller amount (${smallLabel})`,
             `The larger amount (${bigLabel}) is ${k} × ${show(small)} = ${bold(big)}`,
           ),
+          { kind: 'parts', factor: k, total: show(big + small), small: smallLabel!, large: bigLabel! },
         );
       }
       const story = rng.pick(d === 1 ? SMALL_SUM_DIFFERENCE : LARGE_SUM_DIFFERENCE);
@@ -989,6 +991,7 @@ export const twoUnknowns: ReasoningType = {
           `${show(2 * y)} ÷ 2 = ${bold(y)}. That is the smaller amount (${boxes[1].label})`,
           `The larger amount (${boxes[0].label}) is ${show(y)} + ${show(x - y)} = ${bold(x)}`,
         ),
+        { kind: 'difference', perimeter: !!story.perimeter, total: show(story.perimeter ? 2 * sum : sum), gap: show(x - y) },
       );
     });
   },

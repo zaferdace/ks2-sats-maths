@@ -157,7 +157,7 @@ export function reasoningTask(q: ItemQuestion, text: string, values: string[]): 
         'Count the horizontal and vertical moves from B to C.',
         'Repeat those moves from A to find D. Check that DC also matches AB.',
       ];
-    if (!/rectangle/i.test(text))
+    if (!/rectangle|square/i.test(text))
       return [
         'Locate the named points for “' + task + '”.',
         'Trace each point vertically to read x, then horizontally to read y.',

@@ -780,6 +780,7 @@ export const decimalContext: ReasoningType = {
           `Give both numbers two decimal places so that the digits line up: ${hundredths(coarse)} = ${twoPlaces(coarse)}`,
           `${twoPlaces(a)} ${d === 1 ? '−' : '+'} ${twoPlaces(b)} = **${hundredths(result)}** ${story.unit}`,
         ),
+        { kind: 'decimal', left: twoPlaces(a), right: twoPlaces(b), op: d === 1 ? '−' : '+' },
       );
     }
     const story = rng.pick(PRICES);

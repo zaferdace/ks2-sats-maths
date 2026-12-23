@@ -325,6 +325,7 @@ export const commonMultiples: ReasoningType = {
         number(story.unit ? { suffix: story.unit } : {}),
         nums(n),
         lines(both(a, b), firstCommon(a, b), `${story.end} **${n}**${story.unit ? ` ${story.unit}` : ''}`),
+        { kind: 'interval', first: a, second: b },
       );
     }
     if (d === 2) {
@@ -340,6 +341,7 @@ export const commonMultiples: ReasoningType = {
         timeBox(),
         nums(Math.floor(next / 60), next % 60),
         lines(both(a, b), firstCommon(a, b), `So they are next together ${n} minutes after ${hhmm(start)}, at **${hhmm(next)}**${length}`),
+        { kind: 'clock', first: a, second: b, start: hhmm(start) },
       );
     }
     return retry(() => {
@@ -361,6 +363,7 @@ export const commonMultiples: ReasoningType = {
           firstCommon(a, b),
           `${n} ÷ ${a} = **${n / a}** packs of ${thing}, and ${n} ÷ ${b} = **${n / b}** packs of ${other}`,
         ),
+        { kind: 'packs', first: a, second: b },
       );
     });
   },
@@ -524,6 +527,7 @@ export const findPairs: ReasoningType = {
               `The numbers of ${x} and ${y} that work are: ${all.map(([a, b]) => `${a} and ${b}`).join('; ')}`,
               `That is **${count}** ways`,
             ),
+            { kind: 'prices', first: pp, second: pq, budget: money(r), items: [x, y] },
           );
         }
         const [p, q] = rng.pick([[2, 3], [3, 2], [2, 5], [5, 2], [3, 4], [4, 3], [3, 5], [5, 3]]);

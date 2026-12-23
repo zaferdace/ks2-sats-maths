@@ -1,3 +1,4 @@
+import { plannedHints, missingHints } from './plans';
 import type { ItemQuestion } from '../gen/types';
 export type Steps = [string, string, string];
 const number = (x: string) => Number(x.replace(/[,£]/g, '').replace('−', '-'));
@@ -13,6 +14,8 @@ export function calculation(
   const table = q.body.find((x) => x.b === 'table');
   const ordered = q.input.kind === 'order' ? q.input.items.map((x) => x.replace(/[*_[\]]/g, '')) : data;
   const question = '“' + goal + '”';
+  const planned = plannedHints(q, text);
+  if (planned) return planned;
   switch (q.typeId) {
     case 'r-known-facts': {
       if (!e) return;
@@ -182,7 +185,10 @@ export function calculation(
     }
     case 'r-remainders': {
       // The worked division labels the operands even when the price comes first or a week is implicit.
-      const division = q.explain?.match(/([\d,]+) ÷ (\d+) =/);
+      const division =
+        q.plan?.kind === 'groups'
+          ? ['', String(q.plan.total), String(q.plan.size)]
+          : q.explain?.match(/([\d,]+) ÷ (\d+) =/);
       if (!division) break;
       const [, total, size] = division;
       return [
@@ -252,7 +258,7 @@ export function calculation(
     }
     case 'r-angles-triangle':
       if (q.body.some((x) => x.b === 'angles')) break;
-      if (b || /right-angled|each/i.test(text)) {
+      if (b || /right-angled|equal angles are each/i.test(text)) {
         const other = b || (/right-angled/i.test(text) ? '90°' : a);
         return [
           'Sketch the triangle. Mark ' + a + ' and remember that all three angles total 180°.',
@@ -408,22 +414,8 @@ export function calculation(
     }
     case 'r-missing-boxes': {
       const equations = text.split('\n').filter((x) => x.includes('='));
-      const first = equations[0] || text;
-      return [
-        'Start with “' + first + '”. Which part must be found before the letter?',
-        /\(/.test(first)
-          ? 'Treat the bracket as one box. Undo the operation outside it first.'
-          : /÷\s*[A-C]/.test(first)
-            ? 'The divisor is missing. Divide the starting amount by the result.'
-            : /^[A-C]\s*÷/.test(first)
-              ? 'The number being shared is missing. Multiply the answer by the divisor.'
-              : /×/.test(first)
-                ? 'For a missing factor divide the product by the known factor.'
-                : 'Undo the operation beside the box. Reverse addition with subtraction and subtraction with addition.',
-        'For “' +
-          (equations.at(-1) || first) +
-          '” undo any outside addition or subtraction before finding a missing factor. Put the values back to check both sides.',
-      ];
+      if (equations.length >= 2) return missingHints(equations);
+      break;
     }
     case 'r-money':
     case 'r-multistep':
@@ -552,6 +544,13 @@ export function calculation(
                 : 'Add that amount to the start.'),
           ];
     case 'r-pairs': {
+      if (/spends exactly/i.test(text))
+        return [
+          'Convert the budget to pence. Set aside enough for at least one of each item.',
+          'Try one, two and more of the first item in turn. Subtract their cost from the budget.',
+          'Count each row where the remaining money pays for a positive whole number of the other item.',
+        ];
+
       const rule = text.split('\n').find((l) => l.includes('=')) || text;
       return [
         'In “' + rule + '” mark the coefficient beside each letter.',
@@ -562,6 +561,19 @@ export function calculation(
       ];
     }
     case 'r-two-unknowns': {
+      if (level === 2)
+        return [
+          'Draw one box for the smaller amount in ' + text.split('\n')[0] + '.',
+          'Draw the larger bar using the stated multiplier. Count both bars, including the original box.',
+          'Divide the total by the number of boxes. Multiply one share to recover the larger amount.',
+        ];
+      if (/perimeter/i.test(text))
+        return [
+          'Trace the four sides. Halve the perimeter for one length and one width.',
+          'Subtract the stated extra length from that half.',
+          'Halve the remainder for the width. Add the difference back for the length.',
+        ];
+
       const times = /times|×/.test(text);
       return [
         'Represent the smaller quantity by one box. Label the two amounts using “' +
@@ -688,7 +700,7 @@ export function calculation(
       const dims = data.filter((x) => /cm|mm| m/.test(x));
       if (level === 2)
         return [
-          'The ' + a + ' measures all three dimensions together.',
+          'The volume is ' + a + '³. Which two side lengths do you know?',
           'Multiply the known lengths ' + b + ' and ' + c + ' to get the area of one layer.',
           'Divide the volume by that layer area to find the missing length.',
         ];
@@ -731,10 +743,10 @@ export function calculation(
       if (!grid) break;
       return [
         'Use the ' + grid.cols + ' by ' + grid.rows + ' grid. Count spaces between lines, not grid lines.',
-        /triangle/i.test(text)
+        /triang(le|ular)/i.test(text)
           ? 'Find the base and perpendicular height in squares. A matching rectangle holds two such triangles.'
           : 'Count whole shaded squares row by row. Join matching partial squares into whole ones.',
-        /triangle/i.test(text)
+        /triang(le|ular)/i.test(text)
           ? 'Multiply base by perpendicular height and halve the product. Use square centimetres.'
           : 'Find the area of one square from its side length. Multiply by the number of shaded squares.',
       ];
@@ -743,7 +755,7 @@ export function calculation(
       return [
         'Mark the base and perpendicular height in ' + question + '.',
         'Use the height at right angles, not a sloping side. Make a rectangle with those measurements.',
-        /triangle/i.test(text)
+        /triang(le|ular)/i.test(text)
           ? 'Halve the base × height product because the triangle fills half the rectangle.'
           : 'Slide the end triangle across to make a rectangle. Multiply base by perpendicular height.',
       ];
@@ -818,7 +830,44 @@ export function calculation(
           ' needs elapsed minutes or a clock time. Never count an hour as 100 minutes.',
       ];
     }
-    case 'r-transform':
+    case 'r-transform': {
+      if (/before the translation/i.test(text))
+        return [
+          'Start at Q, the end of the journey. Work backwards.',
+          'Reverse the horizontal arrow. Move left instead of right or right instead of left.',
+          'Reverse the vertical arrow too. Check by doing the original moves from your answer.',
+        ];
+      if (q.input.kind === 'choice')
+        return [
+          'Start on A. Draw a horizontal path towards the column containing B.',
+          'Count horizontal and vertical spaces separately. Keep the direction of each move.',
+          'Test both moves from A and check you finish at B.',
+        ];
+      const axis = text.match(/[xy]-axis/g);
+      if (axis) {
+        const move = text.match(/translated (.+?)\./)?.[1];
+        return [
+          move
+            ? 'First translate P ' + move + '. Label this new point.'
+            : 'Locate ' +
+              (/before/i.test(text)
+                ? 'Q. A reflection is its own inverse.'
+                : 'P. Mark the mirror line through zero.'),
+          'Across the ' +
+            axis[0] +
+            ', keep ' +
+            axis[0][0] +
+            ' fixed. Change the sign of ' +
+            (axis[0][0] === 'x' ? 'y' : 'x') +
+            '.',
+          axis[1]
+            ? 'Now reflect that new point in the ' + axis[1] + '. Change only the other coordinate.'
+            : 'Check that the two points are equally far from the ' +
+              axis[0] +
+              ' on opposite sides, or coincide on the line.',
+        ];
+      }
+
       return [
         'Sketch the starting point in “' + text.split('.')[0] + '”. Write x first.',
         /reflect/i.test(text)
@@ -828,6 +877,7 @@ export function calculation(
           ? 'Across the y-axis change the sign of x. Across the x-axis change the sign of y. Use each new point for the next reflection.'
           : 'Right and up add. Left and down subtract. Check the net move in each direction against the grid.',
       ];
+    }
     case 'r-digit-value':
       return [
         'Locate the digit ' + a + ' in ' + b + '.',
@@ -844,11 +894,18 @@ export function calculation(
         'Split a move across zero into two sections. Check the final sign against ' + question + '.',
       ];
     case 'r-lcm':
+      if (level === 3)
+        return [
+          'Write the two pack sizes in separate columns.',
+          'Find the first shared positive multiple.',
+          'Divide that item count by each pack size to get the number of packs.',
+        ];
+
       return [
         'Sketch two repeating timelines for “' + text.split('.')[0] + '”.',
         'List multiples of each interval in the same units. Ignore the shared start.',
         'Find the first time the lists meet. ' +
-          (/what time/i.test(goal)
+          (level === 2
             ? 'Add that interval to the clock time.'
             : 'Give the elapsed interval requested in ' + question + '.'),
       ];
@@ -907,24 +964,51 @@ export function calculation(
           ? 'Use the total piece count as numerator. Keep the original denominator.'
           : 'Divide the piece count by the number per whole. Write the remainder over that number and simplify.',
       ];
-    case 'r-fdp':
+    case 'r-fdp': {
+      const percent = a.endsWith('%');
+      const fraction = a.includes('/');
+      const toFraction = /fraction/i.test(text);
+      const toPercent = /percentage/i.test(text) || data.some((x) => x.includes('%'));
+      const parts = a.split('/');
+      const places = a.split('.')[1]?.length || 0;
       return [
-        'Find the starting value ' + a + ' and name the form requested in ' + question + '.',
-        a?.includes('%')
-          ? 'Put ' + a + ' over 100 without the percent sign.'
-          : a?.includes('/')
-            ? 'Divide the top by the bottom to find its decimal value.'
-            : 'Count digits after the point in ' +
+        percent
+          ? 'Read ' + a + ' as ' + a.slice(0, -1) + ' out of every hundred. What would one whole look like?'
+          : fraction
+            ? 'Think of ' + a + ' as ' + parts[0] + ' shared equally between ' + parts[1] + '.'
+            : 'Mark the last digit of ' +
               a +
-              '. One means tenths, two means hundredths and three means thousandths.',
-        /as a percentage/i.test(text)
-          ? 'Multiply the decimal by 100 for the percentage.'
-          : /fraction/i.test(text)
-            ? 'Write the decimal using its place-value denominator and cancel common factors.'
-            : 'Compare using the same place values, including zeros just after the point.',
+              '. It sits in the ' +
+              (places === 1 ? 'tenths' : places === 2 ? 'hundredths' : 'thousandths') +
+              ' column.',
+        percent
+          ? toFraction
+            ? 'Put ' + a.slice(0, -1) + ' above 100. Leave out the percent sign.'
+            : 'Divide ' + a.slice(0, -1) + ' by 100. Move each digit two places towards the smaller columns.'
+          : fraction
+            ? 'Divide ' + parts[0] + ' by ' + parts[1] + ' to get a decimal. Check by multiplying back.'
+            : toFraction
+              ? 'Take the digits after the point as a whole number. Write that number over ' +
+                10 ** places +
+                '.'
+              : 'Multiply ' + a + ' by 100 to count hundredths. Each hundredth is one percent.',
+        toFraction
+          ? 'Divide top and bottom by the same common factor until no factor greater than one remains. Check the fraction still has the original value.'
+          : fraction && toPercent
+            ? 'Multiply the decimal by 100 to compare percentages. ' +
+              (q.input.kind === 'choice' && q.input.pick === 2
+                ? 'Find both forms, one decimal and one percentage.'
+                : 'Match the requested form.')
+            : percent || fraction
+              ? 'Check the zeros between the point and the first non-zero digit. Compare tenths before hundredths.'
+              : 'Check the percentage against 50% for half or 100% for one whole.',
       ];
+    }
     case 'r-decimal-context': {
-      const sum = q.explain?.match(/(\d+\.\d+) ([+−]) (\d+\.\d+) =/);
+      const sum =
+        q.plan?.kind === 'decimal'
+          ? ['', q.plan.left, q.plan.op, q.plan.right]
+          : q.explain?.match(/(\d+\.\d+) ([+−]) (\d+\.\d+) =/);
       if (!sum) break;
       const [, x, op, y] = sum;
       return [
@@ -1048,6 +1132,12 @@ export function calculation(
     }
     case 'r-explain': {
       const claim = text.match(/“(.+?)”/)?.[1] || text.split('\n')[0];
+      if (/digit .* worth/.test(claim))
+        return [
+          'Find the digit in ' + claim,
+          'Count places from the ones column.',
+          'Replace every other digit with zero and compare with the stated value.',
+        ];
       const power = claim.match(/(\d+)([²³])/);
       const order = claim.match(/(\d+) ([+−]) (\d+ × \d+)/);
       const check = power

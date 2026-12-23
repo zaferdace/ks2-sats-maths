@@ -72,7 +72,8 @@ export function ordering(rng: Rng, items: { text: string; value: number }[], fir
   };
 }
 
-export const draft = (body: Block[], input: InputSpec, answer: string, explain?: string): ReasoningDraft => ({
+export const draft = (body: Block[], input: InputSpec, answer: string, explain?: string, plan?: ReasoningDraft['plan']): ReasoningDraft => ({
+  ...(plan && { plan }),
   body,
   input,
   answer,

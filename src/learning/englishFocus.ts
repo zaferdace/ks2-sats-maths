@@ -1,0 +1,204 @@
+import type { ItemQuestion } from '../gen/types';
+import type { Steps } from './calculation';
+
+export function englishFocus(q: ItemQuestion, text: string): Steps | undefined {
+  const i = q.input;
+  if (i.kind === 'text' && (i.before || i.after)) {
+    const line = [i.before, '___', i.after].filter(Boolean).join(' ');
+    const prompts: Record<string, [string, string]> = {
+      'past-2024-033': [
+        'The waiter wants the bill to be right. What would it mean to ask for too much?',
+        'Think of cooking food for too long. Use that same beginning before charge. Enter the prefix alone.',
+      ],
+      'past-2025-038a': [
+        'Imagine taking the violin to school yesterday. Does bring take a regular -ed ending?',
+        'Try the simple past of buy. The past of bring rhymes with it and keeps the initial br.',
+      ],
+      'past-2025-038b': [
+        'The words “last week” place this single event in the past. Cover the first syllable of forget.',
+        'Think about how get changes in the simple past. Restore the first syllable and read the sentence aloud.',
+      ],
+      'past-2025-048': [
+        'Which action was already happening when the phone rang? It needs two words.',
+        'Use the past form of be that matches we. Follow it with talk in its -ing form.',
+      ],
+      'past-2025-050': [
+        'The decision happened before the teacher told the class. Mark both events on a timeline.',
+        'Use the past form of have and the past participle of decide. Check how many e letters you need at the join.',
+      ],
+      'past-2026-023': [
+        'The extra information between the commas describes the gymnast. Is the gymnast a person or a thing?',
+        'The gap is the subject of “has represented”. Choose a link for a person performing the action.',
+      ],
+      'past-2026-031': [
+        'What gave the swimmer a reason to train? The word after Her must name that reason.',
+        'Return to motivated. Keep its root and try a noun ending such as -ion. Read the result with “was”.',
+      ],
+      'contractions-018': [
+        'Expand the gap to are not. Which vowel could you miss out of the second word?',
+        'Join the words. Mark the missing vowel with an apostrophe and keep the last consonant.',
+      ],
+      'contractions-019': [
+        'Say let us quickly as an invitation. Which vowel disappears?',
+        'Use one capital letter at the start. Place an apostrophe where that vowel was, then keep the final s.',
+      ],
+      'antonyms-007': [
+        'A vegetarian eats no meat. Where would that go on a scale from zero to every time?',
+        'Use one frequency word at the opposite end from always. It must fit before eats.',
+      ],
+      'antonyms-017': [
+        'Draw an arrow showing a train arriving. Reverse it. Which verb now fits “from the station”?',
+        'Yesterday requires a past form. Choose a verb for moving away and read it together with from.',
+      ],
+      'families-004': [
+        'Very introduces a description here. How does waving make the neighbours seem?',
+        'Try the ending in lovely on the base friend. Check that the result describes people.',
+      ],
+      'families-012': [
+        'The gap names what Ravi has, so it needs a noun related to know.',
+        'Think of what you gain by learning. Try a noun ending that sounds like the end of bridge.',
+      ],
+      'families-027': [
+        'The nurse gives Owen something for his cough. Could an adjective name that thing?',
+        'Keep the beginning of medical and change its ending to make a noun for a treatment.',
+      ],
+      'homophones-006': [
+        'The missing word sounds like peace. Is Chloe giving out calmness or portions?',
+        'Picture a single slice. Choose the spelling with the same vowel pair as field.',
+      ],
+      'homophones-015': [
+        'Say bored aloud. Is the sentence about a feeling or a surface for writing?',
+        'Think of a classroom display. Its spelling contains the vowel pair in road.',
+      ],
+      'homophones-027': [
+        'Try replacing the gap with training. Does Kai go to a session or perform a verb here?',
+        'In British English use c for the noun and s for the verb. Compare advice and advise.',
+      ],
+    };
+    const cues = prompts[q.sourceId?.replace(/^gi-/, '') ?? ''];
+    if (cues) return ['Read “' + line + '” aloud. What job must the missing part do?', ...cues];
+  }
+  const scene = text.split('\n').at(-1)!;
+  if (/question tag/i.test(text)) {
+    if (i.kind === 'choice')
+      return [
+        'Read the pizza sentences aloud. Which one starts by telling you something?',
+        'Listen for a pause and a little question asking for agreement. A direct question starts differently.',
+        'Cover the short ending. The part left should still work as a statement. Check that the ending echoes its subject.',
+      ];
+    if (i.kind === 'words')
+      return [
+        'Say the homework sentence as if checking it with a friend.',
+        'Expand “You’ve” into two words. Which helper would you repeat with the opposite sign?',
+        'Find the short question with a helper and a pronoun. Tap both words, leaving the punctuation alone.',
+      ];
+    const negative = /n['’]t/.test(scene);
+    return [
+      'Cover the gap in “' + scene + '”. Find the subject and the helper, expanding any contraction.',
+      negative
+        ? 'The statement already contains a negative. Reuse the helper in its positive form.'
+        : 'The statement is positive. Use its helper with a negative ending.',
+      'Replace the subject with a matching pronoun. Read the short question aloud with the helper first.',
+    ];
+  }
+  if (/future (progressive|continuous)/i.test(text)) {
+    if (/which pair|which words tell/i.test(text))
+      return [
+        /kangaroos/.test(text)
+          ? 'Separate the zoo visit from the phrase telling you when it happens.'
+          : 'Try the pairs in “Tomorrow I ___ playing”.',
+        'Look for a future helper and the unchanged form of the verb that links it to an -ing action.',
+        'Check both jobs. A time phrase or the -ing action alone cannot show both the tense and the progressive form.',
+      ];
+    const example =
+      i.kind === 'words'
+        ? i.tokens.join(' ').replace(/ ([.?!])/g, '$1')
+        : i.kind === 'tf'
+          ? i.statements[0]
+          : i.kind === 'choice' && !text.includes('\n')
+            ? i.options[0]
+            : scene;
+    return [
+      'Imagine pausing a film at a future moment. What action is under way in “' + example + '”?',
+      'Build three parts. Use a future helper, then be, then the action ending in -ing. Compare “will play” with “will be playing”.',
+      i.kind === 'text'
+        ? 'Put the three parts back in the gap. ' +
+          (/to travel\b/i.test(text)
+            ? 'In British English double the final l before -ing.'
+            : 'Check that the action continues at the time described.')
+        : i.kind === 'words'
+          ? 'Select the entire verb group. Leave out who does it, where it happens and when.'
+          : /why has|what does/i.test(text)
+            ? 'Decide whether the writer shows a routine, a completed event or a scene still unfolding at that moment.'
+            : /\bnot\b/i.test(text)
+              ? 'Cross out every sentence that follows the three-part pattern. You need the exception.'
+              : 'Check each choice for all three parts. A future time phrase alone cannot prove the verb form.',
+    ];
+  }
+  if (/being['’]? verb|which word in this sentence is the verb/i.test(text)) {
+    return [
+      'Look for a state as well as an action in “' +
+        (text.split(/['‘]/)[1]?.length > 8 ? text.split(/['‘]/)[1] : text) +
+        '”.',
+      'Try moving the sentence to yesterday. A form of be or have can change even when nobody moves.',
+      'Test each candidate with a new subject. A verb can link a person to a description or show possession.',
+    ];
+  }
+}
+const comparisons: Record<string, string> = {
+  'rt-fiction-02#q12':
+    'Compare what the children say or do around Theo before the mystery is solved and afterwards.',
+  'rt-fiction-05#q9':
+    'Place Ruby’s opening lines side by side. Which details does she choose to tell her mum in each letter?',
+  'rt-fiction-06#q11':
+    'Compare Owen’s first challenge with his final actions. What would he have done differently at the start?',
+  'rt-fiction-08#q8':
+    'Make two columns for Finn and the dog. Look for a reaction that belongs in both columns.',
+  'rt-fiction-10#q9':
+    'Pair each feature of the Moon base with the matching experience on Earth. Choose two separate topics.',
+  'rt-non-fiction-01#q7':
+    'Compare where the puffin lives and what it does in each season. Keep the same headings for both.',
+  'rt-non-fiction-03#q11':
+    'Contrast the reason for forgetting the old capsule in paragraph 3 with the plan in paragraph 8.',
+  'rt-non-fiction-04#q8':
+    'Track how easily gas escapes each kind of magma. How does this change the eruption?',
+  'rt-poetry-06#q10':
+    'Sort the voices by animal. Compare the same two things for both, such as times and places.',
+};
+export function readingProbe(q: ItemQuestion, question: string, where: string) {
+  const clue = comparisons[q.sourceId ?? ''];
+  if (clue) return clue;
+  const task = question.replace(/\s*Tick (one|two)\.?$/i, '');
+  const sense = task.match(/(?:means?|shows?|suggests?|tells you) (?:that )?(.+?)[.?]?$/i)?.[1];
+  if (/find and copy/i.test(task) && sense)
+    return (
+      'Try replacing a word or phrase in ' +
+      where +
+      ' with “' +
+      sense +
+      '”. Does it preserve the writer’s meaning and fit the grammar?'
+    );
+  if (q.input.kind === 'order')
+    return 'Make a timeline. Put the first and last events in place, then use time words to position the others.';
+  if (q.input.kind === 'tf')
+    return 'Check the actor, action and time in each row separately. A single changed detail can make the whole claim false.';
+  if (q.typeId === 'rd-2a')
+    return 'Try each possible meaning in the original line. Check the sentence still describes the same action, feeling or object.';
+  if (q.typeId === 'rd-2g')
+    return 'Replace the writer’s expression with plain words. What image, sound or feeling disappears?';
+  if (q.typeId === 'rd-2e')
+    return 'Find a similar earlier situation. What decision did the character make and what has changed since then?';
+  if (q.typeId === 'rd-2d')
+    return /feel|impression|character/i.test(task)
+      ? 'Mark a reaction or a line of speech. What feeling or trait could explain that behaviour?'
+      : 'Separate what the writer says directly from what you can work out. Join your idea to the evidence with “because”.';
+  if (q.typeId === 'rd-2f')
+    return 'Read the passage without this part. Would the reader lose a signpost, a change of focus or a link between ideas?';
+  if (q.typeId === 'rd-2c')
+    return 'Give each section a short heading. Look for a point shared by those headings.';
+  if (/why/i.test(task))
+    return 'Find the event and trace its cause. Check for an explanation just before or after it.';
+  if (/when|how long|how many/i.test(task))
+    return 'Match each time or quantity to the event it measures. Check the unit before choosing.';
+  return 'Underline who did what in the relevant line. Check that any pronoun points to the person or thing in the question.';
+}

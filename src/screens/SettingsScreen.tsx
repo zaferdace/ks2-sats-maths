@@ -45,7 +45,7 @@ export function SettingsScreen({ data, update, onBack }: Props) {
     <div className="page settings-page">
       <header className="topbar">
         <h1>Settings</h1>
-        <span className="muted small">SATs Studio v9.4</span>
+        <span className="muted small">SATs Studio v9.5</span>
         <button type="button" className="btn" onClick={onBack}>
           Done
         </button>

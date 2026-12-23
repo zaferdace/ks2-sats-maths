@@ -157,12 +157,28 @@ export type InputSpec =
   /** Explanation question: the pupil compares with the model answer and gives themselves 0 to marks. */
   | { kind: 'self'; model: string; points: string[] };
 
+// Only givens and the intended operation. Older saved questions have no plan.
+export type ReasoningPlan =
+  | { kind: 'duration'; given: string; back: boolean; span: string }
+  | { kind: 'elapsed'; start: string; end: string }
+  | { kind: 'groups'; total: number; size: number }
+  | { kind: 'decimal'; left: string; right: string; op: '+' | '−' }
+  | { kind: 'area'; shape: 'triangle' | 'parallelogram'; base: number; height: number; unit: string }
+  | { kind: 'parts'; factor: number; total: string; small: string; large: string }
+  | { kind: 'difference'; perimeter: boolean; total: string; gap: string }
+  | { kind: 'packs' | 'interval'; first: number; second: number }
+  | { kind: 'clock'; first: number; second: number; start: string }
+  | { kind: 'prices'; first: number; second: number; budget: string; items: string[] }
+  | { kind: 'undo'; x: number; y: number; dx: number; dy: number }
+  | { kind: 'claim'; skill: string };
+
 /**
  * A reasoning or English question as stored with an attempt. Answer encoding by input kind:
  * number "n/d;n/d" (one per box) · fraction "n/d" · choice, words, gap "0,3" (sorted) ·
  * order "2,0,1" · text "answer|other accepted answer" · tf "1,0,1" · self "" (pupil marks it).
  */
 export interface ItemQuestion {
+  plan?: ReasoningPlan;
   /** Optional for questions saved before v9.2. */
   percentChange?: 'increase' | 'decrease';
   format: 'reasoning' | 'english';
@@ -187,6 +203,7 @@ export const isItem = (q: AnyQuestion): q is ItemQuestion => 'format' in q;
 
 /** What a reasoning template returns; the paper builder adds the marks. */
 export interface ReasoningDraft {
+  plan?: ReasoningPlan;
   /** Optional for questions saved before v9.2. */
   percentChange?: 'increase' | 'decrease';
   body: Block[];
