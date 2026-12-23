@@ -112,6 +112,7 @@ test('grammar topics: a topic explains itself, then a practice set asks only abo
   await page.getByLabel('More categories').selectOption('tenses');
   await page.getByRole('button', { name: 'Learn Present perfect', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Present perfect', exact: true })).toBeVisible();
+  await page.getByRole('button',{name:/3 · Watch out/}).tap();
   await expect(page.locator(".trick-card")).toContainText("Connect to now");
   await expect(page.getByRole('heading', { name: 'In the test' })).toBeVisible();
 
@@ -134,12 +135,15 @@ test('punctuation topics: a topic that owns a question type practises every kind
   await page.getByLabel('More categories').selectOption('punctuation');
   await page.getByRole('button', { name: 'Learn Commas', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Commas', exact: true })).toBeVisible();
+  await page.getByRole('button',{name:/2 · Examples/}).tap();
   await expect(page.getByRole('heading', { name: 'Worked examples' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Watch out' })).toBeVisible();
+
   // A worked example keeps its answer back until the pupil asks for it.
   await expect(page.getByText('Answer:')).toHaveCount(0);
   await page.getByRole('button', { name: 'Show the answer' }).first().tap();
   await expect(page.getByText('Answer:')).toHaveCount(1);
+  await page.getByRole('button',{name:/3 · Watch out/}).tap();
+  await expect(page.getByRole('heading', { name: 'Watch out' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Practise this topic' }).first().tap();
   const paper = await openedPaper(page);

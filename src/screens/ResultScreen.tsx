@@ -14,10 +14,10 @@ import {
   Timer,
   type LucideIcon,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { allowsMethod, awaitingMark, formatCorrect, formatInput, formNote, isBlank, maxMarks } from '../answer/answer';
 import { Button } from '../components/ui/button';
-import { Card, CardTitle } from '../components/ui/card';
+
 import { Progress } from '../components/ui/progress';
 import { readingText } from '../english/bank';
 import { LEVEL_NAME, PAPER_NAME, typeInfo } from '../gen/catalog';
@@ -32,7 +32,7 @@ import { ReasoningAnswer, ReasoningBody } from '../ui/ReasoningView';
 import { cn } from '../lib/utils';
 import { resultAward } from '../report/eraser/awards';
 import { EraserScene } from '../report/eraser/EraserScene';
-import { ScoreRing } from '../report/ScoreRing';
+
 import { RichText } from '../ui/RichText';
 import { Coach } from '../learning/Coach';
 import { coachTip } from '../learning/tips';
@@ -62,6 +62,7 @@ const PRACTISE_TYPES = 6;
 
 export function ResultScreen({ attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise }: Props) {
   const first = attempt.markedAt.indexOf(at);
+  const [all,setAll]=useState(reviewIndex!==undefined);
   if (first === -1) {
     return (
       <div className="page">
@@ -94,8 +95,9 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
   const paperName = PAPER_NAME[attempt.paper];
   const limit = attempt.timeLimitMs;
   // Question types that went wrong, to practise straight away (maths and grammar questions come in types).
-  const revisit = indexes.find((i) => attempt.marks[i] !== maxMarks(attempt.questions[i]) && !awaitingMark(attempt.questions[i], attempt.answers[i]));
-  const reviewQuestion = revisit === undefined ? null : attempt.questions[revisit];
+  const revisit=indexes.filter(i=>attempt.marks[i]!==maxMarks(attempt.questions[i]) || awaitingMark(attempt.questions[i],attempt.answers[i]));
+  const showAll=all || revisit.length===0;
+  const hints=indexes.reduce((sum,i)=>sum+(attempt.hintLevels?.[i]??0),0);
   const wrongTypes = [
     ...new Set(
       indexes
@@ -141,7 +143,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
   };
 
   return (
-    <div className="page gap-5">
+    <div className="page gap-5 blue-results">
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="m-0 min-w-0 flex-1 text-3xl font-black text-ink">
           {paperName} · {sessionTitle(attempt, session.day)}
@@ -152,54 +154,23 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
         </Button>
       </header>
 
-      <div className="result-spread">
-      <Card className="result-hero overflow-hidden p-0">
+      <div className="blue-summary result-hero">
+        <div className="blue-ring" style={{background:'conic-gradient(#104cef '+(pending?0:pct)+'%, #e8edf7 0)'}}>
+          <div className="hero">{total ? `${score} / ${total}` : 'To mark'}</div>
+        </div>
+        <div className="result-info">
+          <h2>{award?.title ?? 'Score so far'}</h2>
+          {award && <p>{award.tip}</p>}
+          <div className="blue-metrics">
+            {total>0&&!pending&&<b>{pct}% {total===indexes.length?'correct':'of marks'}</b>}
+            <b><Timer size={18}/>{formatDuration(timeMs)}</b>
+            {attempt.hintLevels && <b>{hints} {hints===1?'hint':'hints'} used</b>}
+          </div>
+          {attempt.mode === 'daily' && <b>{attempt.completedAt ? 'Paper total' : 'Paper so far'} · {soFar.score} / {soFar.total}</b>}
+          <p className="small muted">Paper {attempt.paperCode} · {formatDateTime(at)} · {formatSeconds(timeMs / indexes.length)} per question
+          {attempt.level !== undefined && ` · ${LEVEL_NAME[attempt.level]}`}</p>
+        </div>
         {award && <EraserScene award={award} play={justFinished} />}
-        <div className="flex w-full flex-wrap items-center gap-4 p-5">
-          {total > 0 && pending === 0 && <ScoreRing pct={pct} size={96} />}
-          <div className="flex min-w-[min(12rem,100%)] flex-1 flex-col gap-1">
-            <div className="hero text-4xl font-black text-ink">
-              {total ? `${score} / ${total}` : 'To mark'}
-            </div>
-            <CardTitle>{award?.title ?? 'Score so far'}</CardTitle>
-            {award && <p className="m-0 text-base text-ink">{award.tip}</p>}
-            <p className="m-0 text-sm text-muted">
-              {total !== indexes.length ? 'Marks, not questions · ' : ''}Paper {attempt.paperCode} · {formatDateTime(at)}
-              {attempt.level !== undefined && ` · ${LEVEL_NAME[attempt.level]}`}
-            </p>
-          </div>
-        </div>
-      </Card>
-
-      {revisit !== undefined && <Card className="result-revisit">
-        <CardTitle>One to revisit</CardTitle>
-        <p>Question {revisit + 1} · {typeInfo(attempt.questions[revisit].typeId)?.label ?? paperName}</p>
-        {reviewQuestion && !isItem(reviewQuestion) && <div className="result-example">
-          <MathText parts={reviewQuestion.parts} box={<span>□</span>} />
-          <span>Your answer: <strong>{isBlank(attempt.answers[revisit]) ? 'Blank' : formatInput(attempt.answers[revisit], reviewQuestion)}</strong></span>
-          <span>Correct answer: <strong>{formatCorrect(reviewQuestion)}</strong></span>
-        </div>}
-        <a className="btn" href={`#review-${revisit}`}>Review this question <ArrowRight aria-hidden /></a>
-      </Card>}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <div className="tile">
-          <div className="label">Time</div>
-          <div className="value">{formatDuration(timeMs)}</div>
-        </div>
-        <div className="tile">
-          <div className="label">Average per question</div>
-          <div className="value">{formatSeconds(timeMs / indexes.length)}</div>
-        </div>
-        {attempt.mode === 'daily' && (
-          <div className="tile">
-            <div className="label">{attempt.completedAt ? 'Paper total' : 'Paper so far'}</div>
-            <div className="value">
-              {soFar.score} / {soFar.total}
-            </div>
-          </div>
-        )}
       </div>
 
       {limit !== undefined &&
@@ -248,7 +219,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
         {practiceRequest && onPractise && (
           <Button size="lg" onClick={() => onPractise(practiceRequest)}>
             <RotateCcw aria-hidden />
-            Practise what went wrong
+            Practise similar questions
           </Button>
         )}
         <Button size="lg" onClick={onReport}>
@@ -257,8 +228,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
         </Button>
       </div>
 
-      <Card>
-        <CardTitle>By topic</CardTitle>
+      <details className="topic-breakdown"><summary>By topic</summary>
         <ul className="m-0 grid list-none gap-3 p-0">
           {topics.map((t) => {
             const share = t.total ? t.correct / t.total : 0;
@@ -278,10 +248,14 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
             );
           })}
         </ul>
-      </Card>
+      </details>
 
-      <section className="card">
-        <h2>Questions</h2>
+      <section className="blue-review">
+        <div className="review-tabs">
+        <h2>Review your answers</h2>
+        {revisit.length>0&&<button aria-pressed={!showAll} onClick={()=>setAll(false)}>To revisit ({revisit.length})</button>}
+        <button aria-pressed={showAll} onClick={()=>setAll(true)}>All ({indexes.length})</button>
+        </div>
         {texts.map((id) => (
           <details key={id} className="review-text">
             <summary>Read “{readingText(id)?.title ?? 'the text'}” again</summary>
@@ -301,7 +275,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
             const note = right ? null : formNote(q, given);
             const acceptable = isItem(q) && q.input.kind === 'text' && attempt.paper === 'reading' && !isBlank(given);
             return (
-              <li key={i} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
+              <li key={i} hidden={!showAll&&right&&!waiting} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
                 <span className="q-number small-num">
                   {i + 1}
                   {attempt.flagged[i] && (
@@ -310,6 +284,11 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                     </span>
                   )}
                 </span>
+                <details className="answer-drop" open={reviewIndex===i||waiting}>
+                <summary>{typeInfo(q.typeId)?.label??paperName}
+                <small>{waiting?'To mark':right?'Correct':isBlank(given)?'No answer':got+' / '+max}</small>
+                {isItem(q)&&q.input.kind==='words'&&<span className="answer-preview">{q.input.tokens.join(' ').replace(/ ([.,!?])/g,'$1')}</span>}
+                </summary>
                 <div className="review-main">
                   {isItem(q) ? (
                     <div className="review-reasoning">
@@ -402,6 +381,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                     </span>
                   </div>
                 </div>
+                </details>
               </li>
             );
           })}

@@ -34,3 +34,33 @@ test('Daily 10 can resume, protects work when starting a lesson and keeps progre
   await expect(page.getByRole('heading', { name: 'Back to the example' })).toBeVisible();
   expect((await savedData(page))?.attempts).toHaveLength(1);
 });
+
+test('lesson experiments do not create attempts and the results keep replay and review',async({page})=>{
+  await createProfile(page,'Sam');
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await page.getByRole('radio',{name:'English'}).tap();
+  await button('Topics').tap();
+  await button('Learn Prepositions').tap();
+  for(const word of ['Beside','Behind','Above']){
+    await button(word).tap();
+    await expect(page.locator('.ball-demo')).toHaveClass(new RegExp(word.toLowerCase()));
+    await expect(page.locator('.lesson-lab mark')).toHaveText(word.toLowerCase());
+  }
+  await button('4 · Quick check').tap();
+  await button('hid').tap();
+  await expect(page.locator('.quick-lab')).toContainText('Have another go');
+  await button('beneath').tap();
+  await expect(page.locator('.quick-lab')).toContainText('Exactly!');
+  await expect.poll(async()=>(await savedData(page))?.attempts.length).toBe(0);
+  await button('Practise this topic').tap();
+  await openedPaper(page);
+  await button('Give me a hint').tap();
+  await finish(page,0,10);
+  await button('Replay animation').tap();
+  await expect(page.locator('.eraser-scene.is-playing svg')).toBeVisible();
+  await expect(button('To revisit (10)')).toHaveAttribute('aria-pressed','true');
+  await page.locator('.answer-drop > summary').first().tap();
+  await expect(page.locator('.review-main').first()).toBeVisible();
+  await button('All (10)').tap();
+  await expect(page.locator('.review-item:visible')).toHaveCount(10);
+});

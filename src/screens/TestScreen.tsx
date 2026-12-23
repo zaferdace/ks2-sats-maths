@@ -394,7 +394,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
         </button>
       </header>
 
-      <nav className={`qmap ${count > 8 ? 'qmap-full' : ''} ${count > 30 ? 'qmap-scroll' : ''}`} aria-label="Questions">
+      <nav className={`qmap ${count===10?'ten-map':''} ${count > 8 ? 'qmap-full' : ''} ${count > 30 ? 'qmap-scroll' : ''}`} aria-label="Questions">
         {indexes.map((i) => {
           const state = [
             i === index ? 'current' : '',
@@ -424,7 +424,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
 
         <section className={`card question-card ${item ? 'reasoning-card' : ''}`} aria-live="polite">
           <div className="q-head">
-            <span className="q-number">{index + 1}</span>
+            <span className="q-number">Question {index + 1} of {attempt.questions.length}</span>
             {!item && question.showMethod && <span className="method-tag">Show your method: work it out on paper</span>}
             <span className="grow" />
             {item && question.source && <span className="source-tag">{question.source}</span>}

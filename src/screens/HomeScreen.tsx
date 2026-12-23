@@ -4,20 +4,16 @@ import {
   Calculator,
   CalendarDays,
   ChartColumn,
-  ChevronRight,
-  FileText,
   Flame,
   ArrowLeft,
   ListChecks,
-  Shapes,
   Target,
-  Trophy,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
-import { Stat } from '../components/ui/stat';
+
 import { cn } from '../lib/utils';
 import { PaperPicker, Progress } from './PaperPicker';
 import { levelOf, percent, scoreTone } from '../report/levels';
@@ -188,7 +184,7 @@ export function HomeScreen(props: Props) {
   const daily: StartRequest = subject === 'maths'
     ? { paper: 'reasoning', mode: 'daily' }
     : { paper: 'reading', mode: 'full', size: 1, level };
-  const art = subject === 'maths' ? 'pencil-boat' : 'book-lighthouse';
+
   const heroTitle = unfinished?.topic ?? PAPER_NAME[unfinished?.paper ?? daily.paper];
   const heroDetail = unfinished && session
     ? [session.day ? `Day ${session.day} of ${DAYS}` : sessionTitle(unfinished, null), `${session.to - session.from} questions`].join(' · ')
@@ -203,7 +199,7 @@ export function HomeScreen(props: Props) {
       <header className="studio-heading">
         {panel==="topics"&&<button className="topic-back" aria-label="Today" onClick={()=>onPanel("today")}><ArrowLeft/></button>}
         <div className="min-w-0 flex-1">
-          <h1 className="m-0 text-3xl font-black text-ink">{today ? `Hi, ${profile.name}` : panel === 'papers' ? 'Choose a paper' : 'Choose a topic'}</h1>
+          <h1 className="m-0 text-3xl font-black text-ink">{today ? `Hi, ${profile.name}` : panel === 'papers' ? 'Choose a paper' : 'Choose a topic'}{today && <span aria-hidden="true"> 👋</span>}</h1>
           {today && <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-muted">
             <CalendarDays className="size-4.5 shrink-0" aria-hidden />
             {toGo > 0
@@ -255,16 +251,14 @@ export function HomeScreen(props: Props) {
               {unfinished ? 'Continue practice' : 'Start practice'} <ArrowRight aria-hidden />
             </Button>
           </div>
-          <img src={`${import.meta.env.BASE_URL}art/${art}.webp`} alt="" />
+          <img src={import.meta.env.BASE_URL+'art/bounce.webp'} alt="" />
         </section>
-        <DailyPractice profileId={profile.id} subject={subject} attempts={attempts} records={subjectRecords} onStart={onStart} onContinue={onContinue} onOpen={onOpenResult} />
-        <div className="studio-explore">
-          <h2>Explore</h2>
-          <div>
-            <button type="button" onClick={() => onPanel('topics')}><Shapes aria-hidden /><span>Practise a topic</span><ChevronRight aria-hidden /></button>
-            <button type="button" onClick={() => onPanel('papers')}><FileText aria-hidden /><span>Try a paper</span><ChevronRight aria-hidden /></button>
-          </div>
-        </div>
+        <DailyPractice profileId={profile.id} subject={subject} attempts={attempts} records={subjectRecords} onStart={onStart} onContinue={onContinue} onOpen={onOpenResult} onPanel={onPanel}
+          stats={<div className="blue-stats">
+            <span><Flame color="#ff6717" fill="#ffc82c"/> {streak} day streak</span>
+            <span><ListChecks color="#104cef"/> {lastWeek.total} questions this week</span>
+            <span><Target color="#059552"/> {weekPct} correct this week</span>
+          </div>} />
       </>}
       {subject === 'english' && panel!=='topics' && (
         <Card className="gap-3">
@@ -332,18 +326,11 @@ export function HomeScreen(props: Props) {
       </>}
 
       {today && <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Flame} tone="bg-orange-50 text-orange-500" label="Practice streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} />
-        <Stat icon={ListChecks} tone="bg-brand-soft text-brand" label="Questions this week" value={lastWeek.total} />
-        <Stat icon={Target} tone="bg-good-soft text-good" label="Correct this week" value={weekPct} />
-        <Stat icon={Trophy} tone="bg-warn-soft text-warn" label="Papers finished" value={finished} />
-      </div>
-
       {finished > 0 && <Readiness attempts={attempts} compact />}
 
       <Card>
         <div className="flex flex-wrap items-center gap-3">
-          <CardTitle className="flex-1">Recent results</CardTitle>
+          <CardTitle className="flex-1">Recent results · {finished} papers finished</CardTitle>
           <Button onClick={props.onReport}>
             <ChartColumn aria-hidden />
             Report and heat maps

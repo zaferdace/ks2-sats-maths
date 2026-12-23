@@ -1,4 +1,4 @@
-import { ChartColumn, Sailboat, Settings, Users } from 'lucide-react';
+import { ChartColumn, BookOpen, Settings, Users } from 'lucide-react';
 import { Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { FamilyEntry } from './family/FamilyEntry';
 import { SyncBadge } from './family/SyncBadge';
@@ -202,7 +202,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     const editable = findAttempt(data, screen.attemptId)?.profileId === profile.id;
     const backToReport = () => setScreen(screen.fromParent ? { name: 'parent' } : { name: 'report' });
     body = attempt ? (
-      <ResultScreen
+      <ResultScreen key={attempt.id+screen.at}
         attempt={attempt}
         at={screen.at}
         justFinished={screen.justFinished === true}
@@ -275,15 +275,27 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
 
   const onStartScreen = (!profile && screen.name !== 'phone') || screen.name === 'home' || screen.name === 'profiles';
 
+  const tab = screen.name === 'home' ? screen.panel ?? 'today'
+    : screen.name === 'topic' || screen.name === 'maths-topic' ? 'topics'
+    : screen.name === 'result' && !screen.fromParent ? 'results' : null;
+  const blue = profile && (tab || screen.name === 'test');
   return (
-    <div className="app">
+    <div className={blue ? 'app blue-studio' : 'app'}>
       {screen.name !== 'test' && <header className="studio-mast">
-        <span className="studio-wordmark"><Sailboat aria-hidden /> SATs Studio</span>
+        <span className="studio-wordmark"><BookOpen aria-hidden /> SATs Studio</span>
+        {profile && tab && <nav className="blue-tabs" aria-label="Main">
+          {(['today','topics','papers','results'] as const).map(id=><button key={id} type="button"
+            aria-current={tab===id?'page':undefined}
+            aria-label={id==='today'?'Home page':undefined}
+            onClick={()=>setScreen(id==='results'?{name:'report'}:{name:'home',panel:id})}>
+            {{today:'Home',topics:'Topics',papers:'Papers',results:'Results'}[id]}
+          </button>)}
+        </nav>}
         {sharing.syncState && profile && (screen.name === 'home' || screen.name === 'result') &&
           <SyncBadge state={sharing.syncState} retry={sharing.retry} />}
         {screen.name !== 'phone' && <button className="family-entry" type="button" onClick={openPhone}><Users aria-hidden />Family Hub</button>}
         {profile && screen.name !== 'profiles' && screen.name !== 'phone' && <nav aria-label="Studio">
-          {screen.name !== 'report' && screen.name !== 'parent' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}
+          {!tab && screen.name !== 'report' && screen.name !== 'parent' && <button type="button" onClick={() => setScreen({ name: 'report' })}><ChartColumn aria-hidden /> My progress</button>}
           {screen.name !== 'settings' && <button type="button" aria-label="Settings" title="Settings" onClick={() => setScreen({ name: 'settings' })}><Settings aria-hidden /></button>}
           <button className="studio-avatar" type="button" aria-label="Switch" title="Switch profile" onClick={() => {
             update((d) => selectProfile(d, null));

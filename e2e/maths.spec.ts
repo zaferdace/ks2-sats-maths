@@ -185,7 +185,11 @@ test('reasoning topics: a topic explains itself, then its practice asks only abo
   await page.getByLabel('More categories').selectOption('measure-shape');
   await page.getByRole('button', { name: 'Learn Angles', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Angles', exact: true })).toBeVisible();
+  await page.getByLabel('Angle in degrees').fill('90');
+  await expect(page.locator('.lesson-lab')).toContainText('a right angle');
+  await page.getByRole('button',{name:/3 · Watch out/}).tap();
   await expect(page.getByRole('heading', { name: 'In the test' })).toBeVisible();
+  await page.getByRole('button',{name:/2 · Examples/}).tap();
   const steps = page.locator('.lesson-working').first();
   await expect(steps.getByRole('listitem')).toHaveCount(0);
   await steps.getByRole('button', { name: 'Show the first step' }).tap();
@@ -264,6 +268,7 @@ test('a grown-up can give and undo one written method mark after the paper', asy
   await tapNumber(page, paper.questions[index].answer === '1/1' ? '2' : '1');
   await finish(page, 1, paper.questions.length);
   const row = page.locator('#review-' + index);
+  await row.locator('.answer-drop > summary').tap();
   await row.getByText('Grown-up review · written method').tap();
   await row.getByRole('button', { name: /I checked the working/ }).tap();
   await expect(row).toContainText('1/2 marks');

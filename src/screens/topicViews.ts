@@ -11,6 +11,7 @@ import { mathsPractice, topicPractice } from './practiceRequests';
 
 /** What the topic screen shows, for a grammar topic or a reasoning topic. */
 export interface TopicView {
+  id: string;
   subject: 'english' | 'maths';
   title: string;
   blurb: string;
@@ -33,6 +34,7 @@ export function grammarTopicView(id: GrammarTopicId, level: LevelChoice): TopicV
   if (!topic) return null;
   const items = GPS_ITEMS.filter((it) => it.topic === topic.id);
   return {
+    id,
     subject: 'english',
     title: topic.title,
     blurb: topic.blurb,
@@ -52,6 +54,7 @@ export function mathsTopicView(id: string): TopicView | null {
   const topic = mathsTopic(id);
   if (!topic) return null;
   return {
+    id,
     subject: 'maths',
     title: topic.title,
     blurb: topic.blurb,
