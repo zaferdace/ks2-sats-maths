@@ -173,8 +173,10 @@ function itemCorrect(q: ItemQuestion, a: AnswerInput): boolean {
           return typed === expected || (['co-operate', 'co-ordinate'].includes(expected) && typed === expected.replace('-', ''));
         });
       }
-      const typed = loose(a.text ?? '');
-      return typed !== '' && acceptedTexts(q).some((t) => loose(t) === typed);
+      // A missing grammar word must fit the gap exactly. Reading phrases allow an optional article.
+      const normalise = q.typeId.startsWith('g-') ? normText : loose;
+      const typed = normalise(a.text ?? '');
+      return typed !== '' && acceptedTexts(q).some((t) => normalise(t) === typed);
     }
     case 'tf': {
       const expected = q.answer.split(',').map((v) => v === '1');

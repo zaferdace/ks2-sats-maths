@@ -32,12 +32,18 @@ describe('typed English answers', () => {
   });
 
   it('ignore a leading article on a phrase', () => {
-    const tape = item({ kind: 'text' }, 'a roll of blue tape|tape');
+    const tape = { ...item({ kind: 'text' }, 'a roll of blue tape|tape'), typeId: 'rd-2b' };
     expect(markFor(tape, { ...emptyAnswer(), text: 'roll of blue tape' })).toBe(1);
     expect(markFor(tape, { ...emptyAnswer(), text: 'the tape' })).toBe(1);
     const the = item({ kind: 'text' }, 'the');
     expect(markFor(the, { ...emptyAnswer(), text: 'the' })).toBe(1);
     expect(markFor(the, { ...emptyAnswer(), text: 'a' })).toBe(0);
+  });
+
+  it('requires the actual grammar completion without an extra article', () => {
+    const modal = { ...item({ kind: 'text' }, 'might|may|could'), typeId: 'g-modals' };
+    expect(markFor(modal, { ...emptyAnswer(), text: 'the might' })).toBe(0);
+    expect(markFor(modal, { ...emptyAnswer(), text: 'Might.' })).toBe(1);
   });
 
   it('come from the letter keyboard', () => {

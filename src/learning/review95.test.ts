@@ -194,3 +194,12 @@ it('keeps clock direction, rounding and decimal operations independent of explan
       }
   expect(seen.size).toBe(4);
 });
+it('anchors modal clues to the actual actions and identifies both helpers', () => {
+  for (const item of GPS_ITEMS) {
+    const q = fromGpsItem(item);
+    if (q.typeId !== 'g-modals' || q.input.kind !== 'words') continue;
+    const actions = [...hintsFor(q)[1].matchAll(/“(\w+)”/g)].map((m) => m[1]);
+    expect(actions.length).toBe(q.input.pick);
+    for (const action of actions) expect(q.input.tokens).toContain(action);
+  }
+});

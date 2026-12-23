@@ -3,6 +3,54 @@ import type { Steps } from './calculation';
 
 export function englishFocus(q: ItemQuestion, text: string): Steps | undefined {
   const i = q.input;
+  if (q.sourceId === 'gi-determiners-034')
+    return [
+      'Read “I opened ___ door”. You need three possible ways to introduce one door.',
+      'Try identifying a particular door, then showing who it belongs to. The owner need not be the speaker.',
+      'Check each article against the first sound of “door”. Can it come before a consonant sound?',
+    ];
+  if (q.typeId === 'g-modals') {
+    if (i.kind === 'words') {
+      const sentence = i.tokens.join(' ').replace(/ ([.,?!])/g, '$1');
+      const actions = Array.from(
+        sentence.matchAll(
+          /\b(?:can|could|may|might|must|shall|should|will|would) (?:not |still |also |never |always )*([a-z]+)\b/gi,
+        ),
+        (m) => '“' + m[1] + '”',
+      );
+      if (actions.length === i.pick)
+        return [
+          'Read “' + sentence + '” Which actions or states are being discussed?',
+          'Start at ' +
+            actions.join(' and ') +
+            '. Look back for a helper that changes possibility, ability or duty.',
+          'Try replacing each helper with another modal. The main verb stays in its base form.' +
+            (/\b(not|still)\b/.test(sentence)
+              ? ' Skip “not” and “still” when looking for helpers.'
+              : ' Select only the helper words.'),
+        ];
+    }
+    const gap = text.match(/___ (\w+)/);
+    if (gap && /rhetorical/.test(text) && text.includes('ignore this situation'))
+      return [
+        'Read “___ we ignore this situation any longer?” aloud as a challenge.',
+        'Turn it into a statement starting “We ___ ignore”. Which helpers can go before the base form?',
+        'Move each helper in front of “we” again. Keep the ones that make a question without changing “ignore”.',
+      ];
+    if (gap && !/rhetorical/.test(text) && /rule|certain|possible|possibility|requirement/.test(text)) {
+      const meaning =
+        /certain|certainty/.test(text) && !/possible/.test(text)
+          ? 'a definite prediction'
+          : /possible|possibility/.test(text)
+            ? 'an outcome that is possible but not guaranteed'
+            : 'a rule or requirement';
+      return [
+        'Read “' + text.split('\n').at(-1) + '” What does the speaker want to convey?',
+        'Keep “' + gap[1] + '” unchanged. Find a helper that signals ' + meaning + '.',
+        'Read it aloud. Would the meaning change if the speaker sounded less sure or the action became optional? Check against the instruction.',
+      ];
+    }
+  }
   if (i.kind === 'text' && (i.before || i.after)) {
     const line = [i.before, '___', i.after].filter(Boolean).join(' ');
     const prompts: Record<string, [string, string]> = {

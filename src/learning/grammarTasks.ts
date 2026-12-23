@@ -77,7 +77,7 @@ const probes: Record<string, string> = {
   'g-voice': 'Identify who acts. Does the subject perform the action or receive it?',
   'g-active-passive': 'Keep the time and meaning fixed while moving the focus between the doer and receiver.',
   'g-find-word': 'Read the words beside the target. Replace it with another word doing the same job.',
-  nouns: 'Can the word name a person, place, object or idea after “the” or “a”?',
+  nouns: 'Test common nouns after “the” or “a”. People and places can also have names that stand alone.',
   verbs: 'Move the action from today to yesterday. Which word needs to change?',
   adjectives: 'Find the noun. Which word describes it and can be replaced by “unusual”?',
 };

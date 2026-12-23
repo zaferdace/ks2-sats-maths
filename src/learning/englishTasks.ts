@@ -110,7 +110,9 @@ const memory: Record<string, string> = {
 };
 export function spellingStep(word: string, note: string, type: string) {
   const w = word.toLowerCase();
-  const pairs = [...w.matchAll(/([bcdfghjklmnpqrstvwxyz])\1/g)].map((m) => 'double ' + m[1] + ' in slots ' + (m.index + 1) + ' and ' + (m.index + 2));
+  const pairs = [...w.matchAll(/([bcdfghjklmnpqrstvwxyz])\1/g)].map(
+    (m) => 'double ' + m[1] + ' in slots ' + (m.index + 1) + ' and ' + (m.index + 2),
+  );
   if (w === 'occurred')
     return 'Keep the double c in the root. The stress falls on the last syllable, so write double r before adding -ed.';
   if (pairs.length && type !== 's-homophones')
@@ -191,7 +193,9 @@ export function spellingStep(word: string, note: string, type: string) {
   )?.[1];
   if (suffix && w.length > suffix.length + 1)
     return (
-      'Find the letter “' + w[w.length-suffix.length-1] + '” just before the ending. The last ' +
+      'Find the letter “' +
+      w[w.length - suffix.length - 1] +
+      '” just before the ending. The last ' +
       suffix.length +
       ' letters form the pattern “-' +
       suffix +

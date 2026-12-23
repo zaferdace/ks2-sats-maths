@@ -791,10 +791,8 @@ export function hintsFor(q: ItemQuestion): Trio {
   const outside = (i: number) =>
     ![entry?.subordinateClause, entry?.relativeClause].some((span) => span && i >= span[0] && i < span[1]);
   const main = entry?.tokens.filter(([, t], i) => outside(i) && t !== 'punct');
-  const verb = main
-    ?.filter(([, t]) => t === 'verb' || t === 'aux')
-    .map(([w]) => w)
-    .join(' ');
+  const verbs = main?.filter(([, t]) => t === 'verb' || t === 'aux').map(([w]) => w);
+  const verb = verbs?.length ? list(verbs) : '';
   const pair = options.length ? list([options[0], options.at(-1)!]) : quote(subject);
   if (skill === 'g-determiners' && options.length && sentence.includes(' '))
     return [
@@ -811,9 +809,9 @@ export function hintsFor(q: ItemQuestion): Trio {
       'Keep the main idea ' +
         quote(main.map(([w]) => w).join(' ')) +
         '. Leave out any dependent clause. When does this action happen?',
-      'Look at ' + quote(verb) + '. Which verb carries the time? A helper may be doing that job.',
+      'Look at ' + verb + '. Which verb carries the time? A helper may be doing that job.',
       'Check ' +
-        quote(verb) +
+        verb +
         ' for a form of “be” with -ing or a form of “have” with a past participle. If neither fits, try a simple tense.',
     ];
   if (tag === 'gi-past-2022-014c')
