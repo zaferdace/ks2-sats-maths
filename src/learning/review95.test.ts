@@ -332,3 +332,85 @@ it('keeps reviewed GPS clues connected after shuffling options', () => {
   }
   expect(seen.size).toBeGreaterThanOrEqual(325);
 });
+
+it('reverses each number machine from the stated output without using worked subtotals', () => {
+  const lengths = new Set();
+  for (const d of [1, 2, 3] as const)
+    for (let n = 0; n < 500; n++) {
+      const q = make('inverse', d, n);
+      const p = q.plan;
+      if (p?.kind !== 'chain') continue;
+      lengths.add(p.reverse.length);
+      const h = hintsFor({ ...q, explain: '' }).join(' ');
+      let x = amount(p.output);
+      for (const step of p.reverse) {
+        expect(h).toContain(step);
+        const by = Number(step.split(' ').at(-1));
+        if (step === 'halve') x /= 2;
+        else if (step === 'double') x *= 2;
+        else if (step.startsWith('multiply')) x *= by;
+        else if (step.startsWith('divide')) x /= by;
+        else if (step.startsWith('subtract')) x -= by;
+        else if (step.startsWith('add')) x += by;
+        else throw Error(step);
+      }
+      expect(x).toBe(values(q)[0]);
+    }
+  expect(lengths.size).toBe(3);
+});
+
+it('compares amounts, not ratios, and finds unit rates for non-whole scale factors', () => {
+  expect(auditCase('compare-signs', 3, 3)).toMatch(/38.*80.*own whole/);
+  expect(auditCase('complete-table', 3, 0)).toContain('Divide 90 by 5');
+  expect(auditCase('volume', 2, 0)).toContain('cm³');
+  expect(auditCase('perimeter-area', 2, 1)).not.toMatch(/81 cm(?!²)/);
+  for (const id of ['money', 'multistep', 'inverse'])
+    for (let n = 0; n < 250; n++) {
+      const q = make(id, 3, n);
+      expect(['story', 'chain']).toContain(q.plan?.kind);
+      expect(hintsFor({ ...q, explain: '' })).toEqual(hintsFor(q));
+      expect(hintsFor(q).join(' ')).not.toContain('a subtotal');
+    }
+});
+it('distinguishes punctuation inside list entries and gives neutral future examples', () => {
+  const clues = (id: string) => hintsFor(fromGpsItem(GPS_ITEMS.find((x) => x.id === id)!)).join(' ');
+  expect(clues('gi-colons-023')).toMatch(/city.*country/);
+  expect(clues('gi-verb-forms-041')).not.toContain('After will');
+  expect(clues('gi-verb-forms-057')).not.toContain('Compare “will play”');
+});
+
+it('keeps the second review cases stable across new distractors and units', () => {
+  for (const n of [33, 48, 84]) expect(auditCase('multistep', 3, n)).not.toMatch(/subtotal/i);
+  expect(auditCase('recipe', 1, 2)).toMatch(/12 ÷ 3.*850 ml/);
+  expect(auditCase('formula', 1, 5)).toContain('5 equal groups');
+  const cue = (n: number, d: Difficulty) =>
+    hintsFor(GENERATORS['g-find-word'](createRng('D95-' + n), d)!).join(' ');
+  expect(cue(476, 1)).toContain('directed towards');
+  expect(cue(353, 3)).toContain('“the red and yellow flags”');
+  expect(cue(2080, 1)).toContain('“me”');
+  expect(cue(147, 3)).toContain('how long');
+  const whose = GENERATORS['g-word-class'](createRng('D95-2318'), 2)!;
+  expect(hintsFor(whose)[2]).toContain('ownership');
+  if (whose.input.kind === 'choice') expect(whose.input.options).not.toContain('determiner');
+  const items = READING_TEXTS.flatMap((t) => readingQuestions(t));
+  expect(hintsFor(items.find((q) => q.sourceId === 'rt-fiction-07#q8')!)[0]).toContain('2, 4 and 8');
+  for (const q of items) expect(hintsFor(q).join(' ')).not.toContain('Write the number in words.');
+  for (const item of GPS_ITEMS) {
+    const q = fromGpsItem(item);
+    if (
+      q.input.kind === 'words' &&
+      q.body.some(
+        (b) => b.b === 'text' && /\b(?:subordinating|co-ordinating)\*{0,2} conjunction/i.test(b.text),
+      )
+    )
+      expect(hintsFor(q)[1]).toContain('equal');
+    if (
+      q.input.kind === 'choice' &&
+      q.body.some((b) => b.b === 'text' && /future progressive/i.test(b.text))
+    ) {
+      expect(hintsFor(q)).toEqual(
+        hintsFor({ ...q, input: { ...q.input, options: [...q.input.options].reverse() } }),
+      );
+    }
+  }
+});

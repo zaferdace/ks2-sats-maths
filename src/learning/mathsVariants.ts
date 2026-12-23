@@ -329,6 +329,16 @@ export function variantHints(
         'Find the mass of one book by dividing ' + b + ' by ' + a + '. The mass per book stays the same.',
         'For a book count, multiply by the mass of one book. For a given mass, divide by the mass of one book.',
       ];
+    if (q.difficulty === 3 && table.head.length === 2) {
+      const [quantity, units] = table.rows[0];
+      return [
+        'Match “' + quantity + '” in ' + table.head[0] + ' to “' + units + '” in ' + table.head[1] + '.',
+        'Find the rate for one unit of the second column. Divide ' + quantity + ' by ' + units + '.',
+        'For ' +
+          sample +
+          ', multiply the right entry by that rate to get the left entry. To go the other way, divide.',
+      ];
+    }
     if (/exactly|total|altogether/i.test(intro))
       return [
         'Every row must give the same total. Read “' + intro.split('\n')[0] + '”.',

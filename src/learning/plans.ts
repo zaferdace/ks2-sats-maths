@@ -7,6 +7,17 @@ export function plannedHints(q: ItemQuestion, text: string): Steps | undefined {
   if (!p) return;
   const labels = q.input.kind === 'number' ? q.input.boxes.map((b) => b.label) : [];
   switch (p.kind) {
+    case 'story':
+      return [p.picture, p.method, p.check];
+    case 'chain':
+      return [
+        'Start at the output, ' + p.output + '. Which operation happened last?',
+        'The last change was ' + p.lastAction + '. To undo it, ' + p.reverse[0] + '.',
+        (p.reverse.length > 1 ? 'From that new value, ' + p.reverse.slice(1).join(', then ') + '. ' : '') +
+          'Run your starting number through the original steps. Do you finish at ' +
+          p.output +
+          '?',
+      ];
     case 'duration':
       return [
         'Mark ' + p.given + ' on a time line. Is this the ' + (p.back ? 'finish' : 'start') + '?',

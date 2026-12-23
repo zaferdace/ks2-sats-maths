@@ -3,6 +3,59 @@ import type { Steps } from './calculation';
 
 export function englishFocus(q: ItemQuestion, text: string): Steps | undefined {
   const i = q.input;
+  if (i.kind === 'words' && /\b(?:subordinating|co-ordinating) conjunction/i.test(text)) {
+    const sub = /subordinating/.test(text);
+    const focus: Record<string, string> = {
+      'gi-conjunctions-013':
+        'Compare the bell ringing and the children lining up. Which detail tells us when?',
+      'gi-conjunctions-022': 'Separate the muddy path from the walk. Which link pairs two directions?',
+      'gi-past-2024-036':
+        'Compare the difficult journey and the good time the travellers made. Separate out the reason and the timing.',
+      'gi-past-2026-034':
+        'Which part tells you how long the club will be closed? Distinguish that link from the one joining the repairs.',
+      'gi-past-2026-048':
+        'Compare the footwear choices first. Then compare leaving late with almost missing the bus.',
+      'gi-past-2023-044':
+        'Inside the opening contrast, find two equally important ideas about the team and other people’s expectations.',
+      'gi-past-2022-034':
+        'Decide which part explains why the games are possible. The two games themselves have equal status.',
+      'gi-past-2022-038':
+        'Trace the change of plan from starting a drawing to changing your mind. Set the reason aside.',
+      'gi-past-2019-050':
+        'Compare the two ways to send ideas. Separate those options from the condition for entering.',
+    };
+    const clue = focus[q.sourceId ?? ''];
+    if (clue)
+      return [
+        clue,
+        'Cover the linking word. Does it join equal words or ideas, or introduce a clause that depends on a main clause?',
+        sub
+          ? 'Read each linked clause with its opening word. Select the link that makes a clause unable to stand alone.'
+          : 'Choose ' +
+            (i.pick === 2 ? 'both links' : 'the link') +
+            ' joining equal partners. Leave out any word introducing a dependent clause.',
+      ];
+  }
+  if (i.kind === 'words' && /in the simple (past|present)/i.test(text)) {
+    const past = /simple past/.test(text);
+    return [
+      'Read “' + i.tokens.join(' ').replace(/ ([.,!?])/g, '$1') + '” Look for actions or states.',
+      'Say each part once for yesterday and once for today. Which words have to change? A verb can show its own time.',
+      'Keep ' +
+        (i.pick === 2 ? 'both verbs' : 'the verb') +
+        ' in the ' +
+        (past
+          ? 'past. Check irregular forms as well as -ed endings.'
+          : 'present. Remember a verb can describe a state or a habit.'),
+    ];
+  }
+
+  if (q.sourceId === 'gi-colons-023')
+    return [
+      'Trace the trip through Cardiff, Glasgow and Belfast. Make a pair for each city and its country.',
+      'The commas already have a job inside each pair. Which stronger mark separates the pairs?',
+      'Read the list as three groups. Put a boundary between groups, keeping each city together with its country.',
+    ];
   if (q.sourceId === 'gi-past-2024-040')
     return [
       'Compare “his little brother” with “the park”. Which noun does each underlined word go with?',
@@ -161,6 +214,24 @@ export function englishFocus(q: ItemQuestion, text: string): Steps | undefined {
       'Replace the subject with a matching pronoun. Read the short question aloud with the helper first.',
     ];
   }
+  if (i.kind === 'words' && /about the future/i.test(text)) {
+    const sentence = i.tokens.join(' ').replace(/ ([.!?,])/g, '$1');
+    const actions = i.tokens.flatMap((t, j) =>
+      /^(will|shall)$/i.test(t) && i.tokens[j + 1] ? [i.tokens[j + 1]] : [],
+    );
+    if (actions.length)
+      return [
+        'Read “' + sentence + '” Which part is a plan or prediction?',
+        i.pick === 2 && actions.length === 1
+          ? 'Find the action and the helper that puts it after now. Leave out the words that name a day.'
+          : 'Find the action ' +
+            actions.map((a) => '“' + a + '”').join(' and ') +
+            '. Try saying it as a habit instead.',
+        i.pick === 2 && actions.length === 1
+          ? 'Tap the whole two-word verb group. Check that the subject and the time phrase are outside it.'
+          : 'Tap only the helper before each future action. Leave the action itself unselected.',
+      ];
+  }
   if (/future (progressive|continuous)/i.test(text)) {
     if (/which pair|which words tell/i.test(text))
       return [
@@ -170,17 +241,45 @@ export function englishFocus(q: ItemQuestion, text: string): Steps | undefined {
         'Look for a future helper and the unchanged form of the verb that links it to an -ing action.',
         'Check both jobs. A time phrase or the -ing action alone cannot show both the tense and the progressive form.',
       ];
+    const timelines: Record<string, string> = {
+      '057':
+        'Picture Sam halfway through a football match tomorrow. Which sentence shows the game in progress?',
+      '062': 'Picture Grandma midway through making the scarf. Which version puts that moment ahead of us?',
+      '066':
+        'Imagine arriving at the house. Which version shows the baby already in the middle of an action then?',
+      '068':
+        'When the message is read, is the journey still happening or already over? Compare the two timelines.',
+      '073':
+        'Make two checks for each scene in the garden or with the dog. Is it still to come, and will it be in progress? Keep two.',
+      '077':
+        'Picture Jamal halfway round the course. A plan to race and a race in progress use different verb groups.',
+      '079':
+        'Imagine looking in on the scientists partway through their research. Is the work ongoing or already finished?',
+      '084':
+        'You need the exception. Check each activity separately, even though the time words all point forward.',
+      '085':
+        'Check what the fans and players do. Keep two scenes that would still be unfolding at a future moment.',
+      '154':
+        'Ignore the places mentioned. Can you move each scene to tomorrow without changing the verb group?',
+      '166':
+        'Compare the school events. Do not rely on “today” alone. Which verb group puts an ongoing event ahead of now?',
+      '175':
+        'Make a timeline for the journey to collect someone. Which verb group shows an action underway at a later time?',
+    };
     const example =
       i.kind === 'words'
         ? i.tokens.join(' ').replace(/ ([.?!])/g, '$1')
         : i.kind === 'tf'
           ? i.statements[0]
-          : i.kind === 'choice' && !text.includes('\n')
-            ? i.options[0]
-            : scene;
+          : scene;
     return [
-      'Imagine pausing a film at a future moment. What action is under way in “' + example + '”?',
-      'Build three parts. Use a future helper, then be, then the action ending in -ing. Compare “will play” with “will be playing”.',
+      i.kind === 'choice' && !text.includes('\n')
+        ? (timelines[q.sourceId?.slice(-3) ?? ''] ??
+          'Imagine pausing a film tomorrow. Test each choice. Is its action still happening at that future moment?')
+        : 'Imagine pausing a film at a future moment. Could you see the action still happening then in “' +
+          example +
+          '”?',
+      'Build three parts. Use a future helper, then be, then the action ending in -ing. Compare “will paint” with “will be painting”.',
       i.kind === 'text'
         ? 'Put the three parts back in the gap. ' +
           (/to travel\b/i.test(text)

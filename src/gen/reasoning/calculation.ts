@@ -371,21 +371,31 @@ const CAFE: [string, string, number, number][] = [
 ];
 
 /** Three or more steps with money, or working back to a price. */
+// Keep the role of each quantity even if a given number equals a subtotal.
+function guided(picture: string, method: string, check: string, item: ReasoningDraft): ReasoningDraft {
+  return { ...item, plan: { kind: 'story', picture, method, check } };
+}
+
 const MONEY_THREE: Story[] = [
   (rng) => {
     const { venue, adult, child } = tickets(rng);
     const na = rng.int(2, 3);
     const nc = rng.int(2, 4);
-    return paid(
-      [
-        text(`Tickets for ${venue.place} cost:`),
-        { b: 'table', head: ['Ticket', 'Price'], rows: [['Adult', money(adult)], ['Child', money(child)]] },
-        text(`How much do **${na} adult** and **${nc} child** tickets cost altogether?`),
-      ],
-      na * adult + nc * child,
-      `Adults: ${na} × ${gbp(adult)} = ${gbp(na * adult)}.`,
-      `Children: ${nc} × ${gbp(child)} = ${gbp(nc * child)}.`,
-      `Altogether: ${gbp(na * adult)} + ${gbp(nc * child)} = **${gbp(na * adult + nc * child)}**.`,
+    return guided(
+      `Make a row for each ticket type at ${venue.place}.`,
+      `Work out ${na} × ${gbp(adult)} for adults and ${nc} × ${gbp(child)} for children.`,
+      `Add the two costs. Check you included every ticket exactly once.`,
+      paid(
+        [
+          text(`Tickets for ${venue.place} cost:`),
+          { b: 'table', head: ['Ticket', 'Price'], rows: [['Adult', money(adult)], ['Child', money(child)]] },
+          text(`How much do **${na} adult** and **${nc} child** tickets cost altogether?`),
+        ],
+        na * adult + nc * child,
+        `Adults: ${na} × ${gbp(adult)} = ${gbp(na * adult)}.`,
+        `Children: ${nc} × ${gbp(child)} = ${gbp(nc * child)}.`,
+        `Altogether: ${gbp(na * adult)} + ${gbp(nc * child)} = **${gbp(na * adult + nc * child)}**.`,
+      ),
     );
   },
   (rng) => {
@@ -393,16 +403,21 @@ const MONEY_THREE: Story[] = [
     const saving = rng.int(2, 12) * 50;
     const separate = 2 * adult + 2 * child;
     const family = separate - saving;
-    return paid(
-      [
-        text(`Tickets for ${venue.place} cost:`),
-        { b: 'table', head: ['Ticket', 'Price'], rows: [['Adult', money(adult)], ['Child', money(child)], ['Family (2 adults and 2 children)', money(family)]] },
-        text('How much cheaper is a family ticket than buying **2 adult** tickets and **2 child** tickets?'),
-      ],
-      saving,
-      `Bought one by one: 2 × ${gbp(adult)} = ${gbp(2 * adult)} for the adults and 2 × ${gbp(child)} = ${gbp(2 * child)} for the children.`,
-      `Altogether: ${gbp(2 * adult)} + ${gbp(2 * child)} = ${gbp(separate)}.`,
-      `The family ticket saves ${gbp(separate)} − ${gbp(family)} = **${gbp(saving)}**.`,
+    return guided(
+      `Compare buying the same family two different ways.`,
+      `Double ${gbp(adult)} and double ${gbp(child)}. Add those separate costs.`,
+      `Take the family price of ${gbp(family)} away from the separate total to find the saving.`,
+      paid(
+        [
+          text(`Tickets for ${venue.place} cost:`),
+          { b: 'table', head: ['Ticket', 'Price'], rows: [['Adult', money(adult)], ['Child', money(child)], ['Family (2 adults and 2 children)', money(family)]] },
+          text('How much cheaper is a family ticket than buying **2 adult** tickets and **2 child** tickets?'),
+        ],
+        saving,
+        `Bought one by one: 2 × ${gbp(adult)} = ${gbp(2 * adult)} for the adults and 2 × ${gbp(child)} = ${gbp(2 * child)} for the children.`,
+        `Altogether: ${gbp(2 * adult)} + ${gbp(2 * child)} = ${gbp(separate)}.`,
+        `The family ticket saves ${gbp(separate)} − ${gbp(family)} = **${gbp(saving)}**.`,
+      ),
     );
   },
   (rng) => {
@@ -413,17 +428,22 @@ const MONEY_THREE: Story[] = [
     const total = x * a.cost + y * b.cost;
     const note = [1000, 2000].find((n) => n > total);
     if (!note) return undefined;
-    return paid(
-      [
-        text('Here are some of the prices in a café.'),
-        { b: 'table', head: ['Item', 'Price'], rows: rng.shuffle(menu).map((m) => [m.label, money(m.cost)]) },
-        text(`${name} buys **${x}** ${a.many} and **${y}** ${b.many} and pays with a **£${note / 100} note**.\nHow much change does ${name} get?`),
-      ],
-      note - total,
-      `${x} ${a.many}: ${x} × ${gbp(a.cost)} = ${gbp(x * a.cost)}.`,
-      `${y} ${b.many}: ${y} × ${gbp(b.cost)} = ${gbp(y * b.cost)}.`,
-      `Total: ${gbp(x * a.cost)} + ${gbp(y * b.cost)} = ${gbp(total)}.`,
-      `Change: ${gbp(note)} − ${gbp(total)} = **${gbp(note - total)}**.`,
+    return guided(
+      `Mark the rows for ${a.many} and ${b.many}. Ignore the unused prices.`,
+      `Work out ${x} × ${gbp(a.cost)} and ${y} × ${gbp(b.cost)}. Add the two bills.`,
+      `Subtract the bill from the £${note/100} note. Add your change back as a check.`,
+      paid(
+        [
+          text('Here are some of the prices in a café.'),
+          { b: 'table', head: ['Item', 'Price'], rows: rng.shuffle(menu).map((m) => [m.label, money(m.cost)]) },
+          text(`${name} buys **${x}** ${a.many} and **${y}** ${b.many} and pays with a **£${note / 100} note**.\nHow much change does ${name} get?`),
+        ],
+        note - total,
+        `${x} ${a.many}: ${x} × ${gbp(a.cost)} = ${gbp(x * a.cost)}.`,
+        `${y} ${b.many}: ${y} × ${gbp(b.cost)} = ${gbp(y * b.cost)}.`,
+        `Total: ${gbp(x * a.cost)} + ${gbp(y * b.cost)} = ${gbp(total)}.`,
+        `Change: ${gbp(note)} − ${gbp(total)} = **${gbp(note - total)}**.`,
+      ),
     );
   },
   (rng) => {
@@ -437,12 +457,17 @@ const MONEY_THREE: Story[] = [
     const firstHour = rng.int(lo / 50, hi / 50) * 50;
     const extra = rng.int(elo / 25, ehi / 25) * 25;
     const hours = rng.int(3, 5);
-    return paid(
-      `It costs **${money(firstHour)}** to hire a ${thing} for the first hour and **${money(extra)}** for each extra hour.\n${name} hires a ${thing} for **${hours}** hours. How much does ${name} pay?`,
-      firstHour + (hours - 1) * extra,
-      `After the first hour there are ${hours} − 1 = ${hours - 1} extra hours.`,
-      `Extra hours: ${hours - 1} × ${gbp(extra)} = ${gbp((hours - 1) * extra)}.`,
-      `Add the first hour: ${gbp(firstHour)} + ${gbp((hours - 1) * extra)} = **${gbp(firstHour + (hours - 1) * extra)}**.`,
+    return guided(
+      `Separate the first hour from the extra hours.`,
+      `Take one from ${hours}. Multiply only those extra hours by ${gbp(extra)}.`,
+      `Add the first charge of ${gbp(firstHour)} once. Check you paid for ${hours} hours altogether.`,
+      paid(
+        `It costs **${money(firstHour)}** to hire a ${thing} for the first hour and **${money(extra)}** for each extra hour.\n${name} hires a ${thing} for **${hours}** hours. How much does ${name} pay?`,
+        firstHour + (hours - 1) * extra,
+        `After the first hour there are ${hours} − 1 = ${hours - 1} extra hours.`,
+        `Extra hours: ${hours - 1} × ${gbp(extra)} = ${gbp((hours - 1) * extra)}.`,
+        `Add the first hour: ${gbp(firstHour)} + ${gbp((hours - 1) * extra)} = **${gbp(firstHour + (hours - 1) * extra)}**.`,
+      ),
     );
   },
   (rng) => {
@@ -451,13 +476,18 @@ const MONEY_THREE: Story[] = [
     const [pa, pb] = [priceOf(rng, a), priceOf(rng, b)];
     const [x, y] = [rng.int(2, 4), rng.int(2, 3)];
     const total = x * pa + y * pb;
-    return paid(
-      `${name} buys **${x}** ${a.many} and **${y}** ${b.many} for **${money(total)}** altogether. Each ${a.one} costs **${money(pa)}**.\nHow much does one ${b.one} cost?`,
-      pb,
-      ...penceFirst(pa),
-      `The ${a.many} cost ${x} × ${gbp(pa)} = ${gbp(x * pa)}.`,
-      `That leaves ${gbp(total)} − ${gbp(x * pa)} = ${gbp(y * pb)} for the ${y} ${b.many}.`,
-      `One ${b.one}: ${gbp(y * pb)} ÷ ${y} = **${gbp(pb)}**.`,
+    return guided(
+      `Which price is known for a single item? Which is the total for everything?`,
+      `Find the cost of ${x} ${a.many} at ${gbp(pa)} each. Subtract it from ${gbp(total)}.`,
+      `That leaves the cost of ${y} ${b.many}. Divide by ${y} to get one price.`,
+      paid(
+        `${name} buys **${x}** ${a.many} and **${y}** ${b.many} for **${money(total)}** altogether. Each ${a.one} costs **${money(pa)}**.\nHow much does one ${b.one} cost?`,
+        pb,
+        ...penceFirst(pa),
+        `The ${a.many} cost ${x} × ${gbp(pa)} = ${gbp(x * pa)}.`,
+        `That leaves ${gbp(total)} − ${gbp(x * pa)} = ${gbp(y * pb)} for the ${y} ${b.many}.`,
+        `One ${b.one}: ${gbp(y * pb)} ÷ ${y} = **${gbp(pb)}**.`,
+      ),
     );
   },
   (rng) => {
@@ -471,12 +501,17 @@ const MONEY_THREE: Story[] = [
     const food = rng.int(6, 20);
     const cost = rng.int(15, 45);
     const each = travel + food + cost;
-    return paid(
-      `The total cost of ${trip} for **${pupils}** pupils is **£${fmt(each * pupils)}**. The cost covers travel, food and ${stayA}.\nFor one pupil, travel costs **£${travel}** and food costs **£${food}**. How much does the ${stay} cost for one pupil?`,
-      cost * 100,
-      `Cost for one pupil: £${fmt(each * pupils)} ÷ ${pupils} = £${each}.`,
-      `Travel and food for one pupil: £${travel} + £${food} = £${travel + food}.`,
-      `The ${stay}: £${each} − £${travel + food} = **£${cost}**.`,
+    return guided(
+      `Separate the cost for all ${pupils} pupils from the amounts for one pupil.`,
+      `Divide £${fmt(each*pupils)} by ${pupils}. Then combine £${travel} + £${food} for one pupil.`,
+      `Subtract the two known costs together from one pupil’s total. Check all three parts add back up.`,
+      paid(
+        `The total cost of ${trip} for **${pupils}** pupils is **£${fmt(each * pupils)}**. The cost covers travel, food and ${stayA}.\nFor one pupil, travel costs **£${travel}** and food costs **£${food}**. How much does the ${stay} cost for one pupil?`,
+        cost * 100,
+        `Cost for one pupil: £${fmt(each * pupils)} ÷ ${pupils} = £${each}.`,
+        `Travel and food for one pupil: £${travel} + £${food} = £${travel + food}.`,
+        `The ${stay}: £${each} − £${travel + food} = **£${cost}**.`,
+      ),
     );
   },
   (rng) => {
@@ -487,12 +522,17 @@ const MONEY_THREE: Story[] = [
     const note = noteFor(n * each + 20);
     if (!note) return undefined;
     const change = note - n * each;
-    return paid(
-      `${name} buys **${n}** packets of ${stuff} and pays with a **£${note / 100} note**. ${name} gets **${money(change)}** change.\nAll the packets cost the same. How much does one packet cost?`,
-      each,
-      `Money spent: ${gbp(note)} − ${gbp(change)} = ${gbp(n * each)}.`,
-      `One packet: ${gbp(n * each)} ÷ ${n} = **${gbp(each)}**.`,
-      `Check: ${n} × ${gbp(each)} = ${gbp(n * each)}, and ${gbp(n * each)} + ${gbp(change)} = ${gbp(note)}.`,
+    return guided(
+      `The note pays for ${n} packets and the change.`,
+      `Subtract ${gbp(change)} from £${note/100} to find the amount spent.`,
+      `Share that cost across ${n} packets. Multiply back and add the change to check.`,
+      paid(
+        `${name} buys **${n}** packets of ${stuff} and pays with a **£${note / 100} note**. ${name} gets **${money(change)}** change.\nAll the packets cost the same. How much does one packet cost?`,
+        each,
+        `Money spent: ${gbp(note)} − ${gbp(change)} = ${gbp(n * each)}.`,
+        `One packet: ${gbp(n * each)} ÷ ${n} = **${gbp(each)}**.`,
+        `Check: ${n} × ${gbp(each)} = ${gbp(n * each)}, and ${gbp(n * each)} + ${gbp(change)} = ${gbp(note)}.`,
+      ),
     );
   },
   (rng) => {
@@ -501,14 +541,19 @@ const MONEY_THREE: Story[] = [
     const [na, nb] = [rng.int(12, 30), rng.int(10, 24)];
     const raised = na * pa + nb * pb;
     const target = Math.ceil((raised + 100) / 1000) * 1000;
-    return paid(
-      `At a school fair, a class sells **${na}** ${a.many} at **${money(pa)}** each and **${nb}** ${b.many} at **${money(pb)}** each. The class wants to raise **${tag(target)}**.\nHow much more money does the class need?`,
-      target - raised,
-      ...penceFirst(pa, pb),
-      `${cap(a.many)}: ${na} × ${gbp(pa)} = ${gbp(na * pa)}.`,
-      `${cap(b.many)}: ${nb} × ${gbp(pb)} = ${gbp(nb * pb)}.`,
-      `Raised so far: ${gbp(na * pa)} + ${gbp(nb * pb)} = ${gbp(raised)}.`,
-      `Still needed: ${gbp(target)} − ${gbp(raised)} = **${gbp(target - raised)}**.`,
+    return guided(
+      `Keep the two sales totals separate from the target of ${tag(target)}.`,
+      `Multiply ${na} by ${gbp(pa)} and ${nb} by ${gbp(pb)}. Add both amounts raised.`,
+      `Subtract the money raised from the target. Check the gap and the sales together reach the target.`,
+      paid(
+        `At a school fair, a class sells **${na}** ${a.many} at **${money(pa)}** each and **${nb}** ${b.many} at **${money(pb)}** each. The class wants to raise **${tag(target)}**.\nHow much more money does the class need?`,
+        target - raised,
+        ...penceFirst(pa, pb),
+        `${cap(a.many)}: ${na} × ${gbp(pa)} = ${gbp(na * pa)}.`,
+        `${cap(b.many)}: ${nb} × ${gbp(pb)} = ${gbp(nb * pb)}.`,
+        `Raised so far: ${gbp(na * pa)} + ${gbp(nb * pb)} = ${gbp(raised)}.`,
+        `Still needed: ${gbp(target)} − ${gbp(raised)} = **${gbp(target - raised)}**.`,
+      ),
     );
   },
 ];
@@ -1129,25 +1174,35 @@ const STEPS_THREE: Story[] = [
   (rng) => {
     const [perBag, bagsPerBox, boxes] = [rng.pick([4, 5, 6, 8]), rng.pick([6, 8, 10, 12]), rng.int(12, 40)];
     const rolls = perBag * bagsPerBox * boxes;
-    return asked(
-      `A bakery makes **${fmt(rolls)}** bread rolls. It packs **${perBag}** rolls in a bag and **${bagsPerBox}** bags in a box.\nHow many boxes can it fill?`,
-      { suffix: 'boxes' },
-      boxes,
-      `Bags: ${fmt(rolls)} ÷ ${perBag} = ${fmt(rolls / perBag)}.`,
-      `Boxes: ${fmt(rolls / perBag)} ÷ ${bagsPerBox} = **${boxes}**.`,
-      `Check: one box holds ${perBag} × ${bagsPerBox} = ${perBag * bagsPerBox} rolls, and ${boxes} × ${perBag * bagsPerBox} = ${fmt(rolls)}.`,
+    return guided(
+      `Draw a box containing ${bagsPerBox} bags.`,
+      `Each bag has ${perBag} rolls. Multiply to find rolls in one box.`,
+      `Divide ${fmt(rolls)} by the rolls per box. Check by multiplying back.`,
+      asked(
+        `A bakery makes **${fmt(rolls)}** bread rolls. It packs **${perBag}** rolls in a bag and **${bagsPerBox}** bags in a box.\nHow many boxes can it fill?`,
+        { suffix: 'boxes' },
+        boxes,
+        `Bags: ${fmt(rolls)} ÷ ${perBag} = ${fmt(rolls / perBag)}.`,
+        `Boxes: ${fmt(rolls / perBag)} ÷ ${bagsPerBox} = **${boxes}**.`,
+        `Check: one box holds ${perBag} × ${bagsPerBox} = ${perBag * bagsPerBox} rolls, and ${boxes} × ${perBag * bagsPerBox} = ${fmt(rolls)}.`,
+      ),
     );
   },
   (rng) => {
     const [pack, carton, cartons] = [rng.pick([10, 12]), rng.pick([20, 24, 25]), rng.int(8, 30)];
     const pencils = pack * carton * cartons;
-    return asked(
-      `A factory makes **${fmt(pencils)}** pencils in an hour. The pencils are put in packs of **${pack}** and the packs are put in cartons of **${carton}**.\nHow many cartons are filled in an hour?`,
-      { suffix: 'cartons' },
-      cartons,
-      `Packs: ${fmt(pencils)} ÷ ${pack} = ${fmt(pencils / pack)}.`,
-      `Cartons: ${fmt(pencils / pack)} ÷ ${carton} = **${cartons}**.`,
-      `Check: one carton holds ${pack} × ${carton} = ${pack * carton} pencils, and ${cartons} × ${pack * carton} = ${fmt(pencils)}.`,
+    return guided(
+      `Draw one carton with ${carton} packs.`,
+      `Each pack holds ${pack} pencils. Find the capacity of a full carton.`,
+      `Divide ${fmt(pencils)} by that capacity. Check that every pencil is packed.`,
+      asked(
+        `A factory makes **${fmt(pencils)}** pencils in an hour. The pencils are put in packs of **${pack}** and the packs are put in cartons of **${carton}**.\nHow many cartons are filled in an hour?`,
+        { suffix: 'cartons' },
+        cartons,
+        `Packs: ${fmt(pencils)} ÷ ${pack} = ${fmt(pencils / pack)}.`,
+        `Cartons: ${fmt(pencils / pack)} ÷ ${carton} = **${cartons}**.`,
+        `Check: one carton holds ${pack} × ${carton} = ${pack * carton} pencils, and ${cartons} × ${pack * carton} = ${fmt(pencils)}.`,
+      ),
     );
   },
   (rng) => {
@@ -1156,52 +1211,72 @@ const STEPS_THREE: Story[] = [
     const have = rng.int(30, 60) * 10;
     const used = n * (blue + red);
     if (blue === red || used > have - 5) return undefined;
-    return asked(
-      `${name} has **${have}** beads. ${name} makes **${n}** bracelets, each with **${blue}** blue beads and **${red}** red beads.\nHow many beads are left over?`,
-      { suffix: 'beads' },
-      have - used,
-      `One bracelet uses ${blue} + ${red} = ${blue + red} beads.`,
-      `${n} bracelets use ${n} × ${blue + red} = ${used} beads.`,
-      `Left over: ${have} − ${used} = **${have - used}** beads.`,
+    return guided(
+      `Sketch one bracelet with both colours.`,
+      `Add ${blue} and ${red}. Multiply that bead count by ${n} bracelets.`,
+      `Subtract the beads used from ${have}. Add back to check.`,
+      asked(
+        `${name} has **${have}** beads. ${name} makes **${n}** bracelets, each with **${blue}** blue beads and **${red}** red beads.\nHow many beads are left over?`,
+        { suffix: 'beads' },
+        have - used,
+        `One bracelet uses ${blue} + ${red} = ${blue + red} beads.`,
+        `${n} bracelets use ${n} × ${blue + red} = ${used} beads.`,
+        `Left over: ${have} − ${used} = **${have - used}** beads.`,
+      ),
     );
   },
   (rng) => {
     const [boxes, per, daily, weeks] = [rng.int(25, 45), rng.pick([24, 36, 48]), rng.int(12, 28), rng.pick([2, 3])];
     const sold = daily * 7 * weeks;
     if (sold > boxes * per - 10) return undefined;
-    return asked(
-      `A shop has **${boxes}** boxes of cat food with **${per}** tins in each box. It sells **${daily}** tins every day for **${weeks}** weeks.\nHow many tins are left?`,
-      { suffix: 'tins' },
-      boxes * per - sold,
-      `Tins at the start: ${boxes} × ${per} = ${fmt(boxes * per)}.`,
-      `${weeks} weeks is ${weeks} × 7 = ${weeks * 7} days, so ${weeks * 7} × ${daily} = ${sold} tins are sold.`,
-      `Tins left: ${fmt(boxes * per)} − ${sold} = **${fmt(boxes * per - sold)}**.`,
+    return guided(
+      `Separate the stock at the start from the tins sold.`,
+      `Find ${boxes} × ${per} tins. Convert ${weeks} weeks to days, then multiply the days by ${daily}.`,
+      `Take total sales from the starting stock. Check that the sales cover every day.`,
+      asked(
+        `A shop has **${boxes}** boxes of cat food with **${per}** tins in each box. It sells **${daily}** tins every day for **${weeks}** weeks.\nHow many tins are left?`,
+        { suffix: 'tins' },
+        boxes * per - sold,
+        `Tins at the start: ${boxes} × ${per} = ${fmt(boxes * per)}.`,
+        `${weeks} weeks is ${weeks} × 7 = ${weeks * 7} days, so ${weeks * 7} × ${daily} = ${sold} tins are sold.`,
+        `Tins left: ${fmt(boxes * per)} − ${sold} = **${fmt(boxes * per - sold)}**.`,
+      ),
     );
   },
   (rng) => {
     const [a, b] = twoNames(rng);
     const [x, k, albums] = [rng.int(24, 72), rng.pick([2, 3, 4]), rng.pick([4, 6, 8])];
     if ((x * (k + 1)) % albums !== 0) return undefined;
-    return asked(
-      `${a} has **${x}** stickers. ${b} has **${k}** times as many stickers as ${a}. They put all their stickers together and share them equally between **${albums}** albums.\nHow many stickers go in each album?`,
-      { suffix: 'stickers' },
-      (x * (k + 1)) / albums,
-      `${b} has ${k} × ${x} = ${k * x} stickers.`,
-      `Together: ${x} + ${k * x} = ${x * (k + 1)} stickers.`,
-      `Each album: ${x * (k + 1)} ÷ ${albums} = **${(x * (k + 1)) / albums}** stickers.`,
+    return guided(
+      `Draw one bar for ${a} and ${k} matching bars for ${b}.`,
+      `Find ${b}’s share using ${k} × ${x}. Add ${a}’s ${x} stickers as well.`,
+      `Divide the combined total by ${albums}. Check that all albums have equal shares.`,
+      asked(
+        `${a} has **${x}** stickers. ${b} has **${k}** times as many stickers as ${a}. They put all their stickers together and share them equally between **${albums}** albums.\nHow many stickers go in each album?`,
+        { suffix: 'stickers' },
+        (x * (k + 1)) / albums,
+        `${b} has ${k} × ${x} = ${k * x} stickers.`,
+        `Together: ${x} + ${k * x} = ${x * (k + 1)} stickers.`,
+        `Each album: ${x * (k + 1)} ÷ ${albums} = **${(x * (k + 1)) / albums}** stickers.`,
+      ),
     );
   },
   (rng) => {
     const [rows, per, front] = [rng.int(18, 30), rng.int(16, 28), rng.int(2, 5)];
     const others = (rows - front) * per;
     const sold = rng.int(Math.floor(others * 0.5), others - 6);
-    return asked(
-      `A hall has **${rows}** rows of **${per}** seats. The front **${front}** rows are kept for the choir. **${sold}** tickets are sold for the other seats.\nHow many of the other seats are still empty?`,
-      { suffix: 'seats' },
-      others - sold,
-      `Rows for the audience: ${rows} − ${front} = ${rows - front}.`,
-      `Seats in those rows: ${rows - front} × ${per} = ${others}.`,
-      `Still empty: ${others} − ${sold} = **${others - sold}** seats.`,
+    return guided(
+      `Separate the choir rows from the audience rows.`,
+      `Take ${front} away from ${rows}. Multiply the remaining rows by ${per} seats each.`,
+      `Subtract the ${sold} sold seats from audience capacity only.`,
+      asked(
+        `A hall has **${rows}** rows of **${per}** seats. The front **${front}** rows are kept for the choir. **${sold}** tickets are sold for the other seats.\nHow many of the other seats are still empty?`,
+        { suffix: 'seats' },
+        others - sold,
+        `Rows for the audience: ${rows} − ${front} = ${rows - front}.`,
+        `Seats in those rows: ${rows - front} × ${per} = ${others}.`,
+        `Still empty: ${others} − ${sold} = **${others - sold}** seats.`,
+      ),
     );
   },
   (rng) => {
@@ -1210,25 +1285,35 @@ const STEPS_THREE: Story[] = [
     const total = laps * 400 * days;
     const target = Math.ceil(total / 5000) * 5000;
     if (target === total) return undefined;
-    return asked(
-      `${name} runs **${laps}** laps of a **400 m** track on each of **${days}** days. ${name}'s target is to run **${fmt(target)} m** altogether.\nHow many more metres does ${name} need to run?`,
-      { suffix: 'm' },
-      target - total,
-      `Each day: ${laps} × 400 = ${fmt(laps * 400)} m.`,
-      `In ${days} days: ${fmt(laps * 400)} × ${days} = ${fmt(total)} m.`,
-      `Still to run: ${fmt(target)} − ${fmt(total)} = **${fmt(target - total)}** m.`,
+    return guided(
+      `Sketch one day with ${laps} laps.`,
+      `Multiply ${laps} by 400 metres. Repeat that distance for ${days} days.`,
+      `Subtract the distance already run from ${fmt(target)} m. Check your units.`,
+      asked(
+        `${name} runs **${laps}** laps of a **400 m** track on each of **${days}** days. ${name}'s target is to run **${fmt(target)} m** altogether.\nHow many more metres does ${name} need to run?`,
+        { suffix: 'm' },
+        target - total,
+        `Each day: ${laps} × 400 = ${fmt(laps * 400)} m.`,
+        `In ${days} days: ${fmt(laps * 400)} × ${days} = ${fmt(total)} m.`,
+        `Still to run: ${fmt(target)} − ${fmt(total)} = **${fmt(target - total)}** m.`,
+      ),
     );
   },
   (rng) => {
     const [boxes, per, bathroom] = [rng.int(12, 24), rng.pick([20, 25, 30]), rng.int(45, 95)];
     if (3 * bathroom > boxes * per - 5) return undefined;
-    return asked(
-      `A builder buys **${boxes}** boxes of tiles with **${per}** tiles in each box. The builder uses **${bathroom}** tiles in a bathroom and twice as many in a kitchen.\nHow many tiles are left?`,
-      { suffix: 'tiles' },
-      boxes * per - 3 * bathroom,
-      `Tiles bought: ${boxes} × ${per} = ${boxes * per}.`,
-      `Kitchen: 2 × ${bathroom} = ${2 * bathroom} tiles, so ${bathroom} + ${2 * bathroom} = ${3 * bathroom} tiles are used.`,
-      `Tiles left: ${boxes * per} − ${3 * bathroom} = **${boxes * per - 3 * bathroom}**.`,
+    return guided(
+      `Sketch the tiles bought and two piles for the rooms.`,
+      `Find ${boxes} × ${per} tiles. For the kitchen use 2 × ${bathroom}. Combine both rooms using ${bathroom} + the kitchen count.`,
+      `Subtract the combined amount used from the number bought. Remember the bathroom as well as the kitchen.`,
+      asked(
+        `A builder buys **${boxes}** boxes of tiles with **${per}** tiles in each box. The builder uses **${bathroom}** tiles in a bathroom and twice as many in a kitchen.\nHow many tiles are left?`,
+        { suffix: 'tiles' },
+        boxes * per - 3 * bathroom,
+        `Tiles bought: ${boxes} × ${per} = ${boxes * per}.`,
+        `Kitchen: 2 × ${bathroom} = ${2 * bathroom} tiles, so ${bathroom} + ${2 * bathroom} = ${3 * bathroom} tiles are used.`,
+        `Tiles left: ${boxes * per} − ${3 * bathroom} = **${boxes * per - 3 * bathroom}**.`,
+      ),
     );
   },
 ];
@@ -1359,7 +1444,10 @@ function numberStories(chains: Chain[]): Story[] {
         chain.moves.length === 1
           ? `${name} thinks of a number and ${sentence(chain.moves)}. The answer is **${fmt(out)}**.\nWhat number did ${name} think of?`
           : `${name} thinks of a number. ${name} ${sentence(chain.moves)}. The answer is **${fmt(out)}**.\nWhat number did ${name} think of?`;
-      return asked(question, {}, chain.start, ...backwards(chain.start, chain.moves));
+      return {
+        ...asked(question, {}, chain.start, ...backwards(chain.start, chain.moves)),
+        plan: { kind: 'chain' as const, output: fmt(out), reverse: [...chain.moves].reverse().map(undo), lastAction: doing(chain.moves.at(-1)!) },
+      };
     },
     (rng) => {
       const chain = rng.pick(chains)(rng);
@@ -1369,7 +1457,10 @@ function numberStories(chains: Chain[]): Story[] {
         chain.moves.length === 1
           ? `A number machine ${sentence(chain.moves, 'every number')}. The number **${fmt(out)}** comes out.\nWhat number went in?`
           : `A number goes into a number machine. The machine ${sentence(chain.moves, 'the number')}. The number **${fmt(out)}** comes out.\nWhat number went in?`;
-      return asked(question, {}, chain.start, ...backwards(chain.start, chain.moves));
+      return {
+        ...asked(question, {}, chain.start, ...backwards(chain.start, chain.moves)),
+        plan: { kind: 'chain' as const, output: fmt(out), reverse: [...chain.moves].reverse().map(undo), lastAction: doing(chain.moves.at(-1)!) },
+      };
     },
   ];
 }
@@ -1574,14 +1665,19 @@ const INVERSE_THREE: Story[] = [
     const name = someone(rng);
     const thing = rng.pick(['jacket', 'pair of trainers', 'rucksack', 'football shirt', 'pair of jeans']);
     const [voucher, half] = [rng.pick([5, 10]), rng.int(18, 45)];
-    return asked(
-      `A ${thing} is half price in a sale. ${name} also uses a voucher for **£${voucher}** off and pays **£${half - voucher}**.\nWhat was the price of the ${thing} before the sale?`,
-      POUNDS,
-      half * 2,
-      BACK_MANY,
-      `The last step was the voucher, so add £${voucher} back: £${half - voucher} + £${voucher} = £${half}. That is the half price.`,
-      `Before that the price was halved, so double it: £${half} × 2 = **£${half * 2}**.`,
-      `Check: half of £${half * 2} is £${half}, and £${half} − £${voucher} = £${half - voucher}.`,
+    return guided(
+      `Work backwards from the payment of £${half-voucher}.`,
+      `Add back the £${voucher} voucher to recover the sale price.`,
+      `The sale price is half the original. Double it and check by applying both discounts again.`,
+      asked(
+        `A ${thing} is half price in a sale. ${name} also uses a voucher for **£${voucher}** off and pays **£${half - voucher}**.\nWhat was the price of the ${thing} before the sale?`,
+        POUNDS,
+        half * 2,
+        BACK_MANY,
+        `The last step was the voucher, so add £${voucher} back: £${half - voucher} + £${voucher} = £${half}. That is the half price.`,
+        `Before that the price was halved, so double it: £${half} × 2 = **£${half * 2}**.`,
+        `Check: half of £${half * 2} is £${half}, and £${half} − £${voucher} = £${half - voucher}.`,
+      ),
     );
   },
   (rng) => {
@@ -1592,66 +1688,91 @@ const INVERSE_THREE: Story[] = [
       ['pair of roller skates', 'helmet'],
       ['kite', 'comic'],
     ]);
-    return asked(
-      `${name} spends half of some birthday money on a ${big} and then **£${spent}** on a ${small}. ${name} has **£${left}** left.\nHow much birthday money did ${name} have at the start?`,
-      POUNDS,
-      (left + spent) * 2,
-      BACK_MANY,
-      `Put back the £${spent} spent on the ${small}: £${left} + £${spent} = £${left + spent}. That is half of the money.`,
-      `The other half went on the ${big}, so double it: £${left + spent} × 2 = **£${(left + spent) * 2}**.`,
-      `Check: half of £${(left + spent) * 2} is £${left + spent}, and £${left + spent} − £${spent} = £${left}.`,
+    return guided(
+      `Work backwards from the £${left} left over.`,
+      `Add back £${spent} to recover the amount remaining after the first purchase.`,
+      `This was half the birthday money. Double it to recover the whole amount.`,
+      asked(
+        `${name} spends half of some birthday money on a ${big} and then **£${spent}** on a ${small}. ${name} has **£${left}** left.\nHow much birthday money did ${name} have at the start?`,
+        POUNDS,
+        (left + spent) * 2,
+        BACK_MANY,
+        `Put back the £${spent} spent on the ${small}: £${left} + £${spent} = £${left + spent}. That is half of the money.`,
+        `The other half went on the ${big}, so double it: £${left + spent} × 2 = **£${(left + spent) * 2}**.`,
+        `Check: half of £${(left + spent) * 2} is £${left + spent}, and £${left + spent} − £${spent} = £${left}.`,
+      ),
     );
   },
   (rng) => {
     const name = someone(rng);
     const [friends, eaten, left] = [rng.int(4, 8), rng.int(3, 9), rng.int(4, 15)];
-    return asked(
-      `${name} shares a bag of sweets equally between **${friends}** friends. One of the friends eats **${eaten}** sweets and has **${left}** left.\nHow many sweets were in the bag?`,
-      { suffix: 'sweets' },
-      (eaten + left) * friends,
-      BACK_MANY,
-      `That friend was given ${left} + ${eaten} = ${eaten + left} sweets.`,
-      `All ${friends} friends were given the same, so multiply: ${eaten + left} × ${friends} = **${(eaten + left) * friends}** sweets.`,
-      `Check: ${(eaten + left) * friends} ÷ ${friends} = ${eaten + left}, and ${eaten + left} − ${eaten} = ${left}.`,
+    return guided(
+      `Start with just one friend’s share.`,
+      `Add ${eaten} eaten sweets to the ${left} left over.`,
+      `Every friend began with this share. Multiply it by ${friends}.`,
+      asked(
+        `${name} shares a bag of sweets equally between **${friends}** friends. One of the friends eats **${eaten}** sweets and has **${left}** left.\nHow many sweets were in the bag?`,
+        { suffix: 'sweets' },
+        (eaten + left) * friends,
+        BACK_MANY,
+        `That friend was given ${left} + ${eaten} = ${eaten + left} sweets.`,
+        `All ${friends} friends were given the same, so multiply: ${eaten + left} × ${friends} = **${(eaten + left) * friends}** sweets.`,
+        `Check: ${(eaten + left) * friends} ÷ ${friends} = ${eaten + left}, and ${eaten + left} − ${eaten} = ${left}.`,
+      ),
     );
   },
   (rng) => {
     const [on, half] = [rng.int(5, 18), rng.int(9, 30)];
-    return asked(
-      `At the first stop, half of the people on a bus get off. At the second stop **${on}** people get on. Now there are **${half + on}** people on the bus.\nHow many people were on the bus at the start?`,
-      { suffix: 'people' },
-      half * 2,
-      BACK_MANY,
-      `Undo the second stop: ${half + on} − ${on} = ${half} people were on the bus after the first stop.`,
-      `That was half of the people at the start, so double it: ${half} × 2 = **${half * 2}** people.`,
-      `Check: half of ${half * 2} is ${half}, and ${half} + ${on} = ${half + on}.`,
+    return guided(
+      `Work backwards from the ${half+on} people on the bus.`,
+      `Undo the second stop by taking away the ${on} who boarded.`,
+      `Half the passengers stayed at the first stop. Double that remaining group.`,
+      asked(
+        `At the first stop, half of the people on a bus get off. At the second stop **${on}** people get on. Now there are **${half + on}** people on the bus.\nHow many people were on the bus at the start?`,
+        { suffix: 'people' },
+        half * 2,
+        BACK_MANY,
+        `Undo the second stop: ${half + on} − ${on} = ${half} people were on the bus after the first stop.`,
+        `That was half of the people at the start, so double it: ${half} × 2 = **${half * 2}** people.`,
+        `Check: half of ${half * 2} is ${half}, and ${half} + ${on} = ${half + on}.`,
+      ),
     );
   },
   (rng) => {
     const name = someone(rng);
     const [pieces, cut, now] = [rng.int(3, 8), rng.int(5, 20), rng.int(15, 45)];
-    return asked(
-      `${name} cuts a ribbon into **${pieces}** equal pieces and then cuts **${cut} cm** off one of the pieces. That piece is now **${now} cm** long.\nHow long was the ribbon at the start?`,
-      { suffix: 'cm' },
-      (now + cut) * pieces,
-      BACK_MANY,
-      `Put back the ${cut} cm: ${now} + ${cut} = ${now + cut} cm. That is the length of each equal piece.`,
-      `There were ${pieces} equal pieces, so multiply: ${now + cut} × ${pieces} = **${(now + cut) * pieces}** cm.`,
-      `Check: ${(now + cut) * pieces} ÷ ${pieces} = ${now + cut}, and ${now + cut} − ${cut} = ${now}.`,
+    return guided(
+      `Draw the shortened piece of ${now} cm.`,
+      `Put back ${cut} cm to find the length of one uncut piece.`,
+      `Multiply by ${pieces} equal pieces. Check your final unit is cm.`,
+      asked(
+        `${name} cuts a ribbon into **${pieces}** equal pieces and then cuts **${cut} cm** off one of the pieces. That piece is now **${now} cm** long.\nHow long was the ribbon at the start?`,
+        { suffix: 'cm' },
+        (now + cut) * pieces,
+        BACK_MANY,
+        `Put back the ${cut} cm: ${now} + ${cut} = ${now + cut} cm. That is the length of each equal piece.`,
+        `There were ${pieces} equal pieces, so multiply: ${now + cut} × ${pieces} = **${(now + cut) * pieces}** cm.`,
+        `Check: ${(now + cut) * pieces} ÷ ${pieces} = ${now + cut}, and ${now + cut} − ${cut} = ${now}.`,
+      ),
     );
   },
   (rng) => {
     const name = someone(rng);
     const [per, days, extra] = [rng.int(12, 25), rng.int(5, 9), rng.int(6, 20)];
     const half = per * days + extra;
-    return asked(
-      `${name} has read exactly half of a book with **${half * 2}** pages. ${name} read the same number of pages on each of **${days}** days, and then **${extra}** more pages on the last evening.\nHow many pages did ${name} read on each of the ${days} days?`,
-      { suffix: 'pages' },
-      per,
-      `Half of the book: ${half * 2} ÷ 2 = ${half} pages read.`,
-      `Take off the ${extra} pages from the last evening: ${half} − ${extra} = ${per * days} pages in ${days} days.`,
-      `Each day: ${per * days} ÷ ${days} = **${per}** pages.`,
-      `Check: ${days} × ${per} = ${per * days}, and ${per * days} + ${extra} = ${half}.`,
+    return guided(
+      `Only half of the ${half*2} pages have been read.`,
+      `Halve the page count. Subtract the ${extra} extra pages from the last evening.`,
+      `Divide the remaining total by ${days}. Multiply back and include the extra pages to check.`,
+      asked(
+        `${name} has read exactly half of a book with **${half * 2}** pages. ${name} read the same number of pages on each of **${days}** days, and then **${extra}** more pages on the last evening.\nHow many pages did ${name} read on each of the ${days} days?`,
+        { suffix: 'pages' },
+        per,
+        `Half of the book: ${half * 2} ÷ 2 = ${half} pages read.`,
+        `Take off the ${extra} pages from the last evening: ${half} − ${extra} = ${per * days} pages in ${days} days.`,
+        `Each day: ${per * days} ÷ ${days} = **${per}** pages.`,
+        `Check: ${days} × ${per} = ${per * days}, and ${per * days} + ${extra} = ${half}.`,
+      ),
     );
   },
 ];

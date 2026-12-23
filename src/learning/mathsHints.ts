@@ -55,7 +55,7 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
     text
       .replace(/\b\d+ (?:am|pm)\b/gi, '')
       .match(
-        /£?[−-]?\d[\d,]*(?:[.:/]\d+)?(?:%|°C?| (?:km|cm|mm|kg|g|m|litres|hours|minutes)\b)?|\b[MDCLXVI]{2,}\b/g,
+        /£?[−-]?\d[\d,]*(?:[.:/]\d+)?(?:%|°C?| (?:km|cm|mm|kg|g|m|litres|hours|minutes)\b[²³]?)?|\b[MDCLXVI]{2,}\b/g,
       )
       ?.map((s) => s.replace(/,$/, '')) ?? [];
   const goal =

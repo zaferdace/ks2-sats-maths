@@ -48,8 +48,14 @@ it('executes the grouping, portion and decimal instructions against the marked v
       const [x, y] = operands(r.h, /(\d+) ÷ (\d+)/);
       expect(d === 3 ? x % y : d === 2 ? Math.floor(x / y) : Math.ceil(x / y)).toBe(r.answer);
       const p = sample('recipe', d, n);
-      const [amt, from, to] = operands(p.h, /([\d.]+) ÷ (\d+).*multiply by (\d+)/i);
-      expect((amt / from) * to).toBeCloseTo(p.answer);
+      if (p.h.includes('scale factor using')) {
+        const [to, from, amt] = operands(p.h, /scale factor using (\d+) ÷ (\d+).*Multiply ([\d.]+)/);
+        expect(to % from).toBe(0);
+        expect(amt * (to / from)).toBeCloseTo(p.answer);
+      } else {
+        const [amt, from, to] = operands(p.h, /([\d.]+) ÷ (\d+).*multiply by (\d+)/i);
+        expect((amt / from) * to).toBeCloseTo(p.answer);
+      }
       if (d === 3) continue;
       const dec = sample('decimal-context', d, n);
       const [a, b] = operands(dec.h, d === 1 ? /([\d.]+) − (\d+\.\d+)\./ : /([\d.]+) \+ (\d+\.\d+)\./);

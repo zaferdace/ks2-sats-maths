@@ -123,7 +123,7 @@ function wordClass(rng: Rng, level: Level, focus?: GenFocus): ItemQuestion | nul
   const target = targetOf(s.tokens[i][1])!;
   // A modal verb is also a verb: never offer both.
   const others = (Object.keys(LABEL) as Target[]).filter(
-    (t) => t !== target && !(target === 'modal' && t === 'verb') && !(target === 'verb' && t === 'modal'),
+    (t) => t !== target && !(s.tokens[i][0].toLowerCase() === 'whose' && t === 'det') && !(target === 'modal' && t === 'verb') && !(target === 'verb' && t === 'modal'),
   );
   const { input, answer } = choices(rng, [LABEL[target]], rng.shuffle(others).slice(0, 3).map((t) => LABEL[t]));
   return {

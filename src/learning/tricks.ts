@@ -3,7 +3,7 @@ import { skillOf, type Mastery } from './mastery';
 
 // Brackets mark the evidence to inspect in an independent example, never the pupil's answer.
 export type Trick = readonly [title: string, clue: string, ...examples: string[]];
-const time: Trick = ['Spot the pattern', 'Read the whole verb group. The helper gives you the time. Check the ending too.',
+const time: Trick = ['Spot the pattern', 'Read the whole verb group. Check the helper if there is one. Otherwise change the main verb to move between today and yesterday. Check the ending too.',
   'Present progressive · I [am painting].', 'Past progressive · I [was painting].',
   'Present perfect · I [have painted].', 'Past perfect · I [had painted].'];
 const robot: Trick = ['The robot test', 'Who receives the action? Try adding “by a robot” or replacing the doer with it. Check for a form of be and a past participle. Keep the same tense.',
@@ -82,7 +82,7 @@ const topicCards: Record<string, Trick> = {
   'past-progressive': ['Pause the film', 'What was happening at that moment? Find was or were and the -ing verb.', 'They [were] [skating] when it snowed.'],
   'present-perfect': ['Connect to now', 'Look for have or has plus a past participle. What matters now?', 'I [have lost] my key. I cannot get in.'],
   'past-perfect': ['Wind back twice', 'Which event happened before another past event? Look for had plus a past participle.', 'The film [had started] before we arrived.'],
-  future: ['Jump ahead', 'Look for a plan or prediction. After will use the base verb.', 'Tomorrow we [will sail].'],
+  future: ['Jump ahead', 'Look for a plan or prediction. Look for a future helper followed by the base verb.', 'Tomorrow we [will sail].'],
   'future-progressive': ['Picture tomorrow', 'Imagine an action in progress at a future time. Look for will be and the -ing form.', 'At noon we [will be sailing].'],
   'nouns-adjectives': ['Name it, describe it', 'Which word names a thing? Which word tells you what it is like?', 'The [fluffy] [rabbit] hopped.'],
   'subject-object': ['Follow the action', 'In an active sentence, find the doer first. Then ask what or whom the action affects.', '[The fox] chased [a hare].'],

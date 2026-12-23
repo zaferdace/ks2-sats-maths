@@ -170,6 +170,8 @@ export type ReasoningPlan =
   | { kind: 'clock'; first: number; second: number; start: string }
   | { kind: 'prices'; first: number; second: number; budget: string; items: string[] }
   | { kind: 'undo'; x: number; y: number; dx: number; dy: number }
+  | { kind: 'story'; picture: string; method: string; check: string }
+  | { kind: 'chain'; output: string; reverse: string[]; lastAction: string }
   | { kind: 'claim'; skill: string };
 
 /**

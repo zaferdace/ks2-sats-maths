@@ -86,7 +86,7 @@ export function reasoningTask(q: ItemQuestion, text: string, values: string[]): 
       reverse
         ? 'The total ' + c + ' includes the fixed part. Subtract ' + a + ' to leave only the repeated part.'
         : 'Make ' +
-          c.replace(/ kg$/, '') +
+          c.split(' ')[0] +
           ' equal groups of ' +
           b +
           '. Leave the fixed amount outside the groups.',
@@ -94,7 +94,7 @@ export function reasoningTask(q: ItemQuestion, text: string, values: string[]): 
         ? 'Divide the remainder by ' + b + '. Multiply back and add ' + a + ' to check against ' + c + '.'
         : 'Multiply ' +
           b +
-          (/ kg$/.test(c) ? ' per kilogram by ' : ' by ') +
+          (/ kg$/.test(c) ? ' per kilogram by ' : / hours?$/.test(c) ? ' per hour by ' : ' by ') +
           c +
           ', then add ' +
           a +

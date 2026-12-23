@@ -174,7 +174,8 @@ function itemCorrect(q: ItemQuestion, a: AnswerInput): boolean {
         });
       }
       // A missing grammar word must fit the gap exactly. Reading phrases allow an optional article.
-      const normalise = q.typeId.startsWith('g-') ? normText : loose;
+      const naming = q.body.some((b) => b.b === 'text' && /^What (?:is the (?:\*\*)?(?:word class|grammatical term)|type of conjunction)/i.test(b.text));
+      const normalise = q.typeId.startsWith('g-') && !naming ? normText : loose;
       const typed = normalise(a.text ?? '');
       return typed !== '' && acceptedTexts(q).some((t) => normalise(t) === typed);
     }

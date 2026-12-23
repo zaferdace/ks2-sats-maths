@@ -424,12 +424,11 @@ export function calculation(
     case 'r-money':
     case 'r-multistep':
     case 'r-inverse': {
-      // Equal values
-      // can describe unrelated things (e.g. rows and seats per row).
+      // Keep separate labels for equal values such as rows and seats per row.
       const working = (q.explain ?? '').split('Check:')[0].replaceAll('*', '');
       const equations = [
         ...working.matchAll(
-          /(£?[\d,]+(?:\.\d+)?p?) ([÷×+−]) (£?[\d,]+(?:\.\d+)?p?) = (£?[\d,]+(?:\.\d+)?p?)/g,
+          /(£?\d+(?:,\d{3})*(?:\.\d+)?p?) ([÷×+−]) (£?\d+(?:,\d{3})*(?:\.\d+)?p?) = (£?\d+(?:,\d{3})*(?:\.\d+)?p?)/g,
         ),
       ];
       if (!equations.length) break;
@@ -641,6 +640,19 @@ export function calculation(
       if (counts.length !== 2) break;
       const [from, to] = counts;
       const value = amount.split(' ')[0];
+      const scale = Number(to) / Number(from);
+      if (Number.isInteger(scale) && scale > 1)
+        return [
+          'Identify the original batch of ' +
+            from +
+            ' and the new batch of ' +
+            to +
+            '. How many full batches fit?',
+          'Find the scale factor using ' + to + ' ÷ ' + from + '. Keep the ingredient unit.',
+          'Multiply ' +
+            amount +
+            ' by that factor. Check you increased the quantity in the same ratio as the servings.',
+        ];
       return [
         'Pair ' +
           (ingredient ? ingredient[0] + ' — ' : '') +
@@ -732,7 +744,7 @@ export function calculation(
       const dims = data.filter((x) => /cm|mm| m/.test(x));
       if (level === 2)
         return [
-          'The volume is ' + a + '³. Which two side lengths do you know?',
+          'The volume is ' + a + '. Which two side lengths do you know?',
           'Multiply the known lengths ' + b + ' and ' + c + ' to get the area of one layer.',
           'Divide the volume by that layer area to find the missing length.',
         ];
@@ -950,11 +962,13 @@ export function calculation(
       if (!rhs) break;
       return [
         'Cover the sign. On the left you have ' + lhs + '. On the right you have ' + rhs + '.',
-        /%|\//.test(text)
-          ? 'Write both sides as fractions with a common denominator or as decimals. Compare equal-sized parts.'
-          : /−\d/.test(text)
-            ? 'Plot each value on a number line. Which is farther to the right?'
-            : 'Work out each side separately. Match the units and line up decimal points before comparing.',
+        / of /.test(lhs + ' ' + rhs)
+          ? 'Use each part with its own whole. Divide by the denominator and multiply by the numerator. For a percentage, divide its whole by 100 and multiply by the percentage number. Compare the two results.'
+          : /%|\//.test(text)
+            ? 'Write both sides as fractions with a common denominator or as decimals. Compare equal-sized parts.'
+            : /−\d/.test(text)
+              ? 'Plot each value on a number line. Which is farther to the right?'
+              : 'Work out each side separately. Match the units and line up decimal points before comparing.',
         'Open the sign towards the greater amount. If the values match, use =. Read your statement from left to right.',
       ];
     }
@@ -967,6 +981,8 @@ export function calculation(
           return 'Divide the number after “of” by the first number. For a common factor test both numbers.';
         if (/lowest common multiple/i.test(t))
           return 'List positive multiples of each number and compare the first match with the claim.';
+        if (/prime number has exactly/i.test(t))
+          return 'List all the positive factors of 5, 7 and 11. Compare the counts with a composite number such as 12.';
         if (/prime/i.test(t))
           return 'Count distinct positive factors. A prime has exactly two. Include the smallest prime when testing a general rule.';
         if (/multiple/i.test(t))

@@ -100,3 +100,13 @@ describe('written answers marked by the pupil', () => {
     expect(isBlank({ ...emptyAnswer(), text: 'x' })).toBe(false);
   });
 });
+
+it('accepts an article in a grammar label while keeping a verb gap exact', () => {
+  const q = item({ kind: 'text' }, 'determiner|determiners');
+  q.typeId = 'g-determiners';
+  q.body = [{ b: 'text', text: 'What is the **word class** of the underlined words?' }];
+  expect(markFor(q, { ...emptyAnswer(), text: 'a determiner' })).toBe(1);
+  expect(markFor(q, { ...emptyAnswer(), text: 'a possessive determiner' })).toBe(0);
+  const spelling = item({ kind: 'text', spell: true }, 'co-exist');
+  expect(markFor(spelling, { ...emptyAnswer(), text: 'coexist' })).toBe(1);
+});

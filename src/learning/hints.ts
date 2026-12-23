@@ -63,11 +63,17 @@ const scenes: [RegExp, ...Trio][] = [
     'Check the words before “playtime” and “the classroom”.',
   ],
 ];
-function prepWords(tokens: string[], indices: number[]): Trio {
+function prepWords(tokens: string[], indices: number[], tags?: string[]): Trio {
   const story = tokens.join(' ');
   const match = scenes.find(([re]) => re.test(story));
   if (match) return [match[1], match[2], match[3]];
   const groups = indices.map((i) => {
+    // Annotated sentence bank: follow modifiers up to the head, even in a long noun phrase.
+    if (tags) {
+      const head = tags.findIndex((tag, j) => j > i && (tag === 'noun' || tag === 'pron'));
+      if (head > i && !indices.some((other) => other > i && other <= head))
+        return tokens.slice(i + 1, head + 1).join(' ');
+    }
     const end = tokens.findIndex(
       (t, j) =>
         j > i &&
@@ -83,16 +89,28 @@ function prepWords(tokens: string[], indices: number[]): Trio {
       x = groups[k];
     if (w === 'of') return 'what belongs together';
     if (w === 'on' && /^(foot|television)/i.test(x)) return 'how';
-    if (w === 'at' && /^(look|laugh|shout|wave|smile|point|bark|stare)/i.test(tokens[j - 1] ?? ''))
+    if (
+      w === 'at' &&
+      tokens
+        .slice(Math.max(0, j - 2), j)
+        .some((t) => /^(look|laugh|shout|wave|smile|point|bark|stare)/i.test(t))
+    )
       return 'who or what the action is directed towards';
     if (w === 'by' && /^the end of/i.test(x)) return 'when';
+    if (w === 'by' && /skate park/.test(x)) return 'where';
+    if (w === 'in' && /minutes|hours/.test(x)) return 'how long';
+    if (w === 'in' && /condition|circle|light|ships|rocket/.test(x)) return 'how or in what conditions';
+    if (w === 'on' && /holiday|sports day/.test(x)) return 'when';
     if (w === 'about') return 'what the topic is';
     if (w === 'after' && /look(?:s|ing|ed)?$/i.test(tokens[j - 1] || '')) return 'who or what receives care';
-    if (/\b(?:hours?|minutes?|years?|weeks?|months?|days?|seconds?)\b/i.test(x) && w === 'for')
+    if (
+      /\b(?:hours?|minutes?|years?|weeks?|centuries|century|months?|days?|seconds?)\b/i.test(x) &&
+      w === 'for'
+    )
       return 'how long';
     if (
       /^(during|since|until)$/.test(w) ||
-      /\b(?:dawn|sunset|sunrise|morning|evening|afternoon|night|noon|midnight|weekends?|moment|time|birthday|decade|winter|summer|spring|autumn|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days|breakfast|lunchtime|lunch|dinner|tea|bedtime|Christmas|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(
+      /\b(?:dawn|sunset|sunrise|morning|evening|afternoon|night|noon|midnight|weekends?|future|moment|time|birthday|decade|winter|summer|spring|autumn|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days|breakfast|lunchtime|lunch|dinner|tea|bedtime|Christmas|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(
         x,
       )
     )
@@ -112,7 +130,7 @@ function prepWords(tokens: string[], indices: number[]): Trio {
           despite: 'what made it surprising',
           for: 'who or what it concerns',
           by: 'how or by whom',
-          to: 'who or where the action leads to',
+          to: 'the destination or recipient',
           towards: 'which direction',
           into: 'where it ended up',
           through: 'which route',
@@ -235,7 +253,12 @@ const prepTasks: Record<string, Trio> = {
 
 function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
   const ids = q.answer.split(',').map(Number);
-  if (skill === 'g-prepositions') return prepWords(tokens, ids);
+  if (skill === 'g-prepositions')
+    return prepWords(
+      tokens,
+      ids,
+      sentences.get(q.sourceId ?? '')?.tokens.map(([, tag]) => tag),
+    );
   const safe = (i: number) => (!ids.includes(i) && tokens[i] && /[a-z]/i.test(tokens[i]) ? tokens[i] : '');
   const context = tidy(tokens.join(' '));
   // Do not point at the two words either side of the answer.
@@ -410,14 +433,23 @@ export function hintsFor(q: ItemQuestion): Trio {
   const target = raw.match(/__([^_]+)__/)?.[1];
   const focus = target || raw.match(/\*\*([^*]+)\*\*/)?.[1];
   if (passage) {
+    if (q.sourceId === 'rt-fiction-07#q8')
+      return [
+        'Read “Not again!” in paragraphs 2, 4 and 8. What happens just before each repetition?',
+        'Compare the speaker’s reaction each time. How does the repeated wording connect the three incidents?',
+        'Imagine replacing the phrase with different words each time. Which choice explains what the reader would lose?',
+      ];
     const story = readingText(passage.textId);
     const part = passage.paragraph;
+    const listed = text.match(/(?:paragraphs|verses|stanzas) (?:\d+, )+\d+ and \d+/i)?.[0];
     const location = text.match(/\b(paragraphs?|verses?|stanzas?)\s+(\d+)(?:\s*(?:to|and|[-–])\s*(\d+))?/i);
     const poetry = story?.genre === 'poetry';
     const where =
-      location?.[0] || (part ? (poetry ? 'verse ' : 'paragraph ') + part : story?.title || 'the passage');
+      listed ||
+      location?.[0] ||
+      (part ? (poetry ? 'verse ' : 'paragraph ') + part : story?.title || 'the passage');
     const question =
-      lines.find((l) => l.includes('?')) ||
+      lines.find((l) => l.includes('?'))?.replace(/ Write the number in words\.$/, '') ||
       lines.find((l) => !/^(look at|read |tick |explain,|give evidence)/i.test(l)) ||
       text;
     const clue =
@@ -469,10 +501,16 @@ export function hintsFor(q: ItemQuestion): Trio {
         'Use two details from verses 4 to 7. Explain who was blamed at first and why the discovery makes that unfair.',
       ];
     // A location cue should help the pupil find evidence, never quote a model answer.
-    const start = location ? Number(location[2]) : part;
+    const start = listed ? undefined : location ? Number(location[2]) : part;
     const stop = location?.[3] ? Number(location[3]) : start;
     const region =
-      story?.paragraphs.filter((_, i) => !start || (i + 1 >= start && i + 1 <= stop!)).join(' ') ?? '';
+      story?.paragraphs
+        .filter((_, i) =>
+          listed
+            ? listed.match(/\d+/g)?.includes(String(i + 1))
+            : !start || (i + 1 >= start && i + 1 <= stop!),
+        )
+        .join(' ') ?? '';
     const tokens = (s: string): string[] => s.match(/[A-Za-z]+/g) ?? [];
     const seen = new Set(tokens(region.toLowerCase()));
     // Use the passage and only information already printed in the question.
@@ -782,16 +820,19 @@ export function hintsFor(q: ItemQuestion): Trio {
         ' for a similar word. ' +
         ((
           {
-            nouns: /^[A-Z]/.test(target)
-              ? 'Could a different name of a person or place fit here?'
-              : 'Could you put “the” in front of the replacement?',
+            nouns:
+              /^[A-Z]/.test(target) && !/s$/.test(target)
+                ? 'Could a different name of a person or place fit here?'
+                : 'Could you put “the” in front of the replacement?',
             verbs: 'Can it change tense?',
             adjectives: 'Does it describe a noun?',
             'g-prepositions': 'Does it link a noun group to the rest of the sentence?',
             'g-determiners': 'Does it introduce a noun, even if a description comes between?',
-            'g-pronouns': /^(who|which|that)$/i.test(target)
-              ? 'Does it refer back to a noun and introduce extra information about it?'
-              : 'Can it stand for a whole person or group without another noun?',
+            'g-pronouns': /^whose$/i.test(target)
+              ? 'Does it link a description to an earlier noun and show ownership?'
+              : /^(who|which|that)$/i.test(target)
+                ? 'Does it refer back to a noun and introduce extra information about it?'
+                : 'Can it stand for a whole person or group without another noun?',
             'g-conjunctions': 'Does it connect two ideas?',
             'g-modals': 'Does it change how certain the action is?',
           } as Record<string, string>
