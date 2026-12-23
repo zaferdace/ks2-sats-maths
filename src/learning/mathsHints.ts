@@ -237,7 +237,7 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
     const percent = values.find((x) => x.endsWith('%'));
     if (percent) {
       const total = quote(first);
-      const up = /go up|increased/i.test(text);
+      const up = q.percentChange ? q.percentChange === 'increase' : /go up|increase[ds]?/i.test(text);
       const action =
         q.difficulty === 1
           ? 'That part is what you need.'
@@ -325,7 +325,11 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
         ' on the ' +
         (scale.b === 'scale' ? scale.kind : 'number line') +
         '.',
-      'Count the equal spaces from ' + quote(l.text) + ' to ' + quote(r.text) + '. Do not count both end marks.',
+      'Count the equal spaces from ' +
+        quote(l.text) +
+        ' to ' +
+        quote(r.text) +
+        '. Do not count both end marks.',
       'There are ' +
         Math.abs(r.at - l.at) +
         ' spaces between these labels. Divide the label difference by that count. Count from ' +
@@ -342,9 +346,12 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
     if (known.length && angles.shape !== 'cross')
       return [
         'Trace the ' +
-          { line: 'straight line', point: 'full turn around the point', triangle: 'triangle', quad: 'four sides' }[
-            angles.shape
-          ] +
+          {
+            line: 'straight line',
+            point: 'full turn around the point',
+            triangle: 'triangle',
+            quad: 'four sides',
+          }[angles.shape] +
           '. Which angle ' +
           (target.length ? 'has the label ' + quote(target[0]) : 'is missing') +
           '?',
@@ -402,15 +409,14 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
   const a = values[0] || clean[0] || goal;
   const b = values[1] || clean[1] || clean[0] || a;
   const refs = [...new Set([...values, ...clean])].slice(0, 4);
-  const last = refs.length ? 'Use ' + refs.map(quote).join(', ') + '. ' : 'For ' + quote(goal) + ' — ';
   const check = /\b(left|remain\w*)\b/i.test(goal) ? ' Check what stays after the change.' : '';
   return [
-    plan +
+    plan + '. Focus on ' + goalText + '.',
+    focus +
       '. ' +
-      (refs.length && !goal.includes(a) ? 'Start from ' + quote(a) + '. ' : '') +
-      'Your target is ' +
-      quote(goal),
-    focus + '. Focus on ' + quote(a) + (b !== a ? ' and ' + quote(b) : '') + '.',
-    last + step + check,
+      (b !== a
+        ? 'How does ' + quote(a) + ' relate to ' + quote(b) + '?'
+        : 'What does ' + quote(a) + ' tell you?'),
+    step + check + (refs.length ? ' Check your working against ' + refs.map(quote).join(', ') + '.' : ''),
   ];
 }

@@ -163,6 +163,8 @@ export type InputSpec =
  * order "2,0,1" · text "answer|other accepted answer" · tf "1,0,1" · self "" (pupil marks it).
  */
 export interface ItemQuestion {
+  /** Optional for questions saved before v9.2. */
+  percentChange?: 'increase' | 'decrease';
   format: 'reasoning' | 'english';
   typeId: string;
   difficulty: Difficulty;
@@ -185,6 +187,8 @@ export const isItem = (q: AnyQuestion): q is ItemQuestion => 'format' in q;
 
 /** What a reasoning template returns; the paper builder adds the marks. */
 export interface ReasoningDraft {
+  /** Optional for questions saved before v9.2. */
+  percentChange?: 'increase' | 'decrease';
   body: Block[];
   input: InputSpec;
   answer: string;

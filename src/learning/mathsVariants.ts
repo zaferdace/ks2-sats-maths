@@ -1,3 +1,4 @@
+import { reasoningTask } from './reasoningTasks';
 import type { ItemQuestion } from '../gen/types';
 type Steps = [string, string, string];
 
@@ -55,8 +56,15 @@ const papers: Record<string, Steps> = {
     'Count the yellow parts left after the two blue ones. Multiply the size of one part by that count.',
   ],
 };
-export function variantHints(q: ItemQuestion, text: string, values: string[], goal: string): Steps | undefined {
+export function variantHints(
+  q: ItemQuestion,
+  text: string,
+  values: string[],
+  goal: string,
+): Steps | undefined {
   if (q.sourceId && papers[q.sourceId]) return papers[q.sourceId];
+  const specific = reasoningTask(q, text, values);
+  if (specific) return specific;
   const [a, b] = values;
   const grid = q.body.find((x) => x.b === 'grid');
   if (q.typeId === 'r-shaded' && grid) {
@@ -82,7 +90,10 @@ export function variantHints(q: ItemQuestion, text: string, values: string[], go
     const [one, two] = temps.length === 2 ? temps : values;
     if (!one || !two) return;
     const middleFirst = /another number|between the missing number/i.test(text);
-    if (middleFirst || /halfway between their two numbers is|midnight temperature and the midday/i.test(text)) {
+    if (
+      middleFirst ||
+      /halfway between their two numbers is|midnight temperature and the midday/i.test(text)
+    ) {
       const [mid, end] = middleFirst ? [one, two] : [two, one];
       return [
         'Put “' + mid + '” in the middle of a line. “' + end + '” is one end. You need the other end.',
@@ -188,7 +199,9 @@ export function variantHints(q: ItemQuestion, text: string, values: string[], go
       return [
         'Start at “' + a + '”. Which place is changing?',
         'Write the change in “' + text + '” in digits. Line up matching columns.',
-        (add ? 'Add the change to ' : 'Subtract the change from ') + a + '. Check if you must carry or exchange.',
+        (add ? 'Add the change to ' : 'Subtract the change from ') +
+          a +
+          '. Check if you must carry or exchange.',
       ];
     }
     if (q.input.kind === 'tf')
@@ -248,7 +261,12 @@ export function variantHints(q: ItemQuestion, text: string, values: string[], go
       if (!price || !count) return;
       const share = /cost of one|does one|each friend/i.test(goal);
       return [
-        'Is “' + price + '” the cost of ' + (share ? 'the whole group' : 'one item or unit') + '? Read ' + goal,
+        'Is “' +
+          price +
+          '” the cost of ' +
+          (share ? 'the whole group' : 'one item or unit') +
+          '? Read ' +
+          goal,
         (price.endsWith('p') ? 'Keep “' + price + '” in pence. ' : 'Convert “' + price + '” into pence. ') +
           (share
             ? 'Share it equally between ' + count + ' parts.'
@@ -286,7 +304,9 @@ export function variantHints(q: ItemQuestion, text: string, values: string[], go
       return [
         'Picture the full turn at the centre. Read ' + goal,
         'Each side has one equal angle at the centre. Together they make 360°.',
-        angle ? 'Count how many lots of ' + angle + ' fit in 360°.' : 'Divide 360° by the ' + a + ' equal parts.',
+        angle
+          ? 'Count how many lots of ' + angle + ' fit in 360°.'
+          : 'Divide 360° by the ' + a + ' equal parts.',
       ];
     const sides =
       text.match(/(\d+) sides/)?.[1] || (/square/.test(text) ? '4' : /triangle/.test(text) ? '3' : undefined);
@@ -353,7 +373,15 @@ export function variantHints(q: ItemQuestion, text: string, values: string[], go
         'If the input is given, follow “' +
           rule +
           '” in order. If the output is given, undo the steps in reverse order.',
-        'Substitute your number back into ' + sample + '. Both sides of the rule must match. Repeat for each gap.',
+        'Substitute your number back into ' +
+          sample +
+          '. Both sides of the rule must match. Repeat for each gap.',
+      ];
+    if (/total mass/i.test(intro))
+      return [
+        'The books are identical. Match “' + a + '” books with “' + b + '”.',
+        'Find the mass of one book by dividing ' + b + ' by ' + a + '. The mass per book stays the same.',
+        'For a book count, multiply by the mass of one book. For a given mass, divide by the mass of one book.',
       ];
     if (/exactly|total|altogether/i.test(intro))
       return [

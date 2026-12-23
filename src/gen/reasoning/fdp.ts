@@ -450,12 +450,15 @@ export const percentContext: ReasoningType = {
       const show = isMoney ? showPounds : fmt;
       const last = isMoney ? `**${money(result * 100)}**` : `**${fmt(result)}**`;
       const sum = `${show(rat(total))} ${story.up ? '+' : '−'} ${show(rat(part))} = ${last}${story.after ? ` ${story.after}` : ''}`;
-      return draft(
-        [text(story.say(`**${amount(total, story.unit)}**`, `**${p}%**`, name))],
-        isMoney ? moneyBox() : number({ suffix: story.suffix }),
-        isMoney ? penceAnswer(result * 100) : nums(result),
-        lines(...percentSteps(p, total, show), story.up ? `Add this on: ${sum}` : `Take this away from the whole amount: ${sum}`),
-      );
+      return {
+        percentChange: story.up ? 'increase' : 'decrease',
+        ...draft(
+          [text(story.say(`**${amount(total, story.unit)}**`, `**${p}%**`, name))],
+          isMoney ? moneyBox() : number({ suffix: story.suffix }),
+          isMoney ? penceAnswer(result * 100) : nums(result),
+          lines(...percentSteps(p, total, show), story.up ? `Add this on: ${sum}` : `Take this away from the whole amount: ${sum}`),
+        ),
+      };
     }
     const story = rng.pick(PERCENT_OUT_OF);
     const outOf = rng.pick(story.totals);
