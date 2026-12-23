@@ -1,51 +1,7 @@
 import type { ItemQuestion } from '../gen/types';
 type Steps = [string, string, string];
 
-// Each entry targets the unknown in the printed question, never the stored answer.
-const paper: Record<string, Steps> = {
-  'rp-2024-3-22a': [
-    'Which colour is known? Trace the rule from white to black.',
-    'The 12 white beads form the input. The brackets tell you which operation comes first.',
-    'Multiply 12 by 3, then add the four extra black beads once.',
-  ],
-  'rp-2024-3-22b': [
-    'The 25 black beads are the output. Trace the bead rule backwards.',
-    'The last step added four extra beads. Undo it before making equal groups.',
-    'Subtract 4 from 25, then divide the rest by 3. Try your white count in the original rule.',
-  ],
-  'rp-2024-2-25': [
-    'Read each row as a separate pair of a and b.',
-    'In row one, triple 2. How much must you remove to leave 2?',
-    'In row two, add 13 back to 2 before dividing by 3. Check each pair in 3 × b − a.',
-  ],
-  'rp-2024-2-11': [
-    'Read the last heading as the size of one group. Each adult has one group.',
-    'For A, split 20 children into groups of 4. Count the groups.',
-    'For B, draw 3 groups of 8. Check each row by dividing children by adults.',
-  ],
-  'rp-2025-2-14': [
-    'A tick marks a journey, not a mile. Read the distance on each heading.',
-    'Count ticks down each route column. The two 4.3 mile journeys count separately.',
-    'Multiply each distance by its tick count, then add the four distances for the week.',
-  ],
-  'rp-2025-3-10': [
-    'Underline the animal and measurement in the first claim.',
-    'Follow the animal row to the matching heading. Check the units before comparing.',
-    'Test each statement separately. For a difference subtract the smaller measurement from the larger in the same units.',
-  ],
-  'rp-2026-2-04': [
-    'The 468 children include Year 4. Which other years have counts?',
-    'Combine 119, 118 and 117 to count everyone outside Year 4.',
-    'Subtract that sum from 468. Add your result back to check the school total.',
-  ],
-  'rp-2024-3-23': [
-    'Count flat faces, including those you cannot see. Start with opposite pairs on the cube.',
-    'The prism has two pentagonal ends. Each edge of one end gives one side face.',
-    'The pyramid has one triangular base. Add one triangular face for each base edge.',
-  ],
-};
 export function reasoningTask(q: ItemQuestion, text: string, values: string[]): Steps | undefined {
-  if (q.sourceId && paper[q.sourceId]) return paper[q.sourceId];
   const task = text.split('\n').at(-1)!;
   const [a, b, c] = values;
   if (q.typeId === 'r-equation') {

@@ -2,67 +2,12 @@ import { reasoningTask } from './reasoningTasks';
 import type { ItemQuestion } from '../gen/types';
 type Steps = [string, string, string];
 
-// Past-paper questions can ask for a different unknown from the generated template.
-// Reference only information the pupil can see before submission.
-const papers: Record<string, Steps> = {
-  'rp-2024-2-06': [
-    'List whole numbers strictly between “236” and “245”.',
-    'Keep only numbers with “3” in the tens column. Which end of your list can you cross out?',
-    'Check the units digit of each remaining number. Olivia wants an even number.',
-  ],
-  'rp-2024-2-09': [
-    'Look for two divisions with matching results.',
-    'Compare dividing by 10 with dividing by 100. How many places does each digit move?',
-    'Try grouping calculations whose starting number and divisor both increase tenfold. Write their shared value as a decimal.',
-  ],
-  'rp-2024-2-14': [
-    'Sketch four equal groups for the whole class.',
-    'Sam gets three groups. “7” pupils vote for Alex. Which group do they fill?',
-    'If a quarter of the class has “7” pupils, how many pupils are in all four groups together?',
-  ],
-  'rp-2024-2-15': [
-    'Read “3.207 × 100” and the other side as equal amounts.',
-    'Find the left side by moving every digit two places up the place-value chart.',
-    'The missing number is multiplied by 10. Divide your left-hand result by 10 to undo that step.',
-  ],
-  'rp-2024-3-15': [
-    'Draw a bar for “680” pupils. Only part of that bar represents dog owners.',
-    'Find 35% by combining three lots of 10% and half of 10%.',
-    'The “159” boys are inside the dog-owning group. Subtract them from that group to count the girls.',
-  ],
-  'rp-2025-2-02a': [
-    'Trace the arrow labelled “Add 100 ↓”. Which filled cell is directly below the gap?',
-    'Start at “5,350”. To reach the missing cell move one row up.',
-    'Going up undoes adding 100. Subtract 100 from 5,350 and check by moving down again.',
-  ],
-  'rp-2025-2-02b': [
-    'Find the missing cell on the row with “7,550”.',
-    'Follow the arrow labelled “Add 1,000 →”. The gap is one step to the right.',
-    'Start with 7,550 and add one thousand. Which place changes?',
-  ],
-  'rp-2025-3-01': [
-    'Look for “8” in one specific column of each number.',
-    'In “84,623”, start with the units on the right. Count four digits, ignoring the comma.',
-    'Test the digit immediately to the left of the last comma in each number. Only the thousands digit counts.',
-  ],
-  'rp-2025-2-23': [
-    'Mark A, B and C in order. The whole distance is AC.',
-    'Draw four equal sections from A to C. The first three together measure “24 km”.',
-    'Divide 24 by 3 to find one section. Count the sections from B to C only.',
-  ],
-  'rp-2026-2-21': [
-    'Draw five equal parts for the paint mixture. Which are blue and which are yellow?',
-    '“3.5 litres” fills two blue parts. Find one part by dividing by 2.',
-    'Count the yellow parts left after the two blue ones. Multiply the size of one part by that count.',
-  ],
-};
 export function variantHints(
   q: ItemQuestion,
   text: string,
   values: string[],
   goal: string,
 ): Steps | undefined {
-  if (q.sourceId && papers[q.sourceId]) return papers[q.sourceId];
   const specific = reasoningTask(q, text, values);
   if (specific) return specific;
   const [a, b] = values;
@@ -157,7 +102,7 @@ export function variantHints(
           goal,
       ];
     }
-    if (a && b && /difference|colder|warmer|how many degrees/i.test(text))
+    if (a && b && q.difficulty !== 1 && /difference|colder|warmer|how many degrees/i.test(text))
       return [
         'Mark “' + a + '” and “' + b + '” on a number line.',
         'You need the gap between the readings. Which is further to the left?',

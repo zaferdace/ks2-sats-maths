@@ -1,3 +1,4 @@
+import { grammarTask, highlight, probe } from './grammarTasks';
 import { spellingStep, voiceTask } from './englishTasks';
 import { readingText } from '../english/bank';
 import type { ItemQuestion } from '../gen/types';
@@ -11,7 +12,7 @@ const tidy = (s: string) =>
     .replace(/\*\*|__([^_]+)__|\[\[|\]\]/g, '$1')
     .replace(/\s+([.,?!])/g, '$1')
     .trim();
-const quote = (s: string) => '“' + tidy(s).replace(/[“”]/g, '') + '”';
+const quote = (s: string) => highlight(tidy(s));
 const list = (items: string[]) => items.filter(Boolean).map(quote).join(', ');
 const chunk = (text: string, n = 7) => text.split(/\s+/).slice(0, n).join(' ');
 const tail = (text: string, n = 5) => text.split(/\s+/).slice(-n).join(' ');
@@ -230,22 +231,28 @@ function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
     adjectives: 'What tells you what the nouns are like?',
   };
   const [title, rule] = questionTrick(q, true);
+  if (skill === 'g-apostrophes' || skill === 'g-capitals') {
+    const ask = q.body.flatMap((b) => (b.b === 'text' ? [b.text] : [])).join(' ');
+    return [
+      'Read ' + quote(context) + '. ' + ask.replace(/\*\*/g, ''),
+      probe(skill, ask, rule),
+      skill === 'g-capitals'
+        ? 'Look near ' + near + '. Is this the actual name, an ordinary label or the start of a sentence?'
+        : 'Find the words near ' +
+          near +
+          '. Try expanding a contraction or naming the owner. If neither works, test for a plain plural.',
+    ];
+  }
   const first = tasks[skill] || title + '. ' + rule.split('. ')[0];
   return [
     first + ' Start with ' + chunk(context, 6) + '.',
     nouns.length
       ? 'Find ' + list(nouns) + '. Look to the left, skipping any extra descriptions.'
       : 'Read around ' + near + '. ' + rule,
-    'Try removing your ' +
-      (ids.length === 1 ? 'word' : 'words') +
-      ' from the sentence near ' +
+    probe(skill, q.body.flatMap((b) => (b.b === 'text' ? [b.text] : [])).join(' '), rule) +
+      ' Check the words around ' +
       near +
-      '. ' +
-      (skill === 'g-determiners'
-        ? 'Can you put “those” or “my” in the same slot before a noun?'
-        : skill === 'g-main-clause'
-          ? 'Does the part you picked still make a complete sentence on its own?'
-          : 'Which detail disappears? Check that your selection matches the job in the question.'),
+      '.',
   ];
 }
 const readingTips: Record<string, string> = {
@@ -307,6 +314,12 @@ export function hintsFor(q: ItemQuestion): Trio {
     const clue = target || question.match(/[“‘]([^”’]+)[”’]/)?.[1] || tail(question.replace(/\?$/, ''), 9);
     const tip = readingTips[q.typeId] || 'Check the text for a sentence supporting your idea.';
     const strategy = poetry ? tip.replace(/paragraph/g, 'verse') : tip;
+    if (q.sourceId === 'rt-poetry-04#q10')
+      return [
+        'Read verse 1 and verse 6 of Saturdays at Nan’s side by side. What happens in both places?',
+        'Make two columns, one for Nan’s house and one for the speaker’s own kitchen. Compare time, movements and smells.',
+        'For each option point to one line in verse 1 and one in verse 6. Keep only the two details supported by both.',
+      ];
     if (q.sourceId === 'rt-poetry-05#q12')
       return [
         'Why say “sorry”? Read verses 4 to 7. What does the speaker believe at first?',
@@ -327,7 +340,7 @@ export function hintsFor(q: ItemQuestion): Trio {
       (w) =>
         w.length >= 3 &&
         seen.has(w.toLowerCase()) &&
-        !/^(?:the|and|for|are|was|were|will|why|how|who|his|her|had|has|did|can|all|one|two|each|whole|statements?|they|these|those|them|their|suggests?|best|summary|happen|what|which|would|could|does|that|text|from|this|give|find|copy|about|think|paragraphs?|verses?|explain|words?|phrase|lines?|author|writer|evidence|look|read|your|answer|poem|story|have|with|show|tell|sentence|question|below|true|false|tick|only|three|four|first|second|when|where|there|into|more|than|out|after|before|some|other|most|you|not|but|because|like|then|been|said)$/i.test(
+        !/^(?:the|and|for|are|was|were|will|why|how|who|his|her|had|has|did|can|all|one|two|each|whole|whether|statements?|they|these|those|them|their|suggests?|best|summary|happen|what|which|would|could|does|that|text|from|this|give|find|copy|about|think|paragraphs?|verses?|explain|words?|phrase|lines?|author|writer|evidence|look|read|your|answer|poem|story|have|with|show|tell|sentence|question|below|true|false|tick|only|three|four|first|second|when|where|there|into|more|than|out|after|before|some|other|most|you|not|but|because|like|then|been|said)$/i.test(
           w,
         ),
     );
@@ -380,6 +393,34 @@ export function hintsFor(q: ItemQuestion): Trio {
                 (q.marks > 1
                   ? 'Check whether you need another point or explanation.'
                   : 'Check that it answers the question directly.');
+    if (q.typeId === 'rd-2c' && /summary|summarise/i.test(text)) {
+      const scope = story?.title && where !== story.title ? where + ' of ' + story.title : where;
+      const sections =
+        story?.paragraphs.filter((_, i) => !start || (i + 1 >= start && i + 1 <= (stop ?? start))) ?? [];
+      const openings = sections.map((p) => chunk(p, 5)).filter(Boolean);
+      if (openings.length > 1)
+        return [
+          'Retell ' + scope + ' in one sentence. ' + strategy,
+          'Compare the sections beginning ' +
+            quote(openings[0]) +
+            ' and ' +
+            quote(openings.at(-1)!) +
+            '. Which idea covers both?',
+          'Reject a choice if it only covers one detail. ' + last,
+        ];
+    }
+    if (!anchor && /find and copy/i.test(text))
+      return [
+        'In ' +
+          where +
+          ' you need words already printed by the writer. Which meaning is described by ' +
+          quote(clue) +
+          '?',
+        'Read the sentences in ' +
+          (story?.title ?? where) +
+          ' one at a time. Replace a possible expression with the meaning in the question. Does the sentence still make sense?',
+        last,
+      ];
     return ['Focus on ' + quote(clue) + '. ' + strategy, find, last];
   }
   const skill = skillOf(q);
@@ -568,14 +609,28 @@ export function hintsFor(q: ItemQuestion): Trio {
     const t = input.tokens;
     const pos = Number(q.answer.split(',')[0]);
     const around = t.slice(Math.max(0, pos - 2), pos + 3).join(' ');
+    const boundary: Record<string, string> = {
+      '“': 'Separate the narrator from the speaker. Find the first word spoken aloud.',
+      '”': 'Locate the end of the spoken words, including their punctuation but excluding who spoke.',
+      ';': 'Check for a complete idea on each side. Could a full stop work in that position?',
+      ':': 'Where does the full opening statement end and its list or explanation begin?',
+      '–': 'Look for the point where an extra detail or change of direction begins or ends.',
+      '(': 'Try covering the extra information. Mark where that removable group starts.',
+      ')': 'Read from the opening bracket. Where does the original sentence resume?',
+      '-': 'Which adjacent words work as a single unit? Read the phrase once joined and once apart.',
+      '?': 'Where does the direct question finish? Leave any following statement outside it.',
+      '!': 'Find the end of the strong feeling or sudden command. Keep the next idea separate.',
+      '.': 'Find a complete thought. Can the remaining words begin a new sentence?',
+    };
     return [
-      title + '. Read ' + quote(chunk(t.join(' '))) + ' aloud.',
-      rule + ' Try it with ' + quote(tail(t.join(' '))) + '.',
+      'Read ' + quote(t.join(' ')) + ' aloud. Notice where one group of words ends.',
+      boundary[input.mark] || rule,
       'Test the gaps around ' +
         quote(around) +
-        '. Which boundary needs ' +
-        (['“', '”'].includes(input.mark) ? 'the speech mark' : quote(input.mark)) +
-        '?',
+        '. ' +
+        (input.mark === ','
+          ? 'Check what the comma separates. Try lifting out the opening or extra detail, or count the items in a list.'
+          : 'Read both sides again. Does the mark separate the right groups without cutting either one short?'),
     ];
   }
   if (input.kind === 'tf')
@@ -636,15 +691,15 @@ export function hintsFor(q: ItemQuestion): Trio {
         ' Can you add “by a robot” to say who did the action, or is a doer already named after “by”? Test each choice for a subject receiving the action.',
     ];
   }
-  const verb = sentences
-    .get(tag)
-    ?.tokens.filter(([, t]) => t === 'verb' || t === 'aux')
+  const entry = sentences.get(tag);
+  const outside = (i: number) =>
+    ![entry?.subordinateClause, entry?.relativeClause].some((span) => span && i >= span[0] && i < span[1]);
+  const main = entry?.tokens.filter(([, t], i) => outside(i) && t !== 'punct');
+  const verb = main
+    ?.filter(([, t]) => t === 'verb' || t === 'aux')
     .map(([w]) => w)
     .join(' ');
-  const end = (lines.length > 1 && verb) || tail(sentence);
   const pair = options.length ? list([options[0], options.at(-1)!]) : quote(subject);
-  const anchor =
-    lines.length > 1 && options.length ? ' Compare these with ' + quote(tail(subject, 7)) + ': ' : ' ';
   if (skill === 'g-determiners' && options.length && sentence.includes(' '))
     return [
       'Find the noun in ' + quote(sentence) + '. Is there a word telling you which one, whose or how many?',
@@ -655,13 +710,21 @@ export function hintsFor(q: ItemQuestion): Trio {
         pair +
         '. A determiner introduces a noun group. If it replaces the whole group instead, it is doing a pronoun’s job.',
     ];
-  if (skill === 'g-tense' && verb)
+  if (skill === 'g-tense' && verb && main)
     return [
-      'Read ' + quote(subject) + '. Imagine the action on a timeline. Is it present or past?',
+      'Keep the main idea ' +
+        quote(main.map(([w]) => w).join(' ')) +
+        '. Leave out any dependent clause. When does this action happen?',
       'Look at ' + quote(verb) + '. Which verb carries the time? A helper may be doing that job.',
       'Check ' +
         quote(verb) +
         ' for a form of “be” with -ing or a form of “have” with a past participle. If neither fits, try a simple tense.',
+    ];
+  if (tag === 'gi-past-2022-014c')
+    return [
+      'Read “it is” quickly. Which vowel sound disappears?',
+      'Keep the first word intact and mark the missing letter of the second word.',
+      'Put an apostrophe where the letter was lost. Check you can expand it back to “it is”.',
     ];
   if (skill === 'g-contractions' && input.kind === 'text')
     return [
@@ -673,23 +736,5 @@ export function hintsFor(q: ItemQuestion): Trio {
         quote(subject) +
         ' with your new form.',
     ];
-  const direction: Record<string, string> = {
-    'g-voice': 'Who does the action? Does the subject do it or receive it?',
-    'g-active-passive': 'Keep the action and tense. Swap the focus from doer to receiver or back.',
-    'g-tense': 'Look for a helper such as had, has or was. Check the ending of the main verb.',
-    'g-subject': 'Replace the complete subject with “they”. Does the rest still make sense?',
-    'g-prepositions': 'Look for a link followed by a noun group, rather than a clause with its own verb.',
-    'g-sentence-type': 'Is the speaker asking, telling, giving an instruction or exclaiming?',
-    'g-commas': 'Try lifting out the extra detail. Where does the main sentence resume?',
-  };
-  return [
-    title + '. Start with ' + quote(centre) + '.',
-    rule + ' Try this on ' + quote(end) + '.',
-    (direction[skill] ||
-      (options.length
-        ? 'Explain why one option fits. Change it to another choice and identify which part of the rule breaks.'
-        : 'Read the completed line aloud. Check the words on either side of your change.')) +
-      anchor +
-      pair,
-  ];
+  return grammarTask(q, skill, text.replace(/\btick (one|two|three)\b/gi, 'Choose $1'), rule);
 }

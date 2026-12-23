@@ -1,142 +1,10 @@
+import { calculation } from './calculation';
+import { paperHints } from './paperHints';
 import { variantHints } from './mathsVariants';
 import type { ItemQuestion } from '../gen/types';
 
-// Each method pairs a representation with a concrete next step. Use only visible
-// labels from diagrams, never hidden values such as the height of an unlabelled bar.
-const paths: Record<string, string> = {
-  'digit-value':
-    'Locate the named digit|Count places from the units column|Multiply the digit by the value of its column.',
-  rounding:
-    'Mark the rounding place|Check the digit immediately to its right|If that neighbour is 5 or more, round up. Replace lower whole-number places with zeros.',
-  'round-large':
-    'Find the two nearest multiples of the rounding unit|Imagine the halfway point between them|At the halfway point or above, use the higher multiple.',
-  'number-line':
-    'Read two labelled ticks|Count the gaps, not the marks|Divide the change in value by the number of gaps. Step towards the arrow.',
-  negative:
-    'Sketch a line with zero in the middle|Mark the starting value and the direction of travel|If you cross zero, split the journey there and count both stretches.',
-  roman:
-    'Break the numeral into groups|Look for a smaller symbol before a larger one|Use I=1, V=5, X=10, L=50, C=100, D=500 and M=1000. Subtract within a pair like IX.',
-  'order-numbers':
-    'Line up the decimal points|Fill empty decimal places with trailing zeros|Compare one column at a time, starting on the left.',
-  'compare-signs':
-    'Put both sides in the same form|Compare their sizes on a number line|The open side faces the larger value. Use = for matching values.',
-  money:
-    'Label each price and quantity|Use pence throughout to avoid mixing units|Find each subtotal first. For change, take the cost away from the amount paid.',
-  multistep:
-    'Separate the story into groups|Label each quantity as per group, group count or total|Work out one group total first. Check whether the question asks for a sum or a difference.',
-  'missing-digits':
-    'Line up the place-value columns|Find a column with just one unknown|Start with the units and carry or exchange before moving left.',
-  remainders:
-    'Decide what makes a complete group|Find the largest multiple that fits|For full groups ignore leftovers. To fit everyone, allow another group for leftovers.',
-  inverse:
-    'Draw arrows from start to finish|Start at the final value and reverse the last arrow|Undo addition with subtraction and multiplication with division.',
-  'known-facts':
-    'Compare the given fact with the new calculation|Identify which number changed and by what factor|Scale the result to match. For division, a larger divisor makes a smaller quotient.',
-  factors:
-    'Check whether you need factors, primes or multiples|Test divisibility by small numbers first|Factors leave no remainder. A prime has exactly two different factors.',
-  lcm: 'Draw two repeating timelines|List the first few positive multiples of each interval|Find the earliest shared entry. Add it to the start time if a clock time is needed.',
-  estimate:
-    'Aim for a nearby easy calculation|Round the numbers to friendly multiples|Do the simpler calculation and compare the size with each option.',
-  shaded:
-    'Identify the whole grid|Count equal parts in the whole and then the shaded parts|Put the shaded count over the total. For a percentage, scale to 100.',
-  'compare-fractions':
-    'Find the fraction to compare against|Give both fractions a common denominator|Compare the new numerators. Check which side of that fraction you need.',
-  'mixed-numbers':
-    'Count how many pieces make a whole|Group pieces by the denominator|Divide to find whole groups and leftovers, or multiply the wholes by the denominator and add spare pieces.',
-  'order-fdp':
-    'Put the values on one scale|Divide each numerator by its denominator and percentages by 100|Line up decimal points and compare from the left.',
-  'true-false':
-    'Check one row at a time|Convert both sides to the same units or form|Evaluate each side independently before reading the comparison sign.',
-  'fraction-context':
-    'Identify the amount that represents one whole|The denominator tells you how many equal groups to make|Divide the whole by the denominator, then take as many groups as the numerator says. Check for a remainder question.',
-  'decimal-context':
-    'Match the units first|Line up decimal points and fill gaps with zeros|For a total combine the amounts. For a difference count up from the smaller one.',
-  fdp: 'Identify the form you must give|A fraction is a division. A percentage is out of 100|To turn a decimal into a percentage multiply by 100. Reverse that for the other direction.',
-  'percent-context':
-    'Label the original whole as 100%|Split the percentage into familiar chunks|Find 10% by dividing by 10 or 1% by dividing by 100. Combine the chunks.',
-  recipe:
-    'Line up people and ingredients in two rows|Find the amount per person|Divide by the original number of people, then multiply by the new number.',
-  'ratio-share':
-    'Draw one box per ratio part|If you know the total, count all the boxes|Divide the known amount by the boxes it covers. Multiply by the boxes requested.',
-  'best-value':
-    'Make the pack sizes comparable|Use the same currency unit throughout|Divide each price by the number in the pack. Compare the unit costs.',
-  scale:
-    'Label the map and real distances|Write what one map unit represents|Use the same multiplier for each pair. Reverse with division if finding the map distance.',
-  formula:
-    'Match the letters to the quantities|Substitute the known values using brackets|A number beside a letter means multiplication. Do that before addition.',
-  equation:
-    'Imagine balanced scales|Undo the outer addition or subtraction on both sides|Divide both sides by the number multiplying the letter once the letter term is alone.',
-  'two-unknowns':
-    'Draw a bar for the smaller quantity|Build the other bar using the relationship given|Remove any extra amount before dividing the total into equal parts.',
-  pairs:
-    'Try one pair at a time|Put each value into its own letter position|Multiply before adding, then compare with the given total.',
-  sequence:
-    'Look at neighbouring terms|Subtract the earlier term from the later one|If a term is missing between them, divide the difference by the number of jumps.',
-  pattern:
-    'Mark the first term as position 1|Count jumps, starting with zero jumps at position 1|Multiply the step by one less than the position. Then adjust the starting value.',
-  convert:
-    'Underline both units|Decide how many small units fit into one larger unit|Moving to a larger unit makes the number smaller, so divide. Multiply in the reverse direction.',
-  'time-units':
-    'Separate whole units and leftovers|Check the conversion before dividing|Use 24 hours per day and 60 minutes per hour. Keep a remainder in the smaller unit.',
-  time: 'Draw a timeline with a missing point or interval|Split the journey at an exact hour|Count minutes to the hour, whole hours and remaining minutes. Regroup every 60 minutes.',
-  scales:
-    'Read two adjacent numbered marks|Count intervals between those marks|Divide the label difference by that count. Count on from the lower label.',
-  'perimeter-area':
-    'Distinguish the distance around from the space inside|Use equal or opposite sides to find missing lengths|Add boundary lengths for perimeter. For rectangular area multiply adjacent lengths.',
-  'area-formula':
-    'Find the base and perpendicular height|Ignore a sloping side when measuring height|Multiply base by height for a parallelogram. A triangle takes half that rectangle.',
-  'area-squares':
-    'Identify the area of one tile|Count complete tiles row by row|Pair partial tiles into whole squares before adding them.',
-  volume:
-    'Imagine equal layers inside the box|Multiply two known dimensions to find a layer area|Multiply by the third length for volume. If volume is given, divide it by the layer area.',
-  cubes:
-    'Separate the stacks|Count the hidden cubes supporting each top cube|Total one row of stacks at a time, then combine the rows.',
-  'angles-line':
-    'Trace the arms around the marked point|Identify a straight line or full turn|Subtract the known angles from 180° on a line or 360° around a point.',
-  'angles-cross':
-    'Trace each straight line through the crossing|Find pairs directly opposite each other|Opposite angles match. Neighbours on a straight line total 180°.',
-  'angles-triangle':
-    'Identify all three corners|Mark a right angle as 90° and check for equal sides|Subtract known angles from 180°. Divide any shared remainder between equal unknown angles.',
-  'angles-polygon':
-    'Count the sides of the polygon|Draw diagonals from one corner to form triangles|Each triangle contributes 180°. There are two fewer triangles than sides.',
-  'regular-polygon':
-    'Check where the marked angle sits|Exterior angles make one full turn|Divide 360° by the side count for one exterior angle. Its interior neighbour completes 180°.',
-  'angle-types':
-    'Picture a quarter turn and half turn|Compare each opening to 90° and 180°|Acute is below 90°, obtuse between 90° and 180°, reflex above 180° and below 360°.',
-  shapes:
-    'Sketch the solid or shape|Distinguish corners, edges and flat faces|Count the base first, then any matching top or single apex. Include hidden parts.',
-  coordinates:
-    'Read across before going up or down|Line up each point with the two axes|Corners on the same vertical line share x. Corners on the same horizontal line share y.',
-  transform:
-    'Mark the starting point and axes|For a slide, separate horizontal and vertical moves|Right adds to x and up adds to y. For reflection, match distances across the mirror line.',
-  'bar-chart':
-    'Match the category to its bar|Trace the top back to the scale|Read each needed height separately. Compare by subtraction or combine for a total.',
-  'line-graph':
-    'Match the requested labels to plotted points|Trace each point across to the numbered axis|For a change, compare the two readings. Count scale intervals carefully.',
-  'conversion-graph':
-    'Locate the starting unit on its axis|Trace from the given value to the conversion line|Turn through a right angle and read the other axis in the target unit.',
-  'pie-chart':
-    'Label the entire circle as the whole|Compare the sector to a quarter or half turn|A right angle covers one quarter. For other angles use the angle over 360°.',
-  table:
-    'Match the row and column headings|Separate total cells from parts|Use the intersection for a single reading. For a missing part, subtract known parts from the total.',
-  mean: 'Count the values, including any missing one|Connect mean, total and count|Mean × count gives the total. Remove known values to recover a missing one.',
-  'missing-boxes':
-    'Read one equation at a time|Find the operation next to a missing value|Undo that operation and substitute back to check both sides match.',
-  statements:
-    'Read each claim separately|Notice any words like always or never|Try a small example and then look for a counterexample.',
-  'complete-table':
-    'Find a complete pair first|Compare two known cells in the same row or column|Apply the same scale factor to the matching quantities.',
-  explain:
-    'Identify the exact claim being made|Test the claim with a sketch or small example|Explain how your example supports or contradicts the claim. Include a calculation or comparison.',
-  halfway:
-    'Mark the endpoints on a line|Find the distance between the two values|Add half that distance to the smaller endpoint.',
-};
-
 export function mathsHints(q: ItemQuestion, text: string): [string, string, string] {
-  const [plan, focus, step] = (
-    paths[q.typeId.slice(2)] ??
-    'Identify the unknown|Label the quantities|Sketch a bar for each amount and compare their sizes.'
-  ).split('|');
+  if (q.sourceId && paperHints[q.sourceId]) return paperHints[q.sourceId];
   const data: string[] = [];
   const i = q.input;
   if (i.kind === 'choice') data.push(...i.options);
@@ -226,7 +94,7 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
     if (move)
       return [
         move[0] + ' Read ' + quote(story.text.split('?')[0]) + ' again.',
-        focus + '. Check ' + quote(values.join(' and ') || story.text) + '.',
+        'Label the quantities in ' + quote(story.text.split('?')[0]) + '. Which ones belong together?',
         move[1] + ' Test ' + quote(i.options[0]) + ' first, then try the other two.',
       ];
   }
@@ -332,13 +200,25 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
         '. Do not count both end marks.',
       'There are ' +
         Math.abs(r.at - l.at) +
-        ' spaces between these labels. Divide the label difference by that count. Count from ' +
+        (Math.abs(r.at - l.at) === 1 ? ' space' : ' spaces') +
+        ' between these labels. Divide the label difference by that count. Count from ' +
         quote(l.text) +
         ' towards the ' +
         (scale.b === 'scale' ? 'level.' : 'arrow.'),
     ];
   }
   const angles = q.body.find((b) => b.b === 'angles');
+  if (angles?.shape === 'line' && q.typeId === 'r-angles-triangle') {
+    const secondDiagram = q.body.find((b) => b.b === 'angles' && b.shape === 'triangle');
+    if (secondDiagram?.b === 'angles')
+      return [
+        'Locate b in both diagrams. Start with the straight line.',
+        'Subtract ' + angles.labels.find((x) => /\d/.test(x)) + ' from 180° to get b.',
+        'In the triangle subtract b and ' +
+          secondDiagram.labels.find((x) => /\d/.test(x)) +
+          ' from a fresh 180° for a.',
+      ];
+  }
   if (angles) {
     const known = angles.labels.filter((t) => /\d/.test(t));
     const target = angles.labels.filter((t) => /[a-z]/i.test(t));
@@ -408,15 +288,12 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
   }
   const a = values[0] || clean[0] || goal;
   const b = values[1] || clean[1] || clean[0] || a;
-  const refs = [...new Set([...values, ...clean])].slice(0, 4);
-  const check = /\b(left|remain\w*)\b/i.test(goal) ? ' Check what stays after the change.' : '';
+  const specific = calculation(q, text, values, clean, goal);
+  if (specific) return specific;
+  // Archived questions from generators no longer present in this version.
   return [
-    plan + '. Focus on ' + goalText + '.',
-    focus +
-      '. ' +
-      (b !== a
-        ? 'How does ' + quote(a) + ' relate to ' + quote(b) + '?'
-        : 'What does ' + quote(a) + ' tell you?'),
-    step + check + (refs.length ? ' Check your working against ' + refs.map(quote).join(', ') + '.' : ''),
+    'Mark the unknown in ' + goalText + '.',
+    'Draw and label ' + quote(a) + ' and ' + quote(b) + ' using the units printed in the problem.',
+    'Check the units and try your value in ' + goalText + '.',
   ];
 }
