@@ -3,6 +3,18 @@ import type { Steps } from './calculation';
 
 export function englishFocus(q: ItemQuestion, text: string): Steps | undefined {
   const i = q.input;
+  if (q.sourceId === 'gi-past-2024-040')
+    return [
+      'Compare “his little brother” with “the park”. Which noun does each underlined word go with?',
+      'Take out “little”. Does that change the job of “his”? Try “a” or “that” in both groups.',
+      'One shows possession and one picks out a particular place. Give the broader word class that introduces both nouns.',
+    ];
+  if (q.sourceId === 'gi-past-2024-028')
+    return [
+      'Find the main event involving Amy. Which two groups of words add information to it?',
+      'Read from “Although” to “low”, then from “when” to “late”. Can either group stand on its own here?',
+      'One link introduces a contrast and one introduces a time. Name the word class that connects both clauses to the main idea.',
+    ];
   if (q.sourceId === 'gi-determiners-034')
     return [
       'Read “I opened ___ door”. You need three possible ways to introduce one door.',

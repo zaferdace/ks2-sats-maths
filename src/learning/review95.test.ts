@@ -1,3 +1,4 @@
+import { gpsReview } from './gpsReview';
 import { buildDetective } from './detective';
 import { GENERATORS } from '../english/gps/generated';
 import { it, expect } from 'vitest';
@@ -269,19 +270,24 @@ it('preserves the actual operations and units in the independent review cases', 
   expect(JSON.stringify(detective)).not.toContain('a 84 page');
 });
 it('resolves prepositions by context and does not centre the correct punctuation gap', () => {
-  const examples: [number, Difficulty, string][] = [
-    [7, 1, 'when'],
-    [1492, 1, 'when'],
-    [195, 1, 'how long'],
-    [289, 2, 'how long'],
-    [911, 1, 'when'],
-    [148, 2, 'when'],
-    [336, 1, 'topic'],
-    [264, 3, 'where'],
-    [586, 2, 'care'],
-  ];
-  for (const [n, d, cue] of examples) {
-    const q = GENERATORS['g-find-word'](createRng('D95-' + n), d)!;
+  const examples: Record<string, string> = {
+    gs523: 'when',
+    gs054: 'when',
+    gs059: 'how long',
+    gs534: 'how long',
+    gs343: 'when',
+    gs409: 'when',
+    gs031: 'topic',
+    gs217: 'where',
+    gs442: 'care',
+    gs109: 'when',
+  };
+  for (const [id, cue] of Object.entries(examples)) {
+    const q = GENERATORS['g-find-word'](createRng('D95'), 3, {
+      targets: ['prep'],
+      candidates: (items) => items.filter((s) => s.id === id),
+    })!;
+    expect(q?.sourceId).toBe(id);
     expect(hintsFor(q)[0]).toContain(cue);
   }
   for (const item of GPS_ITEMS) {
@@ -309,4 +315,20 @@ it('teaches the spelling trap without spelling out an answer', () => {
     expect(h.join(' ')).not.toMatch(/first 0 letters|eight plus h|british english|\bi have\b/);
     if (details[w.word]) expect(h[1]).toMatch(details[w.word]);
   }
+});
+
+it('keeps reviewed GPS clues connected after shuffling options', () => {
+  const seen = new Set();
+  for (const item of GPS_ITEMS) {
+    const q = fromGpsItem(item, createRng('D95-audit'));
+    const text = q.body
+      .flatMap((b) => (b.b === 'text' ? [b.text] : []))
+      .join('\n')
+      .replace(/\*\*|__([^_]+)__|\[\[|\]\]/g, '$1');
+    const h = gpsReview(q, text);
+    if (!h) continue;
+    seen.add(q.sourceId);
+    expect(hintsFor(q), q.sourceId).toEqual(h);
+  }
+  expect(seen.size).toBeGreaterThanOrEqual(325);
 });

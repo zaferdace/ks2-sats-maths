@@ -1,3 +1,4 @@
+import { gpsReview } from './gpsReview';
 import { englishFocus, readingProbe } from './englishFocus';
 import { grammarTask, highlight, probe } from './grammarTasks';
 import { spellingStep, voiceTask } from './englishTasks';
@@ -80,13 +81,18 @@ function prepWords(tokens: string[], indices: number[]): Trio {
   const roles = indices.map((j, k) => {
     const w = tokens[j].toLowerCase(),
       x = groups[k];
+    if (w === 'of') return 'what belongs together';
+    if (w === 'on' && /^(foot|television)/i.test(x)) return 'how';
+    if (w === 'at' && /^(look|laugh|shout|wave|smile|point|bark|stare)/i.test(tokens[j - 1] ?? ''))
+      return 'who or what the action is directed towards';
+    if (w === 'by' && /^the end of/i.test(x)) return 'when';
     if (w === 'about') return 'what the topic is';
     if (w === 'after' && /look(?:s|ing|ed)?$/i.test(tokens[j - 1] || '')) return 'who or what receives care';
     if (/\b(?:hours?|minutes?|years?|weeks?|months?|days?|seconds?)\b/i.test(x) && w === 'for')
       return 'how long';
     if (
       /^(during|since|until)$/.test(w) ||
-      /\b(?:dawn|sunset|sunrise|morning|evening|afternoon|night|noon|midnight|weekend|winter|summer|spring|autumn|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|breakfast|lunchtime|lunch|dinner|tea|bedtime|Christmas|yesterday|today|tomorrow|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(
+      /\b(?:dawn|sunset|sunrise|morning|evening|afternoon|night|noon|midnight|weekends?|moment|time|birthday|decade|winter|summer|spring|autumn|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days|breakfast|lunchtime|lunch|dinner|tea|bedtime|Christmas|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(
         x,
       )
     )
@@ -100,13 +106,13 @@ function prepWords(tokens: string[], indices: number[]): Trio {
     return (
       (
         {
-          from: 'where from',
+          from: 'who or where something comes from',
           with: 'who or what was involved',
           without: 'what was missing',
           despite: 'what made it surprising',
-          for: 'who it was meant for',
+          for: 'who or what it concerns',
           by: 'how or by whom',
-          to: 'where to',
+          to: 'who or where the action leads to',
           towards: 'which direction',
           into: 'where it ended up',
           through: 'which route',
@@ -363,7 +369,7 @@ export function hintsFor(q: ItemQuestion): Trio {
       .replace(/(?:^|\s+)tick (?:one|two|three)(?: boxes?)?(?: in each row[^.\n]*)?[.!]?\s*$/i, '')
       .trim() || tidy(raw);
   if (q.format === 'reasoning') return mathsHints(q, text);
-  const focused = englishFocus(q, text);
+  const focused = gpsReview(q, text) ?? englishFocus(q, text);
   if (focused) return focused;
   const speak = q.body.find((b) => b.b === 'speak');
   if (speak) {
