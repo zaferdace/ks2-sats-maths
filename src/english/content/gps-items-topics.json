@@ -21,10 +21,10 @@
     "prompt": "Tap the word that shows this sentence is about the future.",
     "input": {
       "kind": "words",
-      "tokens": ["Next", "week", "we", "will", "visit", "the", "farm", "."],
+      "tokens": ["Our", "class", "will", "visit", "the", "farm", "."],
       "pick": 1
     },
-    "answer": [3],
+    "answer": [2],
     "explain": "Will is a modal verb that shows the visit is going to happen."
   },
   {
@@ -35,7 +35,7 @@
     "prompt": "Which option completes the sentence so that it is about the future?\nTomorrow, Dev ___ his grandparents.",
     "input": {
       "kind": "choice",
-      "options": ["visited", "visits", "will visit", "was visiting"],
+      "options": ["visited", "has visited", "will visit", "was visiting"],
       "pick": 1
     },
     "answer": [2],
@@ -2964,11 +2964,11 @@
     "prompt": "Which of the following can be subordinating conjunctions that start adverbial clauses?",
     "input": {
       "kind": "choice",
-      "options": ["when", "whose", "since", "whilst", "where"],
+      "options": ["when", "whose", "since", "whilst", "which"],
       "pick": 3
     },
     "answer": [0, 2, 3],
-    "explain": "'Where' can be used as a relative pronoun.",
+    "explain": "When, since and whilst can each start an adverbial clause. Whose and which are relative pronouns.",
     "source": {
       "paper": "Oak National Academy",
       "year": 6,
@@ -4423,11 +4423,11 @@
     "prompt": "What is introduced by a determiner?",
     "input": {
       "kind": "choice",
-      "options": ["a phrase", "a noun", "a clause", "a verb"],
+      "options": ["an adverb", "a noun", "a clause", "a verb"],
       "pick": 1
     },
     "answer": [1],
-    "explain": "The word 'the' is the determiner in the clause 'the river flowed'.",
+    "explain": "In 'the river flowed', the determiner 'the' introduces the noun 'river'.",
     "source": {
       "paper": "Oak National Academy",
       "year": 6,
@@ -4804,7 +4804,7 @@
     "input": {
       "kind": "text"
     },
-    "answer": ["co-ordinating conjunction", "co-ordinating"],
+    "answer": ["co-ordinating conjunction", "co-ordinating", "co-ordinating conjunctions"],
     "explain": "Conjunctions can join words, phrases or clauses.",
     "source": {
       "paper": "Oak National Academy",
