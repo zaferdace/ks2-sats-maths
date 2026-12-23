@@ -25,6 +25,8 @@ export interface AnswerInput {
   self?: number;
   /** A grown-up accepted a typed reading answer the app marked wrong (a misspelling, say). */
   accepted?: boolean;
+  /** Explicit adult review of a two-mark calculation on paper. */
+  methodMark?: boolean;
   /** Last manual review, for merging marks from another device. */
   reviewedAt?: number;
 }
@@ -164,6 +166,13 @@ function itemCorrect(q: ItemQuestion, a: AnswerInput): boolean {
       return expected.length === chosen.length && expected.every((v, i) => v === chosen[i]);
     }
     case 'text': {
+      if (q.input.spell) {
+        const typed = normText(a.text ?? '');
+        return acceptedTexts(q).some(word => {
+          const expected = normText(word);
+          return typed === expected || (['co-operate', 'co-ordinate'].includes(expected) && typed === expected.replace('-', ''));
+        });
+      }
       const typed = loose(a.text ?? '');
       return typed !== '' && acceptedTexts(q).some((t) => loose(t) === typed);
     }
@@ -210,8 +219,18 @@ export function formNote(q: AnyQuestion, a: AnswerInput | null | undefined): str
   return null;
 }
 
-/** Marks for one question: all or nothing, except self-marked explanations (the pupil's own mark). */
+export function allowsMethod(q: AnyQuestion): boolean {
+  return q.marks === 2 && (isItem(q)
+    ? q.format === 'reasoning' && (q.input.kind === 'number' || q.input.kind === 'fraction')
+    : !!q.showMethod);
+}
+
 export function markFor(q: AnyQuestion, a: AnswerInput | null | undefined): number {
+  const score = automaticMark(q, a);
+  return score === 0 && a?.methodMark && allowsMethod(q) && !isBlank(a) ? 1 : score;
+}
+
+function automaticMark(q: AnyQuestion, a: AnswerInput | null | undefined): number {
   if (!a) return 0;
   if (!isItem(q)) {
     const v = parseAnswer(a);

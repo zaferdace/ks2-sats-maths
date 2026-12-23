@@ -1,3 +1,4 @@
+import { variantHints } from './mathsVariants';
 import type { ItemQuestion } from '../gen/types';
 
 // Each method pairs a representation with a concrete next step. Use only visible
@@ -39,7 +40,7 @@ const paths: Record<string, string> = {
   shaded:
     'Identify the whole grid|Count equal parts in the whole and then the shaded parts|Put the shaded count over the total. For a percentage, scale to 100.',
   'compare-fractions':
-    'Find the benchmark fraction|Give both fractions a common denominator|Compare the new numerators. Check which side of the benchmark you need.',
+    'Find the fraction to compare against|Give both fractions a common denominator|Compare the new numerators. Check which side of that fraction you need.',
   'mixed-numbers':
     'Count how many pieces make a whole|Group pieces by the denominator|Divide to find whole groups and leftovers, or multiply the wholes by the denominator and add spare pieces.',
   'order-fdp':
@@ -64,7 +65,7 @@ const paths: Record<string, string> = {
   formula:
     'Match the letters to the quantities|Substitute the known values using brackets|A number beside a letter means multiplication. Do that before addition.',
   equation:
-    'Imagine balanced scales|Undo the outer addition or subtraction on both sides|Divide both sides by the coefficient once the letter term is alone.',
+    'Imagine balanced scales|Undo the outer addition or subtraction on both sides|Divide both sides by the number multiplying the letter once the letter term is alone.',
   'two-unknowns':
     'Draw a bar for the smaller quantity|Build the other bar using the relationship given|Remove any extra amount before dividing the total into equal parts.',
   pairs:
@@ -184,6 +185,7 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
   const clean = data.filter(Boolean).map((s) => s.replace(/[*_[\]]/g, '').slice(0, 65));
   const values =
     text
+      .replace(/\b\d+ (?:am|pm)\b/gi, '')
       .match(
         /£?[−-]?\d[\d,]*(?:[.:/]\d+)?(?:%|°C?| (?:km|cm|mm|kg|g|m|litres|hours|minutes)\b)?|\b[MDCLXVI]{2,}\b/g,
       )
@@ -229,6 +231,8 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
       ];
   }
   const goalText = quote(goal);
+  const variant = variantHints(q, text, values, goalText);
+  if (variant) return variant;
   if (!q.sourceId && q.typeId === 'r-percent-context' && first && second) {
     const percent = values.find((x) => x.endsWith('%'));
     if (percent) {
@@ -310,16 +314,6 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
             : 'Check the units in the question.'),
       ];
   }
-  if (first && second && q.typeId === 'r-halfway' && values.length === 2)
-    return [
-      'Draw a line from ' + quote(first) + ' to ' + quote(second) + '. Mark the middle without calculating.',
-      'What is the distance between ' +
-        quote(first) +
-        ' and ' +
-        quote(second) +
-        '? Divide that distance into two equal jumps.',
-      'You can also use the mean. Work out (' + first + ' + ' + second + ') ÷ 2. Check both jumps are equal.',
-    ];
   const scale = q.body.find((b) => b.b === 'scale' || b.b === 'numberline');
   if (scale && scale.labels.length >= 2) {
     const [l, r] = scale.labels;
@@ -408,15 +402,7 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
   const a = values[0] || clean[0] || goal;
   const b = values[1] || clean[1] || clean[0] || a;
   const refs = [...new Set([...values, ...clean])].slice(0, 4);
-  // Only expose an unevaluated operation on numbers already printed in the task.
-  const op = q.explain?.match(/(?:^|[\s:])([0-9][\d,.]* [×÷+−] [0-9][\d,.]*) =/m)?.[1];
-  const setup =
-    op && op.split(/ [×÷+−] /).every((n) => values.includes(n)) && !['tf', 'choice', 'self'].includes(i.kind);
-  const last = setup
-    ? 'Try ' + quote(op) + ' on paper. '
-    : refs.length
-      ? 'Use ' + refs.map(quote).join(', ') + '. '
-      : 'For ' + quote(goal) + ' — ';
+  const last = refs.length ? 'Use ' + refs.map(quote).join(', ') + '. ' : 'For ' + quote(goal) + ' — ';
   const check = /\b(left|remain\w*)\b/i.test(goal) ? ' Check what stays after the change.' : '';
   return [
     plan +

@@ -32,6 +32,7 @@ import {
   replaceAttempt,
   selectProfile,
   setAccepted,
+  setMethodMark,
   setSelfMark,
   startAttempt,
   type Attempt,
@@ -211,6 +212,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         reviewIndex={screen.reviewIndex}
         onContinue={editable ? () => openTest(attempt) : undefined}
         onSelfMark={editable ? (index, marks) => editAttempt(attempt.id)((a) => setSelfMark(a, index, marks)) : undefined}
+        onMethodMark={editable ? (index, award) => editAttempt(attempt.id)((a) => setMethodMark(a, index, award)) : undefined}
         onAccept={editable ? (index, accepted) => editAttempt(attempt.id)((a) => setAccepted(a, index, accepted)) : undefined}
         onPractise={startPaper}
       />

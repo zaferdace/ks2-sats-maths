@@ -103,7 +103,7 @@ function prepWords(tokens: string[], indices: number[]): Trio {
     const action = quote(scene);
     return [
       'Picture this: ' + action + '. What extra detail tells you ' + role + '?',
-      'Read ' + action + ' again, then add ' + group + '. Which small word makes the two parts fit together?',
+      'Try changing ' + group + ' to a different person, time or place. Which word still tells you ' + role + '?',
       'Find ' +
         group +
         '. Look just to its left for the link that tells you ' +
@@ -251,24 +251,35 @@ const readingTips: Record<string, string> = {
 };
 export function hintsFor(q: ItemQuestion): Trio {
   const raw = q.body.flatMap((b) => (b.b === 'text' ? [b.text] : [])).join('\n');
-  const text = tidy(raw);
+  // Keep the sentence and the task, discard only standalone answer-format directions.
+  const text =
+    tidy(raw)
+      .replace(/(?:^|\s+)tick (?:one|two|three)(?: boxes?)?(?: in each row[^.\n]*)?[.!]?\s*$/i, '')
+      .trim() || tidy(raw);
   if (q.format === 'reasoning') return mathsHints(q, text);
   const speak = q.body.find((b) => b.b === 'speak');
   if (speak) {
     const w = speak.word;
+    const optionalHyphen = ['co-operate', 'co-ordinate'].includes(w);
     const at = speak.sentence.toLowerCase().indexOf(w.toLowerCase());
     const context =
       at < 0 ? '' : quote(speak.sentence.slice(0, at) + '___' + speak.sentence.slice(at + w.length)) + ' ';
     const double = w.match(/([a-z])\1/i);
     return [
-      context + 'Listen again. The word has ' + w.length + ' letters. Tap out the sounds before writing.',
+      context +
+        'Listen again. The word has ' +
+        w.replaceAll('-', '').length +
+        ' letters. ' +
+        (optionalHyphen ? 'A hyphen is optional.' : 'Tap out the sounds before writing.'),
       double
-        ? 'Watch for a doubled letter starting at position ' + (w.indexOf(double[0]) + 1) + '.'
-        : 'Check the vowel letters. There are ' + (w.match(/[aeiou]/gi)?.length ?? 0) + ' using a, e, i, o, u.',
-      'Fill in the missing letters: ' +
+        ? 'Two identical letters start at slot ' + (w.indexOf(double[0]) + 1) + '.'
+        : 'Count the vowel letters. Look for ' +
+          (w.match(/[aeiou]/gi)?.length ?? 0) +
+          ' vowels from a, e, i, o, u.',
+      (optionalHyphen ? 'One way to write it: ' : 'Fill in the missing letters: ') +
         w
           .split('')
-          .map((c, i) => (i % 3 === 0 ? c : '_'))
+          .map((c, i) => (c === '-' || i % 3 === 0 ? c : '_'))
           .join(' '),
     ];
   }
@@ -280,12 +291,38 @@ export function hintsFor(q: ItemQuestion): Trio {
   if (passage) {
     const story = readingText(passage.textId);
     const part = story?.questions.find((x) => story.id + '#' + x.id === q.sourceId)?.paragraph;
-    const clue = target || tail(text, 8);
-    const where = part ? 'paragraph ' + part : story?.title || 'the passage';
+    const location = text.match(/\b(paragraphs?|verses?|stanzas?)\s+(\d+)(?:\s*(?:to|and|[-–])\s*(\d+))?/i);
+    const poetry = story?.genre === 'poetry';
+    const where =
+      location?.[0] || (part ? (poetry ? 'verse ' : 'paragraph ') + part : story?.title || 'the passage');
+    const question =
+      lines.find((l) => l.includes('?')) ||
+      lines.find((l) => !/^(look at|read |tick |explain,|give evidence)/i.test(l)) ||
+      text;
+    const clue = target || question.match(/[“‘]([^”’]+)[”’]/)?.[1] || tail(question.replace(/\?$/, ''), 9);
     const strategy = readingTips[q.typeId] || 'Check the text for a sentence supporting your idea.';
-    return [
-      'What does the question ask about ' + quote(clue) + '? ' + strategy,
-      'Return to ' + where + '. Look for words related to ' + quote(clue) + ' or a phrase with the same meaning.',
+    if (q.sourceId === 'rt-poetry-05#q12')
+      return [
+        'Why say “sorry”? Read verses 4 to 7. What does the speaker believe at first?',
+        'Compare the accusation in verse 4 with the discovery in verse 7. What changes the speaker’s mind?',
+        'Use two details from verses 4 to 7. Explain who was blamed at first and why the discovery makes that unfair.',
+      ];
+    // A location cue should help the pupil find evidence, never quote a model answer.
+    const words = question.match(/[A-Za-z][A-Za-z'-]{3,}/g) ?? [];
+    const search = words.filter(
+      (w) =>
+        !/^(what|which|would|could|does|that|text|from|this|give|find|copy|about|think|paragraphs?|verses?|explain|words?|phrase|lines?|author|writer|evidence|look|read|your|answer|poem|story|have|with|show|tell|sentence|question|below|true|false|tick|only|three|four|first|second)$/i.test(
+          w,
+        ),
+    );
+    const anchor =
+      search.find((w) =>
+        story?.paragraphs.some((p, i) => (!part || part === i + 1) && p.toLowerCase().includes(w.toLowerCase())),
+      ) || search.at(-1);
+    const find = anchor
+      ? 'Scan ' + where + ' for “' + anchor + '” or a similar idea. Read the lines on either side.'
+      : 'Return to ' + where + '. Mark the line that best supports your choice.';
+    const last =
       input.kind === 'order'
         ? 'Locate ' + quote(input.items[0]) + ' in ' + where + '. Mark earlier and later events around it.'
         : input.kind === 'tf'
@@ -300,21 +337,32 @@ export function hintsFor(q: ItemQuestion): Trio {
               ' against ' +
               where +
               '. Can you point to evidence? Test each alternative the same way.'
-            : 'For ' +
-              quote(clue) +
-              ', ' +
-              (input.kind === 'text'
-                ? 'copy only the requested words from ' + where + '.'
-                : 'link your point to a detail from ' +
-                  where +
-                  '. ' +
-                  (q.marks > 1 ? 'Check whether you need another point or explanation.' : '')),
-    ];
+            : /find and copy|copy (?:one|a|two)/i.test(text)
+              ? 'Use the exact wording from ' +
+                where +
+                '. Check the number of words requested for ' +
+                quote(clue) +
+                '.'
+              : 'Link your point about ' +
+                quote(clue) +
+                ' to a detail in ' +
+                where +
+                '. ' +
+                (q.marks > 1
+                  ? 'Check whether you need another point or explanation.'
+                  : 'Check that it answers the question directly.');
+    return ['Focus on ' + quote(clue) + '. ' + strategy, find, last];
   }
   const skill = skillOf(q);
   if (input.kind === 'words') return words(q, input.tokens, skill);
   const tag = q.sourceId ?? '';
   if (skill === 'g-prepositions' && q.typeId !== 'g-word-class') {
+    if (tag === 'gi-prepositions-033' && text.includes('classroom'))
+      return [
+        'Picture where the children start and end their run.',
+        'Trace the move from “the dark classroom” to “the bright sunshine”. You need a direction.',
+        'Try each link before “the bright sunshine”. Which shows crossing from one space to another?',
+      ];
     const special = tag.startsWith('gi-prepositions-') && prepTasks[tag.slice(-3)];
     if (special) return special;
     if (tag === 'gi-past-2026-029')
@@ -327,7 +375,7 @@ export function hintsFor(q: ItemQuestion): Trio {
       return [
         'Think of a cat and two boxes. Which words might link the cat to the boxes?',
         'Try each word before “the boxes”. Does it tell you about position or movement?',
-        'A describing word like “sleepy” does a different job. Check which words can introduce a noun group.',
+        'Use the frame “The kitten moved ___ the boxes”. Decide which words link the kitten to a place and which describe an action or a feeling.',
       ];
     if (input.kind === 'tf') {
       const [one, two] = input.statements;
@@ -361,7 +409,73 @@ export function hintsFor(q: ItemQuestion): Trio {
     }
   }
   const [title, rule] = questionTrick(q, true);
-  const subject = lines.at(-1) || text;
+  const subject = text.match(/['“]([^'”]*_{3,}[^'”]*)['”]/)?.[1] || lines.at(-1) || text;
+  if (tag === 'gi-determiners-044' && text.includes('queue'))
+    return [
+      'Imagine the queue. Is “queue” singular or plural?',
+      'Read “queue” aloud. What sound comes first? Which article needs a vowel sound?',
+      'Try each word before “queue”. Keep two that fit one queue and its starting sound.',
+    ];
+  if (skill === 'g-subjunctive' && input.kind === 'choice')
+    return [
+      'Read ' +
+        quote(lines.length > 1 ? subject : input.options[0]) +
+        '. Is it an imagined situation, a formal request or a statement of fact?',
+      'Try the verb in ' +
+        quote(input.options[0]) +
+        ' in context. Is the sentence describing a fact or something someone wants?',
+      'Compare ' +
+        list(input.options.slice(0, 2)) +
+        '. For a formal request test the base form. For an imaginary condition try the form that goes with “they”. Check every option.',
+    ];
+  if (skill === 'g-subjunctive' && input.kind === 'text') {
+    const imaginary = /\bif\b|wish/i.test(subject);
+    return [
+      'Read ' + quote(subject) + '. Is this an imaginary situation or a request?',
+      imaginary
+        ? 'Try replacing the subject in ' +
+          quote(subject) +
+          ' with “they”. Listen for the past form of be that fits.'
+        : 'In ' + quote(subject) + ', find what someone wants to happen. Which action follows the request?',
+      imaginary
+        ? 'Keep the verb form you tried with “they” when you put the original subject back into ' +
+          quote(subject) +
+          '.'
+        : 'Use the base form after a formal demand. Check the gap in ' +
+          quote(subject) +
+          ' without adding an -s ending.',
+    ];
+  }
+  if (
+    (tag === 'gi-verb-forms-161' || tag === 'gi-verb-forms-207') &&
+    input.kind === 'text' &&
+    q.answer === 'will'
+  ) {
+    const action = tag.endsWith('161') ? 'visit' : 'take';
+    return [
+      'Which action is planned in ' + quote(subject.replace(/\bwill\b/i, '___')) + '?',
+      'Find “' + action + '”. It is the main action. Which helper puts it in the future?',
+      'Change the plan into a possibility using “might ' + action + '”. Which single word did you replace?',
+    ];
+  }
+  if (skill === 'g-active-passive' && lines.length > 1 && /rewrites?|change|rewrite/i.test(lines[0])) {
+    const doer = subject.match(/\bby (.+?)[.!?]?$/i)?.[1];
+    const active = /\bactive\b/i.test(lines[0]) && !/active to passive/i.test(lines[0]);
+    return [
+      'Picture the action in ' + quote(subject) + '. Who does it and what receives it?',
+      doer
+        ? 'The words after “by” name the doer. What job does “' + doer + '” have in the new sentence?'
+        : 'Identify the doer and receiver in ' +
+          quote(subject) +
+          '. Keep both roles the same when you rewrite it.',
+      'Keep the time of ' +
+        quote(subject) +
+        '. ' +
+        (active
+          ? 'Start with the doer and check that it performs the action.'
+          : 'Put the receiver first and use a form of be with the past participle.'),
+    ];
+  }
   if (input.kind === 'gap') {
     const t = input.tokens;
     const pos = Number(q.answer.split(',')[0]);

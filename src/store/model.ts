@@ -1,6 +1,6 @@
 // App data and the pure functions that change it. React state holds one StoreData value;
 // persist.ts writes it to localStorage.
-import { awaitingMark, emptyAnswer, markFor, maxMarks, type AnswerInput } from '../answer/answer';
+import { allowsMethod, isBlank, awaitingMark, emptyAnswer, markFor, maxMarks, type AnswerInput } from '../answer/answer';
 import type { GrammarTopicId } from '../english/types';
 import { DAYS } from '../gen/blueprint';
 import { isItem, SUBJECT_OF, type AnyQuestion, type LevelChoice, type PaperKind, type Subject } from '../gen/types';
@@ -334,6 +334,17 @@ export function scoreOf(attempt: Attempt, from = 0, to = attempt.questions.lengt
     out.total += maxMarks(q);
   }
   return out;
+}
+
+// Only change the requested submitted calculation. Do not regrade historical papers.
+export function setMethodMark(a: Attempt, i: number, award: boolean): Attempt {
+  const q = a.questions[i];
+  const previous = a.answers[i];
+  if (!q || !previous || isBlank(previous) || !allowsMethod(q) || a.markedAt[i] == null ||
+      a.marks[i] !== (award ? 0 : 1) || !!previous.methodMark === award) return a;
+  const updated = { ...previous, methodMark: award, reviewedAt: Math.max(Date.now(), (previous.reviewedAt ?? 0) + 1) };
+  if (markFor(q, updated) !== (award ? 1 : 0)) return a;
+  return { ...a, answers: setAt(a.answers, i, updated), marks: setAt(a.marks, i, award ? 1 : 0) };
 }
 
 /** Gives a written explanation its marks (after Finish, or changed later by a grown-up). */

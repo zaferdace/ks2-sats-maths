@@ -2090,7 +2090,7 @@
     "prompt": "What kind of determiners are 'a', 'an' and 'the'?",
     "input": {
       "kind": "choice",
-      "options": ["possessive pronouns", "articles", "nouns"],
+      "options": ["possessive determiners", "articles", "nouns"],
       "pick": 1
     },
     "answer": [1],
@@ -2185,11 +2185,11 @@
     "prompt": "Which type of determiner are the following words? a, an, the",
     "input": {
       "kind": "choice",
-      "options": ["possessive pronouns", "adjectives", "articles"],
+      "options": ["possessive determiners", "adjectives", "articles"],
       "pick": 1
     },
     "answer": [2],
-    "explain": "Possessive pronouns are words like 'my' and 'your' which tell us who the noun belongs to.",
+    "explain": "A, an and the are articles. My and your are possessive determiners when they come before nouns.",
     "source": {
       "paper": "Oak National Academy",
       "year": 4,
@@ -2299,11 +2299,11 @@
     "prompt": "Which determiners could be used in the gap in the following sentence? '__________ queue is never-ending!'",
     "input": {
       "kind": "choice",
-      "options": ["some", "this", "the", "my"],
+      "options": ["these", "this", "the", "an"],
       "pick": 2
     },
     "answer": [1, 2],
-    "explain": "Try saying the sentence with each of the determiners in the gap - which ones make sense?",
+    "explain": "Queue is singular and begins with a consonant sound. This queue and the queue both fit. These needs a plural noun, and an needs a vowel sound.",
     "source": {
       "paper": "Oak National Academy",
       "year": 6,
@@ -2379,7 +2379,7 @@
       "pick": 2
     },
     "answer": [1, 2],
-    "explain": "Possessive pronouns are a type of determiner that show who a noun belongs to.",
+    "explain": "The introduces hills. Our is a possessive determiner introducing bus.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -2398,7 +2398,7 @@
       "pick": 2
     },
     "answer": [0, 3],
-    "explain": "Possessive pronouns introduce nouns to show who they belong to like 'my', 'their' and 'his'.",
+    "explain": "The introduces dog. Its is a possessive determiner introducing kennel.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -2436,7 +2436,7 @@
       "pick": 2
     },
     "answer": [0, 1],
-    "explain": "'Your' is a possessive pronoun.",
+    "explain": "Those and these point to specific things. Your is a possessive determiner before books.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -2470,7 +2470,7 @@
     "prompt": "Which type of determiner is used in this sentence? 'We had plenty of time to get there.'",
     "input": {
       "kind": "choice",
-      "options": ["demonstrative", "quantifier", "article", "possessive pronoun"],
+      "options": ["demonstrative", "quantifier", "article", "possessive determiner"],
       "pick": 1
     },
     "answer": [1],
@@ -2999,14 +2999,14 @@
     "type": "g-verb-forms",
     "topic": "future",
     "level": 1,
-    "prompt": "Which of the following sentences is written in the simple future tense?",
+    "prompt": "Which of the following sentences is written in the future form with will?",
     "input": {
       "kind": "choice",
       "options": ["We will go to the post office tomorrow.", "The flowers have died because no one fed them any water.", "The lion yawns sleepily."],
       "pick": 1
     },
     "answer": [0],
-    "explain": "The future tense is used when something hasn't happened yet!",
+    "explain": "Will followed by a base verb can describe a future event. Look for that pattern in each clause.",
     "source": {
       "paper": "Oak National Academy",
       "year": 3,
@@ -3268,11 +3268,11 @@
     "prompt": "In this sentence, what kind of determiner is used? 'We walked into the cinema and bought a ticket each.'",
     "input": {
       "kind": "choice",
-      "options": ["possessive pronouns", "articles", "nouns"],
+      "options": ["possessive determiners", "articles", "nouns"],
       "pick": 1
     },
     "answer": [1],
-    "explain": "Possessive pronouns are words like 'my', 'his' and 'our'.",
+    "explain": "The and a are articles. My and our are possessive determiners before nouns.",
     "source": {
       "paper": "Oak National Academy",
       "year": 4,
@@ -3322,14 +3322,14 @@
     "type": "g-prepositions",
     "topic": "prepositions",
     "level": 1,
-    "prompt": "Which preposition best completes this sentence? 'When the maths lesson was over, we ran out __________ the sun.'",
+    "prompt": "Which preposition shows movement from indoors to outdoors?\nWhen the lesson ended, we ran out of the dark classroom ____ the bright sunshine.",
     "input": {
       "kind": "choice",
-      "options": ["of", "into", "through", "for"],
+      "options": ["during", "into", "between", "until"],
       "pick": 1
     },
     "answer": [1],
-    "explain": "Try the four options in the gap to see which one makes the most sense. Remember: we are trying to create a preposition phrase to help show where the character is going.",
+    "explain": "Into shows movement from the classroom to a new place in the sunshine.",
     "source": {
       "paper": "Oak National Academy",
       "year": 4,
@@ -3379,14 +3379,14 @@
     "type": "g-verb-forms",
     "topic": "future-progressive",
     "level": 1,
-    "prompt": "Which sentence is written in the progressive future tense?",
+    "prompt": "Which sentence is written in the future progressive form?",
     "input": {
       "kind": "choice",
       "options": ["We were looking at the map closely.", "They will be wondering where we are.", "You weren't concentrating properly.", "I am looking for the station."],
       "pick": 1
     },
     "answer": [1],
-    "explain": "The auxiliary verb from the infinitive 'to be' tells us the tense. Read each auxiliary verb again by itself to find the future one.",
+    "explain": "Will be followed by an -ing form describes an action in progress at a future time.",
     "source": {
       "paper": "Oak National Academy",
       "year": 3,
@@ -3493,12 +3493,12 @@
     "type": "g-verb-forms",
     "topic": "future",
     "level": 1,
-    "prompt": "Which tense tells us that the action is yet to happen / has not happened yet?",
+    "prompt": "Write the modal verb that shows future time in this sentence.\nWe will visit the museum tomorrow.",
     "input": {
       "kind": "text"
     },
-    "answer": ["future tense", "future"],
-    "explain": "The past tense tells us about action that has already happened. The present tense tells us about action that is happening right now.",
+    "answer": ["will"],
+    "explain": "Will is the modal verb before visit. Tomorrow tells us when the visit will happen.",
     "source": {
       "paper": "Oak National Academy",
       "year": 3,
@@ -3548,14 +3548,14 @@
     "type": "g-verb-forms",
     "topic": "future-progressive",
     "level": 1,
-    "prompt": "Which words tell you that the following sentence is in the progressive future tense? 'Five kangaroos will be visiting the zoo next week.'",
+    "prompt": "Which words tell you that the following sentence is in the future progressive form? 'Five kangaroos will be visiting the zoo next week.'",
     "input": {
       "kind": "choice",
       "options": ["five kangaroos", "next week", "the zoo", "will be", "be visiting"],
       "pick": 1
     },
     "answer": [3],
-    "explain": "'Next week' tells us something about the time frame being in the future, but it is not a verb. Find the part of the verb that tells you that the kangaroos' visit is yet to happen.",
+    "explain": "Will be followed by an -ing form describes an action in progress at a future time.",
     "source": {
       "paper": "Oak National Academy",
       "year": 3,
@@ -3586,14 +3586,14 @@
     "type": "g-verb-forms",
     "topic": "future-progressive",
     "level": 1,
-    "prompt": "Which of these is written in the progressive future tense?",
+    "prompt": "Which of these is written in the future progressive form?",
     "input": {
       "kind": "choice",
       "options": ["The class was hoping to win the Attendance Award.", "Jun is enjoying the school residential.", "Miss Ofoedu will be arriving slightly late today."],
       "pick": 1
     },
     "answer": [2],
-    "explain": "The auxiliary verb 'is' shows action that is happening in the present.",
+    "explain": "Will be followed by an -ing form describes an action in progress at a future time.",
     "source": {
       "paper": "Oak National Academy",
       "year": 4,
@@ -3738,14 +3738,14 @@
     "type": "g-verb-forms",
     "topic": "future-progressive",
     "level": 1,
-    "prompt": "Which of these sentences is in the progressive future tense?",
+    "prompt": "Which of these sentences is in the future progressive form?",
     "input": {
       "kind": "choice",
       "options": ["Aisha's cousin was driving to pick us up from the park.", "Aisha's cousin will be picking us up from the park.", "Aisha's cousin is coming to collect us from the park."],
       "pick": 1
     },
     "answer": [1],
-    "explain": "The auxiliary verb 'was' shows action in the past.",
+    "explain": "Will be followed by an -ing form describes an action in progress at a future time.",
     "source": {
       "paper": "Oak National Academy",
       "year": 4,
@@ -3871,10 +3871,10 @@
     "type": "g-verb-forms",
     "topic": "future",
     "level": 1,
-    "prompt": "What is the tense of this sentence: 'You'll have a great time here'.",
+    "prompt": "Which description fits the verb group in this sentence? 'You’ll have a great time here.'",
     "input": {
       "kind": "choice",
-      "options": ["simple past tense", "simple present tense", "simple future tense"],
+      "options": ["simple past tense", "simple present tense", "will + base verb (future time)"],
       "pick": 1
     },
     "answer": [2],
@@ -4042,14 +4042,14 @@
     "type": "g-verb-forms",
     "topic": "future",
     "level": 3,
-    "prompt": "Which simple tense uses an auxiliary verb?",
+    "prompt": "Which verb group uses a modal verb to talk about the future?",
     "input": {
       "kind": "choice",
-      "options": ["simple past", "simple present", "simple future"],
+      "options": ["played", "plays", "will play"],
       "pick": 1
     },
     "answer": [2],
-    "explain": "An auxiliary verb is a 'helping' verb that is paired with the main verb in a clause.",
+    "explain": "Will is a modal verb. The main verb after it stays in its base form.",
     "source": {
       "paper": "Oak National Academy",
       "year": 6,
@@ -4216,7 +4216,7 @@
     "prompt": "'I finished my homework.' What tense is this sentence written in?",
     "input": {
       "kind": "choice",
-      "options": ["simple past tense", "progressive past tense", "simple future tense", "progressive present tense"],
+      "options": ["simple past tense", "progressive past tense", "will + base verb (future time)", "progressive present tense"],
       "pick": 1
     },
     "answer": [0],
@@ -4403,7 +4403,7 @@
     "type": "g-verb-forms",
     "topic": "future",
     "level": 1,
-    "prompt": "What is the **auxiliary verb** in this simple future tense sentence? 'We will take the bus.'",
+    "prompt": "What is the **modal verb** in this sentence? 'We will take the bus.'",
     "input": {
       "kind": "text"
     },
@@ -5242,7 +5242,7 @@
       "pick": 1
     },
     "answer": [2],
-    "explain": "Look for two verbs in the same simple tense - remember that the simple future tense uses the auxiliary verb 'will'.",
+    "explain": "Will followed by a base verb can describe a future event. Look for that pattern in each clause.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -5254,14 +5254,14 @@
     "type": "g-verb-forms",
     "topic": "future",
     "level": 2,
-    "prompt": "Tick the sentence that is written in the simple future tense throughout.",
+    "prompt": "Tick the sentence that uses **will** with a main verb in every clause.",
     "input": {
       "kind": "choice",
       "options": ["Mr. McIntyre, who is very strict, will teach us next year.", "As the sun rises, the temperature increases.", "Year 4 will sing their song and Year 5 will say a prayer."],
       "pick": 1
     },
     "answer": [2],
-    "explain": "Remember that the simple future tense is formed from two verbs - the auxiliary verb 'will' and a main verb.",
+    "explain": "Will followed by a base verb can describe a future event. Look for that pattern in each clause.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -5368,14 +5368,14 @@
     "type": "g-verb-forms",
     "topic": "future",
     "level": 2,
-    "prompt": "Which simple tense requires an auxiliary verb to 'help' the main verb?",
+    "prompt": "Which verb group describes a plan for tomorrow using a modal verb?",
     "input": {
       "kind": "choice",
-      "options": ["simple past", "simple present", "simple future"],
+      "options": ["visited", "visits", "will visit"],
       "pick": 1
     },
     "answer": [2],
-    "explain": "An example of a sentence in the simple future tense would be 'They will find us.'.",
+    "explain": "Will is a modal verb. The main verb after it stays in its base form.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -5394,7 +5394,7 @@
       "pick": 1
     },
     "answer": [0],
-    "explain": "Look for two verbs in the same simple tense - remember that the simple future tense uses the auxiliary verb 'will'.",
+    "explain": "Will followed by a base verb can describe a future event. Look for that pattern in each clause.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,
@@ -5413,7 +5413,7 @@
       "pick": 1
     },
     "answer": [1],
-    "explain": "Remember that the simple future tense is formed from two verbs - the auxiliary verb 'will' and a main verb.",
+    "explain": "Will followed by a base verb can describe a future event. Look for that pattern in each clause.",
     "source": {
       "paper": "Oak National Academy",
       "year": 5,

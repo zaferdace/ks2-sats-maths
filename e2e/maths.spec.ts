@@ -256,3 +256,21 @@ test('timed reasoning never offers hints', async ({ page }) => {
   await expect(page.getByLabel('Time left in the mock test')).toBeVisible();
   await expect(page.locator('.trick-hint, .trick-card')).toHaveCount(0);
 });
+
+test('a grown-up can give and undo one written method mark after the paper', async ({ page }) => {
+  await createProfile(page);
+  const paper = await startPaper(page, 'Paper 1: Arithmetic', 'New full paper');
+  const index = paper.questions.findIndex(q => !isItem(q) && q.showMethod && q.marks === 2);
+  expect(index).toBeGreaterThanOrEqual(0);
+  await goToQuestion(page, index);
+  await tapNumber(page, paper.questions[index].answer === '1/1' ? '2' : '1');
+  await finish(page, 1, paper.questions.length);
+  const row = page.locator('#review-' + index);
+  await row.getByText('Grown-up review · written method').tap();
+  await row.getByRole('button', { name: /I checked the working/ }).tap();
+  await expect(row).toContainText('1/2 marks');
+  await expect(resultScore(page)).toHaveText('1 / 44');
+  await row.getByRole('button', { name: 'Undo method mark' }).tap();
+  await expect(row).toContainText('0/2 marks');
+  await expect(resultScore(page)).toHaveText('0 / 44');
+});

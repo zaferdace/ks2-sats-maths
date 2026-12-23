@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { awaitingMark, formatCorrect, formatInput, formNote, isBlank, maxMarks } from '../answer/answer';
+import { allowsMethod, awaitingMark, formatCorrect, formatInput, formNote, isBlank, maxMarks } from '../answer/answer';
 import { Button } from '../components/ui/button';
 import { Card, CardTitle } from '../components/ui/card';
 import { Progress } from '../components/ui/progress';
@@ -51,6 +51,7 @@ interface Props {
   /** Gives a written explanation its marks (or changes them). */
   onSelfMark?: (index: number, marks: number) => void;
   /** A grown-up accepts, or stops accepting, a typed reading answer marked wrong. */
+  onMethodMark?: (index: number, award: boolean) => void;
   onAccept?: (index: number, accepted: boolean) => void;
   /** Starts a topic practice (the question types that went wrong). */
   onPractise?: (request: StartRequest) => void;
@@ -59,7 +60,7 @@ interface Props {
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-export function ResultScreen({ attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onAccept, onPractise }: Props) {
+export function ResultScreen({ attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise }: Props) {
   const first = attempt.markedAt.indexOf(at);
   if (first === -1) {
     return (
@@ -79,7 +80,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
   const timeMs = indexes.reduce((s, i) => s + attempt.timeMs[i], 0);
   const soFar = scoreOf(attempt);
   // Paper 1's two-mark questions (long multiplication and division) get their own note below.
-  const hasTwoMarkers = attempt.paper === 'reasoning' && indexes.some((i) => maxMarks(attempt.questions[i]) > 1);
+  const hasTwoMarkers = attempt.paper === 'reasoning' && indexes.some((i) => allowsMethod(attempt.questions[i]));
   const hasMethod = indexes.some((i) => {
     const q = attempt.questions[i];
     return !isItem(q) && q.showMethod;
@@ -216,7 +217,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
         note(
           'info',
           PenLine,
-          'Two-mark questions score 2 or 0 here. In the real test, a correct method can still earn 1 mark when the answer is wrong, so show your working on paper.',
+          'Show your working on paper. For two-mark calculations, a grown-up can review the method on the original device. This is a practice estimate.',
         )}
       {hasMethod &&
         note(
@@ -367,6 +368,16 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                       <span className="method-tip">
                         <strong>How to do it:</strong> {METHOD_TIPS[q.typeId]}
                       </span>
+                    )}
+                    {given?.methodMark && <span>1 method mark · reviewed by a grown-up</span>}
+                    {onMethodMark && !right && allowsMethod(q) && !isBlank(given) && (got === 0 || given?.methodMark) && (
+                      <details>
+                        <summary>Grown-up review · written method</summary>
+                        <p>Check the original working on paper. Only award a mark for a complete, correct method with a calculation slip. Use the mark scheme if available. A guess or an incomplete method earns no credit.</p>
+                        <button type="button" className="btn btn-ghost small" onClick={() => onMethodMark(i, !given?.methodMark)}>
+                          {given?.methodMark ? 'Undo method mark' : 'I checked the working · award 1 mark'}
+                        </button>
+                      </details>
                     )}
                     {onAccept && acceptable && (!right || given?.accepted) && (
                       <button type="button" className="btn btn-ghost small" onClick={() => onAccept(i, !given?.accepted)}>

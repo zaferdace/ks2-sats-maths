@@ -58,6 +58,7 @@ export const trickFor = (id: string): Trick => table[id] ?? general;
 export function questionTrick(q: ItemQuestion, hint = false): Trick {
   // Never tell a word-class question which class its answer belongs to.
   if (hint && q.typeId === 'g-word-class') return general;
+  if (hint && q.typeId === 'g-subjunctive') return ['Imagine or insist', 'Does the speaker imagine something or ask for it to happen?'];
   const id = skillOf(q);
   const prompt = q.body.flatMap(b => b.b === 'text' ? [b.text] : []).join(' ');
   if (id === 'g-prepositions' && hint && /\bin\b.*\bon\b.*\bat\b/i.test(prompt))
