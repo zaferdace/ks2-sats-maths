@@ -21,6 +21,30 @@ const tail = (text: string, n = 5) => text.split(/\s+/).slice(-n).join(' ');
 
 const scenes: [RegExp, ...Trio][] = [
   [
+    /letter was written in secret code/i,
+    'Trace the letter’s story. When did it happen, how was the message written and where was it hidden?',
+    'Separate the time, the method and the hiding place. Each detail starts with a short link.',
+    'Check the words just before “the war”, “secret code” and “an old book”. Tap the links alone.',
+  ],
+  [
+    /galaxies through enormous telescopes/i,
+    'Where do the scientists work? What equipment helps them see distant galaxies?',
+    'One link introduces a workplace. The other shows how the scientists use an instrument.',
+    'Check the words before “the observatory” and “enormous telescopes”. Leave the descriptions untouched.',
+  ],
+  [
+    /dog that belongs to our neighbours/i,
+    'Who owns the dog? Who hears the barking? Find a different link for each person or group.',
+    'Read “belongs” and “is barking” separately. Find the word following each action or relationship.',
+    'Check the links immediately before “our neighbours” and “the postman”. Select just the links.',
+  ],
+  [
+    /winners will be announced at the end/i,
+    'When will the winners be announced? Look for two links inside a single time detail.',
+    'One link introduces a point in time. The other tells you which event is ending.',
+    'Look just before “the end” and “the assembly”. Tap the two linking words alone.',
+  ],
+  [
     /puppy ran through/i,
     'Trace the route the puppy ran with your finger. Where does it pass and who is it heading for?',
     '“ran” gives the action. Find two short words that add details about the route.',
@@ -70,7 +94,12 @@ function prepWords(tokens: string[], indices: number[], tags?: string[]): Trio {
   const groups = indices.map((i) => {
     // Annotated sentence bank: follow modifiers up to the head, even in a long noun phrase.
     if (tags) {
-      const head = tags.findIndex((tag, j) => j > i && (tag === 'noun' || tag === 'pron'));
+      const head = tags.findIndex(
+        (tag, j) =>
+          j > i &&
+          (tag === 'noun' || tag === 'pron') &&
+          !(/['’]s$/i.test(tokens[j]) && tags[j + 1] === 'noun'),
+      );
       if (head > i && !indices.some((other) => other > i && other <= head))
         return tokens.slice(i + 1, head + 1).join(' ');
     }
@@ -87,6 +116,7 @@ function prepWords(tokens: string[], indices: number[], tags?: string[]): Trio {
   const roles = indices.map((j, k) => {
     const w = tokens[j].toLowerCase(),
       x = groups[k];
+    if (w === 'of' && /^heard$/i.test(tokens[j - 1] ?? '')) return 'what the person heard about';
     if (w === 'of') return 'what belongs together';
     if (w === 'on' && /^(foot|television)/i.test(x)) return 'how';
     if (
@@ -96,7 +126,7 @@ function prepWords(tokens: string[], indices: number[], tags?: string[]): Trio {
         .some((t) => /^(look|laugh|shout|wave|smile|point|bark|stare)/i.test(t))
     )
       return 'who or what the action is directed towards';
-    if (w === 'by' && /^the end of/i.test(x)) return 'when';
+    if (/^(at|by)$/.test(w) && /^the end of$/i.test(tokens.slice(j + 1, j + 4).join(' '))) return 'when';
     if (w === 'by' && /skate park/.test(x)) return 'where';
     if (w === 'in' && /minutes|hours/.test(x)) return 'how long';
     if (w === 'in' && /condition|circle|light|ships|rocket/.test(x)) return 'how or in what conditions';
@@ -821,8 +851,10 @@ export function hintsFor(q: ItemQuestion): Trio {
         ((
           {
             nouns:
-              /^[A-Z]/.test(target) && !/s$/.test(target)
-                ? 'Could a different name of a person or place fit here?'
+              /^[A-Z]/.test(target) &&
+              (!/s$/.test(target) ||
+                /^(Christmas|Mars|Wales|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days)$/.test(target))
+                ? 'Could another name fit here? Try a different person, place or date.'
                 : 'Could you put “the” in front of the replacement?',
             verbs: 'Can it change tense?',
             adjectives: 'Does it describe a noun?',

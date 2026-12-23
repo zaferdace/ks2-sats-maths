@@ -378,7 +378,7 @@ export function grammarTask(q: ItemQuestion, skill: string, text: string, rule: 
   }
   if (skill === 'g-relative-pronouns' && gap)
     return [
-      'Look immediately before “' + gap + '”. Find the person or thing being described.',
+      'Find the gap in “' + gap + '”. Read back from the gap to find the person or thing being described.',
       test,
       'Read the extra information on its own. Does the gap stand for an owner, a person or an object? ' +
         (options.length ? 'Compare ' + pair + '.' : 'Put the link back without repeating the noun.'),

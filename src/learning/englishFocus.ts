@@ -1,13 +1,114 @@
 import type { ItemQuestion } from '../gen/types';
 import type { Steps } from './calculation';
 
+const sentenceClues = new Map<string, Steps>([
+  [
+    'gi-relative-pronouns-001',
+    [
+      'Picture the finish line. Is the race itself the winner, or is it the girl?',
+      'Say “The girl won the race”. The link must do the job of “the girl” before “won”.',
+      'Choose a link for a person doing an action. A time or place link would leave “won” without a subject.',
+    ],
+  ],
+  [
+    'gi-relative-pronouns-002',
+    [
+      'Separate the description of the taste from the part about baking. What did Dad make?',
+      'Try “Dad made the cake”. Dad already does the action, so the link stands for the object he made.',
+      'Choose the link for a thing. Check by reading past the baking detail to “was delicious”.',
+    ],
+  ],
+  [
+    'gi-relative-pronouns-009',
+    [
+      'Two things happen here. The boy goes to the office. What gets lost?',
+      'Try “The boy’s bag was lost”. Notice the ownership shown by the apostrophe.',
+      'Replace “the boy’s” with a single linking word showing ownership. Keep “bag” straight after it.',
+    ],
+  ],
+  [
+    'gi-relative-pronouns-010',
+    [
+      'Find the retirement news first. What does the swimming detail tell you about the teacher?',
+      'Say “The teacher taught me to swim”. The gap takes the place of the person doing the teaching.',
+      'Use a link for a person as the subject of “taught”. Read it back without adding “he” or “she”.',
+    ],
+  ],
+  [
+    'gi-relative-pronouns-011',
+    [
+      'Imagine two buses, one going to town and one going to school. How can you identify the late bus?',
+      'Try “The bus goes to town”. The gap replaces the vehicle, not its destination.',
+      'Use a link for a thing as the subject of “goes”. Check the main message still reads “The bus is late again”.',
+    ],
+  ],
+  [
+    'gi-relative-pronouns-015',
+    [
+      'The artist lives in the village. Did we see the artist or the artwork?',
+      'Rebuild the detail as “We saw the artist’s paintings”. Notice the connection between the artist and the work.',
+      'Choose the link doing the job of “the artist’s” directly before “paintings”. It must show belonging.',
+    ],
+  ],
+  [
+    'gi-relative-pronouns-022',
+    [
+      'Lift out the words between the commas. What still has a dinosaur skeleton?',
+      'The opening date is extra information. The missing word stands for the building as the subject of “opened”.',
+      'Use a link for a thing in a clause set off by commas. Avoid “that” in this kind of extra detail.',
+    ],
+  ],
+  [
+    'gi-past-2025-018',
+    [
+      'Keep the plan to plant potatoes as the main message. What fact from the box needs to fit inside it?',
+      'Start from “My uncle lives on a farm”. Replace the repeated person with a link instead of starting a new sentence.',
+      'Check for a person link and a verb about his home. Lift out the whole clause and check the planting plan still makes sense.',
+    ],
+  ],
+  [
+    'gi-past-2019-008',
+    [
+      'Read the sentence aloud. Two spellings sound alike here, so listening alone may not help.',
+      'The missing link stands for the music. Discard the spelling for a character in a magic story.',
+      'Check the position after “music”. You are still inside the same sentence, so check the first letter’s case.',
+    ],
+  ],
+  [
+    'gi-past-2019-036',
+    [
+      'Read straight from “His sister” to “is learning to speak Polish”. The commas let you add a detail about her.',
+      'Look for a link referring to a person. Avoid “that” for a removable detail between commas.',
+      'Check capitals too. The link continues a sentence, but a person’s name still needs a capital letter.',
+    ],
+  ],
+  [
+    'gi-commas-031',
+    [
+      'Imagine Noah is listening. Is he being asked a question, or is he the subject of a drawing?',
+      'Move his name to the start and say “Noah, can we draw?” Listen for the break separating the listener from the question.',
+      'Move his name back to the end. Keep the question together and use a comma to set the listener’s name apart.',
+    ],
+  ],
+  [
+    'gi-extension-059',
+    [
+      'Imagine the birds flying. Find a detail about the time and another about their route.',
+      '“Dawn” tells you when. “The lake” is the stretch of water on their path. Find the link introducing each detail.',
+      'Try changing “dawn” to “noon” and “the lake” to “the fields”. Tap only the two words introducing those groups.',
+    ],
+  ],
+]);
+
 export function englishFocus(q: ItemQuestion, text: string): Steps | undefined {
+  const specific = sentenceClues.get(q.sourceId ?? '');
+  if (specific) return [...specific];
   const i = q.input;
   if (i.kind === 'words' && /\b(?:subordinating|co-ordinating) conjunction/i.test(text)) {
     const sub = /subordinating/.test(text);
     const focus: Record<string, string> = {
       'gi-conjunctions-013':
-        'Compare the bell ringing and the children lining up. Which detail tells us when?',
+        'Compare the bell ringing and the children lining up. Which detail gives the time?',
       'gi-conjunctions-022': 'Separate the muddy path from the walk. Which link pairs two directions?',
       'gi-past-2024-036':
         'Compare the difficult journey and the good time the travellers made. Separate out the reason and the timing.',
