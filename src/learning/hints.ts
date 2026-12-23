@@ -116,7 +116,10 @@ function prepWords(tokens: string[], indices: number[], tags?: string[]): Trio {
   const roles = indices.map((j, k) => {
     const w = tokens[j].toLowerCase(),
       x = groups[k];
-    if (w === 'of' && /^heard$/i.test(tokens[j - 1] ?? '')) return 'what the person heard about';
+    if (w === 'of' && /^heard$/i.test(tokens[j - 1] ?? ''))
+      return /Amira had never heard/i.test(story)
+        ? 'what she had never heard about'
+        : 'what the person heard about';
     if (w === 'of') return 'what belongs together';
     if (w === 'on' && /^(foot|television)/i.test(x)) return 'how';
     if (

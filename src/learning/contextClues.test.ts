@@ -30,6 +30,7 @@ it.each([
 });
 
 it('separates the listener, time phrase and dependent clause from distractors', () => {
+  expect(steps('gi-commas-031', 'a')[0]).toContain('person being drawn');
   expect(steps('gi-commas-031', 'a')[1]).toContain('Noah, can we draw?');
   expect(steps('gi-extension-059', 'a').join(' ')).not.toContain('dawn the birds');
   expect(steps('gi-conjunctions-013', 'a').join(' ')).not.toMatch(/\bwhen\b/i);
@@ -44,6 +45,9 @@ it.each([
 ] as const)('uses the preposition in context QT4-%i', (n, d, expected) => {
   const q = GENERATORS['g-find-word'](createRng('QT4-' + n), d)!;
   expect(hintsFor(q).join(' ')).toContain(expected);
+  if (n === 305) {
+    for (const index of [0, 2]) expect(hintsFor(q)[index]).toContain('what she had never heard about');
+  }
 });
 
 it.each([

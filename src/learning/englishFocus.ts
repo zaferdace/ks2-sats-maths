@@ -85,7 +85,7 @@ const sentenceClues = new Map<string, Steps>([
   [
     'gi-commas-031',
     [
-      'Imagine Noah is listening. Is he being asked a question, or is he the subject of a drawing?',
+      'Imagine Noah is listening. Is he being asked a question, or is he the person being drawn?',
       'Move his name to the start and say “Noah, can we draw?” Listen for the break separating the listener from the question.',
       'Move his name back to the end. Keep the question together and use a comma to set the listener’s name apart.',
     ],
