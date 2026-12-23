@@ -1,6 +1,5 @@
 import {
   answerByTapping,
-  card,
   chooseLevel,
   chooseSubject,
   createProfile,
@@ -110,7 +109,8 @@ test('reading with the letter keyboard: the text and the answer box stay above t
 
 test('grammar topics: a topic explains itself, then a practice set asks only about that topic', async ({ page }) => {
   await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
-  await card(page, 'Grammar topics').getByRole('button', { name: 'Present perfect', exact: true }).tap();
+  await page.getByLabel('More categories').selectOption('tenses');
+  await page.getByRole('button', { name: 'Learn Present perfect', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Present perfect', exact: true })).toBeVisible();
   await expect(page.locator(".trick-card")).toContainText("Connect to now");
   await expect(page.getByRole('heading', { name: 'In the test' })).toBeVisible();
@@ -131,7 +131,8 @@ test('grammar topics: a topic explains itself, then a practice set asks only abo
 
 test('punctuation topics: a topic that owns a question type practises every kind of that type', async ({ page }) => {
   await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
-  await card(page, 'Grammar topics').getByRole('button', { name: 'Commas', exact: true }).tap();
+  await page.getByLabel('More categories').selectOption('punctuation');
+  await page.getByRole('button', { name: 'Learn Commas', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Commas', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Worked examples' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Watch out' })).toBeVisible();
@@ -181,4 +182,43 @@ test('grammar mocks only reveal tricks at review', async ({ page }) => {
   await expect(page.locator('.trick-hint, .trick-card')).toHaveCount(0);
   await finish(page, 0, 50);
   await expect(page.locator('ol.review .trick-card')).toHaveCount(50);
+});
+
+test('topic cards start a focused practice and show the saved score', async ({ page },info) => {
+  const topics = page.getByRole('button', {name:'Practise a topic',exact:true});
+  await topics.tap();
+  const card = page.getByRole('article',{name:'Prepositions'});
+  await expect(card).toContainText('Not tried yet');
+  await expect(page.locator('.blue-topic')).toHaveCount(6);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({path:info.outputPath('topics.png'),scale:'css',animations:'disabled'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByLabel('English level').selectOption('2');
+  await card.getByRole('button',{name:/Practise 10/}).tap();
+  const paper = await openedPaper(page);
+  expect(paper.questions).toHaveLength(10);
+  expect(paper.level).toBe(2);
+  expect(paper.topic).toBe('Prepositions');
+  await finish(page,0,10);
+  await page.getByRole('button',{name:'Home',exact:true}).first().tap();
+  await topics.tap();
+  await expect(card).toContainText('Last score: 0/10');
+});
+
+test('topic search on a phone keeps lessons unique and every group reachable', async ({page})=>{
+  await page.setViewportSize({width: 375,height:812});
+  await page.getByRole('button',{name:'Practise a topic',exact:true}).tap();
+  await page.getByRole('button',{name:'Search topics'}).tap();
+  await page.getByLabel('Search all topics').fill('prepositions');
+  await expect(page.getByRole('article',{name:'Prepositions'})).toHaveCount(1);
+  await page.getByRole('button',{name:'Close search'}).tap();
+  const picker=page.getByLabel('More categories');
+  for(const subject of ['English','Maths']){
+    await page.getByRole('radio',{name:subject,exact:true}).tap();
+    for(const value of await picker.locator('option').evaluateAll(opts=>opts.map(o=>(o as HTMLOptionElement).value))){
+      await picker.selectOption(value);
+      await expect(page.locator('.blue-topic').first()).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+  }
 });

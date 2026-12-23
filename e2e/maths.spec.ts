@@ -2,7 +2,6 @@ import {
   answerArithmetic,
   answerNumber,
   arithmetic,
-  card,
   createProfile,
   decimal,
   digits,
@@ -53,12 +52,9 @@ test('arithmetic daily paper: the answer typed on the keypad scores 1 / 8', asyn
 test('arithmetic fractions practice: a fraction typed in the boxes scores', async ({ page }) => {
   await createProfile(page);
   await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
-  await card(page, 'Practise a topic').getByRole('button', { name: 'Choose a topic' }).tap();
-  const chooser = page.getByRole('dialog', { name: 'Practise a topic' });
-  const fractions = chooser.locator('section').filter({
-    has: page.getByRole('heading', { name: 'Arithmetic · Fractions', exact: true }),
-  });
-  await fractions.getByRole('button', { name: 'Fractions (all)' }).tap();
+  await page.getByLabel('More categories').selectOption('arithmetic');
+  await page.getByLabel('Practice group').selectOption({label:'Arithmetic · Fractions'});
+  await page.getByRole('button', {name:'Practise 10 · Fractions (all)'}).tap();
   const paper = await openedPaper(page);
 
   const index = paper.questions.findIndex((q) => !isItem(q) && q.kind === 'frac' && fraction(q.answer).d > 1);
@@ -115,8 +111,9 @@ test('reasoning full paper: numbers typed on the keypad score their marks', asyn
 test('time answers: typed as the timetable shows them (08:58), the leading zero stays and the minutes follow', async ({ page }) => {
   await createProfile(page);
   await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
-  await page.getByRole('button', { name: /Choose a topic/ }).tap();
-  await page.locator('.topic-lists').getByRole('button', { name: 'Time and timetables', exact: true }).tap();
+  await page.getByRole('button', {name:'Search topics'}).tap();
+  await page.getByLabel('Search all topics').fill('timetables');
+  await page.getByRole('button', {name:'Practise 10 · Time and timetables'}).tap();
   const paper = await openedPaper(page);
   const index = paper.questions.findIndex((q) => isItem(q) && q.input.kind === 'number' && q.input.layout === 'time');
   expect(index, 'the practice has a question answered with a time').toBeGreaterThanOrEqual(0);
@@ -185,7 +182,8 @@ test('mock arithmetic paper: the real format (36 questions, 40 marks) and a 30-m
 test('reasoning topics: a topic explains itself, then its practice asks only about that topic', async ({ page }) => {
   await createProfile(page);
   await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
-  await card(page, 'Reasoning topics').getByRole('button', { name: 'Angles', exact: true }).tap();
+  await page.getByLabel('More categories').selectOption('measure-shape');
+  await page.getByRole('button', { name: 'Learn Angles', exact: true }).tap();
   await expect(page.getByRole('heading', { level: 1, name: 'Angles', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'In the test' })).toBeVisible();
   const steps = page.locator('.lesson-working').first();

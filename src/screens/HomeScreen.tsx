@@ -1,5 +1,4 @@
 import {
-  GraduationCap,
   BookOpen,
   ArrowRight,
   Calculator,
@@ -26,8 +25,7 @@ import { DailyPractice } from './DailyPractice';
 import { GPS_ITEMS, READING_TEXTS, SPELLING_WORDS } from '../english/bank';
 import { ENGLISH_TYPES } from '../english/catalog';
 import { englishHistory } from '../english/history';
-import { GRAMMAR_TOPICS, TOPIC_GROUPS, type TopicGroup } from '../english/topics';
-import { MATHS_TOPIC_GROUPS, MATHS_TOPICS, type MathsTopicGroup } from '../gen/reasoning/topics';
+import { TopicBrowser } from './TopicBrowser';
 import { SPELLING_GROUPS, type GrammarTopicId } from '../english/types';
 import { DAYS } from '../gen/blueprint';
 import { daysToSats } from '../gen/exam';
@@ -127,7 +125,7 @@ function ScorePill({ score, total }: { score: number; total: number }) {
 
 export function HomeScreen(props: Props) {
   const { data, profile, onStart, onContinue, onOpenResult } = props;
-  const [choosing, setChoosing] = useState(false);
+
   const [subject, setSubject] = useState<Subject>(() => loadPref<Subject>(SUBJECT_KEY, 'maths', ['maths', 'english']));
   const [level, setLevel] = useState<LevelChoice>(englishLevel);
   const attempts = useMemo(() => data.attempts.filter((a) => a.profileId === profile.id), [data.attempts, profile.id]);
@@ -154,7 +152,7 @@ export function HomeScreen(props: Props) {
   };
 
   const practise = (request: Omit<StartRequest, 'level'>) => {
-    setChoosing(false);
+
     onStart(subject === 'english' ? { ...request, level } : request);
   };
 
@@ -200,9 +198,10 @@ export function HomeScreen(props: Props) {
   const weekPct = lastWeek.total ? `${percent(lastWeek.correct, lastWeek.total)}%` : '—';
 
   return (
-    <div className="page studio-home gap-5">
-      {!today && <Button className="self-start" variant="ghost" onClick={() => onPanel('today')}><ArrowLeft aria-hidden /> Today</Button>}
+    <div className={cn("page studio-home gap-5",panel==="topics"&&"blue-topics")}>
+      {panel==="papers" && <Button className="self-start" variant="ghost" onClick={() => onPanel('today')}><ArrowLeft aria-hidden /> Today</Button>}
       <header className="studio-heading">
+        {panel==="topics"&&<button className="topic-back" aria-label="Today" onClick={()=>onPanel("today")}><ArrowLeft/></button>}
         <div className="min-w-0 flex-1">
           <h1 className="m-0 text-3xl font-black text-ink">{today ? `Hi, ${profile.name}` : panel === 'papers' ? 'Choose a paper' : 'Choose a topic'}</h1>
           {today && <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-muted">
@@ -267,7 +266,7 @@ export function HomeScreen(props: Props) {
           </div>
         </div>
       </>}
-      {subject === 'english' && (
+      {subject === 'english' && panel!=='topics' && (
         <Card className="gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <CardTitle className="flex-1">Level</CardTitle>
@@ -304,87 +303,11 @@ export function HomeScreen(props: Props) {
         />
       )}
 
-      {panel === 'topics' && subject === 'maths' && (
-        <Card className="topic-directory">
-          <div className="flex items-start gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-maths-soft text-maths">
-              <GraduationCap className="size-6" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <CardTitle>Reasoning topics</CardTitle>
-              <CardDescription className="mt-1">Learn how to do one kind of problem, then practise it: ten questions, with real SATs questions mixed in.</CardDescription>
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {(Object.keys(MATHS_TOPIC_GROUPS) as MathsTopicGroup[]).map((group) => (
-              <section key={group} className="flex flex-col gap-2">
-                <h3 className="m-0 text-sm font-bold text-muted">{MATHS_TOPIC_GROUPS[group]}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {MATHS_TOPICS.filter((t) => t.group === group).map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => props.onMathsTopic(t.id)}
-                      className="min-h-11 rounded-full border border-brand/30 bg-card px-4 text-left text-[15px] font-bold text-ink shadow-[0_2px_0_var(--color-line)] active:translate-y-0.5 active:shadow-none"
-                    >
-                      {t.title}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {panel === 'topics' && subject === 'english' && (
-        <Card className="topic-directory">
-          <div className="flex items-start gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-english-soft text-english">
-              <GraduationCap className="size-6" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <CardTitle>Grammar topics</CardTitle>
-              <CardDescription className="mt-1">
-                Grammar, punctuation and vocabulary, one thing at a time: learn it, then practise it with ten questions, real SATs questions among them.
-              </CardDescription>
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {(Object.keys(TOPIC_GROUPS) as TopicGroup[]).map((group) => (
-              <section key={group} className="flex flex-col gap-2">
-                <h3 className="m-0 text-sm font-bold text-muted">{TOPIC_GROUPS[group]}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {GRAMMAR_TOPICS.filter((t) => t.group === group).map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => props.onTopic(t.id)}
-                      className="min-h-11 rounded-full border border-english/30 bg-card px-4 text-[15px] font-bold text-ink shadow-[0_2px_0_var(--color-line)] active:translate-y-0.5 active:shadow-none"
-                    >
-                      {t.title}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {panel === 'topics' && <Card>
-        <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-good-soft text-good">
-            <Shapes className="size-6" aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1">
-            <CardTitle>Practise a topic</CardTitle>
-            <CardDescription className="mt-1">
-              {subject === 'english' ? 'Ten questions on one thing, at the level chosen above.' : 'Ten questions on one thing, from easy to hard.'}
-            </CardDescription>
-          </div>
-        </div>
+      {panel === 'topics' && <>
         {practice && <Progress attempt={practice} onContinue={() => onContinue(practice.id)} />}
+        <TopicBrowser key={subject} subject={subject} level={level} chooseLevel={chooseLevel}
+          attempts={attempts} suggestions={suggestions.map(s => s.row.typeId)} practice={PRACTICE[subject]}
+          onTopic={props.onTopic} onMathsTopic={props.onMathsTopic} start={practise} />
         {suggestions.length > 0 && (
           <div className="flex flex-col gap-2">
             <div className="text-sm font-bold text-muted">Suggested from your results</div>
@@ -406,23 +329,7 @@ export function HomeScreen(props: Props) {
             </div>
           </div>
         )}
-        <button
-          type="button"
-          className="flex w-full items-center gap-3 rounded-2xl border border-line bg-page/70 p-3 text-left active:scale-[0.99]"
-          onClick={() => setChoosing(true)}
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-good shadow-sm">
-            <Target className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <strong className="block text-lg leading-tight font-extrabold text-ink">Choose a topic</strong>
-            <span className="block text-sm text-muted">
-              {subject === 'english' ? 'Grammar, punctuation, vocabulary or a spelling rule' : 'Any arithmetic or reasoning question type'}
-            </span>
-          </span>
-          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-        </button>
-      </Card>}
+      </>}
 
       {today && <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -473,35 +380,6 @@ export function HomeScreen(props: Props) {
       </Card>
 
       </>}
-      {choosing && (
-        <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="choose-title" onClick={() => setChoosing(false)}>
-          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
-            <div className="row">
-              <h2 id="choose-title" className="grow">
-                Practise a topic{subject === 'english' ? ` · ${LEVEL_NAME[level]}` : ''}
-              </h2>
-              <button type="button" className="btn" onClick={() => setChoosing(false)}>
-                Close
-              </button>
-            </div>
-            <div className="topic-lists">
-              {PRACTICE[subject].map((group) => (
-                <section key={group.heading}>
-                  <h3>{group.heading}</h3>
-                  <div className="chips">
-                    {group.topics.map((t) => (
-                      <button key={t.label} type="button" className="chip-btn" onClick={() => practise(t.request)}>
-                        {t.label}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }

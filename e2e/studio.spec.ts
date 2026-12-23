@@ -9,7 +9,8 @@ test('Daily 10 can resume, protects work when starting a lesson and keeps progre
   await page.getByRole('button', { name: 'Flag', exact: true }).first().tap();
   await page.getByRole('button', { name: 'Save and go home' }).tap();
   await page.getByRole('button', { name: 'Practise a topic', exact: true }).tap();
-  await page.getByRole('button', { name: 'Angles', exact: true }).tap();
+  await page.getByLabel('More categories').selectOption('measure-shape');
+  await page.getByRole('button', { name: 'Learn Angles', exact: true }).tap();
   await page.getByRole('button', { name: 'Practise this topic' }).first().tap();
   const dialog = page.getByRole('dialog', { name: 'Start a new practice?' });
   await dialog.getByRole('button', { name: 'Cancel' }).tap();

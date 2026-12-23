@@ -2330,20 +2330,6 @@ tr.clickable:active {
   gap: 12px;
 }
 
-.topic-lists {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-right: 4px;
-}
-
-.topic-lists h3 {
-  font-size: 16px;
-  margin-bottom: 8px;
-  color: var(--ink-2);
-}
-
 .passage-para.heading .rich {
   font-weight: 700;
   font-size: 1.08em;

@@ -40,14 +40,12 @@ body { background: var(--page); color: var(--ink); }
 .studio-explore button svg:first-child,.paper-choices svg { flex:none; width:44px; height:44px; padding:8px; background:#e4ebca; color:#46693d; border-radius:12px; }
 .studio-explore button:nth-child(2) svg:first-child { color:#9e532e; background:#f8e4c8; }
 .studio-explore button svg:last-child { margin-left:auto; flex:none; }
-.studio-explore button:hover,.topic-directory button:hover,.paper-choices button:hover { border-color:var(--accent); background:#f1f2e9; }
+.studio-explore button:hover,.paper-choices button:hover { border-color:var(--accent); background:#f1f2e9; }
 .studio-papers,.lesson-pages { display:grid; gap:16px; min-width:0; }
 .paper-choices { display:flex; gap:12px; flex-wrap:wrap; }
 .paper-choices button { flex:1; font-size:18px; }
 .paper-choices button[aria-pressed=true] { background:#e0e8fa; border:2px solid var(--accent); }
-.topic-directory h3 { font-size:17px; color:var(--ink); }
-.topic-directory button,.segmented button { min-height:44px; }
-.topic-directory button { border-radius:12px; padding:9px 14px; }
+.segmented button { min-height:44px; }
 [data-slot=card],.card { border-color:var(--border); }
 .lesson-cover,.profiles-page .brand { position:relative; overflow:hidden; isolation:isolate; background:#e2eaf8; padding:clamp(20px,3vw,36px); padding-right:32%; border-radius:20px; }
 .lesson-page.english .lesson-cover { background:#efe9f7; }
