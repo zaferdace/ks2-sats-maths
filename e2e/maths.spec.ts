@@ -277,3 +277,15 @@ test('a grown-up can give and undo one written method mark after the paper', asy
   await expect(row).toContainText('0/2 marks');
   await expect(resultScore(page)).toHaveText('0 / 44');
 });
+
+test('extra time keeps the at-limit result and labels late answers',async({page})=>{
+  await page.clock.install();
+  await createProfile(page);
+  const paper=await startPaper(page,'Paper 1: Arithmetic','Mock test');
+  for(let i=0;i<31;i++)await page.clock.fastForward(60000);
+  await page.getByRole('button',{name:'Keep going (over time)'}).click();
+  await answerArithmetic(page,arithmetic(paper.questions[0]));
+  await finish(page,1,36);
+  await expect(page.getByText(/At time limit · 0 \/ 40 · 1 edited later/)).toBeVisible();
+  await expect(resultScore(page)).toHaveText('1 / 40');
+});

@@ -23,7 +23,7 @@ import { promptText } from '../gen/format';
 import { PACE } from '../gen/exam';
 import { isItem, type AnyQuestion, type Block } from '../gen/types';
 import {
-  isMock,
+  isMock, scoreOf,
   addTime,
   openSession,
   setAnswer,
@@ -127,13 +127,21 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     if (started === null) return;
     const ms = Math.min(now - started, MAX_CHUNK_MS);
     const i = indexRef.current;
-    editRef.current((a) => (a.mission || a.detective) && a.answers[i]?.checked ? a : addTime(a, i, ms));
+    editRef.current(a=>{
+      if(a.completedAt || (a.mission || a.detective) && a.answers[i]?.checked)return a;
+      // Time spent deciding at the stop dialog is not additional exam time.
+      const remaining=a.timeLimitMs&&!a.cutoff?a.timeLimitMs-a.timeMs.reduce((s,t)=>s+t,0):ms;
+      return addTime(a,i,Math.min(ms,remaining));
+    });
   }, []);
 
   useEffect(() => {
     enteredAt.current = null;
     flush(); // starts the first segment
-    const onVisibility = () => flush();
+    const onVisibility = () => {
+      flush();
+      if(document.hidden) editRef.current(a=>a.timeLimitMs && !a.completedAt ? {...a,paused:true}:a);
+    };
     const timer = window.setInterval(flush, FLUSH_EVERY_MS);
     const ticker = window.setInterval(() => setClock(Date.now()), 1000);
     document.addEventListener('visibilitychange', onVisibility);
@@ -495,7 +503,11 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
               questions.
             </p>
             <div className="row">
-              <button type="button" className="btn grow" onClick={() => setOverTimeOk(true)}>
+              <button type="button" className="btn grow" onClick={() => {
+                flush();
+                edit(a=>a.cutoff ? a : {...a,cutoff:scoreOf(submitSession(a,Date.now()))});
+                setOverTimeOk(true);
+              }}>
                 Keep going (over time)
               </button>
               <button type="button" className="btn btn-primary grow" onClick={finish}>

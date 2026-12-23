@@ -52,9 +52,9 @@ type Screen =
   | { name: 'profiles' }
   | { name: 'home'; panel?: HomePanel }
   | { name: 'test'; attemptId: string }
-  | { name: 'result'; attemptId: string; at: number; justFinished?: boolean; fromParent?: boolean; reviewIndex?: number }
+  | { name: 'result'; attemptId: string; at: number; justFinished?: boolean; fromParent?: boolean; restore?:{scroll:number;sections:number[]}; reviewIndex?: number }
   | { name: 'report' }
-  | { name: 'parent' }
+  | { name: 'parent'; restore?:{scroll:number;sections:number[]} }
   | { name: 'settings' }
   | { name: 'topic'; id: GrammarTopicId }
   | { name: 'maths-topic'; id: string };
@@ -87,7 +87,11 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   // A layout effect, so it runs before a new screen's own effects (e.g. the test screen bringing the
   // answer box into view) rather than undoing them.
   useLayoutEffect(() => {
-    if (screen.name === 'result' && screen.reviewIndex !== undefined) {
+    if(screen.name==='parent'&&screen.restore){
+      const groups=document.querySelectorAll<HTMLDetailsElement>('.parent-page details');
+      for(const i of screen.restore.sections)if(groups[i])groups[i].open=true;
+      window.scrollTo(0,screen.restore.scroll);
+    } else if (screen.name === 'result' && screen.reviewIndex !== undefined) {
       document.getElementById(`review-${screen.reviewIndex}`)?.scrollIntoView({ block: 'center' });
     } else window.scrollTo(0, 0);
   }, [screen]);
@@ -110,6 +114,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   // Opens a test. A spelling test reads its word straight away: this runs inside the tap that
   // opened it, and iPadOS only lets a page speak in response to a tap.
   const openTest = (attempt: Attempt) => {
+    if (attempt.timeLimitMs && attempt.timeMs.some(Boolean) && !attempt.completedAt) editAttempt(attempt.id)(a=>({...a,paused:true}));
     const q = attempt.questions[Math.min(attempt.current, attempt.questions.length - 1)];
     const speak = q && isItem(q) ? q.body.find((b) => b.b === 'speak') : undefined;
     if (speak?.b === 'speak' && openSession(attempt)) dictate(speak.word, speak.sentence);
@@ -200,7 +205,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   } else if (screen.name === 'result') {
     const attempt = findAttempt(view, screen.attemptId);
     const editable = findAttempt(data, screen.attemptId)?.profileId === profile.id;
-    const backToReport = () => setScreen(screen.fromParent ? { name: 'parent' } : { name: 'report' });
+    const backToReport = () => setScreen(screen.fromParent ? { name: 'parent',restore:screen.restore } : { name: 'report' });
     body = attempt ? (
       <ResultScreen key={attempt.id+screen.at}
         attempt={attempt}
@@ -213,6 +218,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         onContinue={editable ? () => openTest(attempt) : undefined}
         onSelfMark={editable ? (index, marks) => editAttempt(attempt.id)((a) => setSelfMark(a, index, marks)) : undefined}
         onMethodMark={editable ? (index, award) => editAttempt(attempt.id)((a) => setMethodMark(a, index, award)) : undefined}
+        onTogether={editable ? () => editAttempt(attempt.id)(a=>({...a,together:!a.together,togetherAt:Date.now()})) : undefined}
         onAccept={editable ? (index, accepted) => editAttempt(attempt.id)((a) => setAccepted(a, index, accepted)) : undefined}
         onPractise={startPaper}
       />
@@ -223,7 +229,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         profile={profile}
         attempts={view.attempts.filter((a) => a.profileId === profile.id)}
         onBack={() => setScreen({ name: 'report' })}
-        onOpen={(attemptId, at, reviewIndex) => setScreen({ name: 'result', attemptId, at, reviewIndex, fromParent: true })}
+        onOpen={(attemptId, at, reviewIndex) => setScreen({ name: 'result', attemptId, at, reviewIndex, fromParent: true, restore:{scroll:window.scrollY, sections:Array.from(document.querySelectorAll<HTMLDetailsElement>('.parent-page details')).flatMap((el,i)=>el.open?[i]:[])} })}
         onSave={(targets) => update((d) => ({
           ...d,
           profiles: d.profiles.map((p) => p.id === profile.id ? { ...p, targets, targetsUpdatedAt: Date.now() } : p),
@@ -241,7 +247,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         profile={profile}
         onBack={goHome}
         onPractise={startPaper}
-        onOpenResult={(attemptId, at) => setScreen({ name: 'result', attemptId, at })}
+        onOpenResult={(attemptId, at,reviewIndex?:number) => setScreen({ name: 'result', attemptId, at, reviewIndex })}
         onParent={() => setScreen({ name: 'parent' })}
         onSaveSchoolTest={(test) => update((d) => saveSchoolTest(d, test))}
         onRemoveSchoolTest={(id) => update((d) => removeSchoolTest(d, id))}
@@ -263,7 +269,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
           const attempt = findAttempt(data, attemptId);
           if (attempt) openTest(attempt);
         }}
-        onOpenResult={(attemptId, at) => setScreen({ name: 'result', attemptId, at })}
+        onOpenResult={(attemptId, at,reviewIndex?:number) => setScreen({ name: 'result', attemptId, at, reviewIndex })}
         onReport={() => setScreen({ name: 'report' })}
         panel={screen.panel ?? 'today'}
         onPanel={(panel) => setScreen({ name: 'home', panel })}
@@ -277,8 +283,8 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
 
   const tab = screen.name === 'home' ? screen.panel ?? 'today'
     : screen.name === 'topic' || screen.name === 'maths-topic' ? 'topics'
-    : screen.name === 'result' && !screen.fromParent ? 'results' : null;
-  const blue = profile && (tab || screen.name === 'test');
+    : screen.name === 'report' || screen.name === 'result' && !screen.fromParent ? 'results' : null;
+  const blue = screen.name === 'phone' || screen.name === 'parent' || profile && (tab || screen.name === 'test');
   return (
     <div className={blue ? 'app blue-studio' : 'app'}>
       {screen.name !== 'test' && <header className="studio-mast">

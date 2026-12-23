@@ -16,11 +16,11 @@ export function HintReport({
 }) {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
-  const rows = hintRows(attempts, start.setDate(start.getDate() - days + 1), subject);
+  const rows = hintRows(attempts, days?start.setDate(start.getDate() - days + 1):0, subject);
   return (
     <details className="mc">
       <summary>
-        Hints used · {days} days · {rows.length} questions
+        Hints used · {days?days+' days':'All time'} · {rows.length} questions
       </summary>
       <p>
         Highest hint opened per marked question. Mocks, older untracked work and answers awaiting marking are

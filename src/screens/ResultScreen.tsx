@@ -52,6 +52,7 @@ interface Props {
   onSelfMark?: (index: number, marks: number) => void;
   /** A grown-up accepts, or stops accepting, a typed reading answer marked wrong. */
   onMethodMark?: (index: number, award: boolean) => void;
+  onTogether?:()=>void;
   onAccept?: (index: number, accepted: boolean) => void;
   /** Starts a topic practice (the question types that went wrong). */
   onPractise?: (request: StartRequest) => void;
@@ -60,7 +61,7 @@ interface Props {
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-export function ResultScreen({ attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise }: Props) {
+export function ResultScreen({ attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise, onTogether }: Props) {
   const first = attempt.markedAt.indexOf(at);
   const [all,setAll]=useState(reviewIndex!==undefined);
   if (first === -1) {
@@ -95,9 +96,14 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
   const paperName = PAPER_NAME[attempt.paper];
   const limit = attempt.timeLimitMs;
   // Question types that went wrong, to practise straight away (maths and grammar questions come in types).
-  const revisit=indexes.filter(i=>attempt.marks[i]!==maxMarks(attempt.questions[i]) || awaitingMark(attempt.questions[i],attempt.answers[i]));
+  const missed=indexes.filter(i=>attempt.marks[i]!==maxMarks(attempt.questions[i]) && !awaitingMark(attempt.questions[i],attempt.answers[i]));
+  const helped=(i:number)=>(attempt.hintLevels?.[i]??0)>0;
+  const unknown=(i:number)=>!attempt.mock && !limit && attempt.paper!=='arithmetic' && attempt.hintLevels?.[i]==null;
+  const rightIds=indexes.filter(i=>attempt.marks[i]===maxMarks(attempt.questions[i])&&!awaitingMark(attempt.questions[i],attempt.answers[i]));
+  const blanks=missed.filter(i=>isBlank(attempt.answers[i])).length;
+  const revisit=indexes.filter(i=>helped(i)||attempt.late?.[i]||attempt.marks[i]!==maxMarks(attempt.questions[i]) || awaitingMark(attempt.questions[i],attempt.answers[i]));
   const showAll=all || revisit.length===0;
-  const hints=indexes.reduce((sum,i)=>sum+(attempt.hintLevels?.[i]??0),0);
+  const hints=indexes.filter(helped).length;
   const wrongTypes = [
     ...new Set(
       indexes
@@ -148,23 +154,24 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
         <h1 className="m-0 min-w-0 flex-1 text-3xl font-black text-ink">
           {paperName} · {sessionTitle(attempt, session.day)}
         </h1>
-        <Button onClick={onHome}>
+        <Button onClick={fromParent?onReport:onHome}>
           <House aria-hidden />
-          {onContinue ? 'Home' : 'Back to report'}
+          {onContinue&&!fromParent ? 'Home' : 'Back to report'}
         </Button>
       </header>
 
       <div className="blue-summary result-hero">
-        <div className="blue-ring" style={{background:'conic-gradient(#104cef '+(pending?0:pct)+'%, #e8edf7 0)'}}>
+        <div className="blue-ring" style={{background:'conic-gradient(white '+(pending?0:pct)+'%, #ffffff55 0)'}}>
           <div className="hero">{total ? `${score} / ${total}` : 'To mark'}</div>
         </div>
         <div className="result-info">
+          {(attempt.cutoff||limit&&timeMs>limit)&&<b>Practice score including extra time</b>}
           <h2>{award?.title ?? 'Score so far'}</h2>
           {award && <p>{award.tip}</p>}
           <div className="blue-metrics">
             {total>0&&!pending&&<b>{pct}% {total===indexes.length?'correct':'of marks'}</b>}
             <b><Timer size={18}/>{formatDuration(timeMs)}</b>
-            {attempt.hintLevels && <b>{hints} {hints===1?'hint':'hints'} used</b>}
+            {attempt.hintLevels && <b>{hints} {hints===1?'question':'questions'} with hints</b>}
           </div>
           {attempt.mode === 'daily' && <b>{attempt.completedAt ? 'Paper total' : 'Paper so far'} · {soFar.score} / {soFar.total}</b>}
           <p className="small muted">Paper {attempt.paperCode} · {formatDateTime(at)} · {formatSeconds(timeMs / indexes.length)} per question
@@ -173,13 +180,27 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
         {award && <EraserScene award={award} play={justFinished} />}
       </div>
 
+      <div className="v-break">
+        <b>✅ {rightIds.filter(i=>!helped(i)&&!unknown(i)).length} correct without hints</b>
+        <b>💡 {rightIds.filter(helped).length} correct with hints</b>
+        <b>🔴 {missed.length-blanks} missed {blanks>0 && ' · '+blanks+' blank'}</b>
+        {indexes.some(unknown)&&<b>Hint data missing · {indexes.filter(unknown).length}</b>}
+        {!!pending&&<b>{pending} to mark</b>}
+      </div>
+      <div className="flex flex-wrap gap-3 items-center">
+        {onTogether && <button className="v-pill" aria-pressed={!!attempt.together} onClick={onTogether}>{attempt.together?'✓ ':''}We worked together · whole paper</button>}
+        {!onTogether&&attempt.together&&<b>Worked together</b>}
+        {attempt.paused && <b>Paused / resumed</b>}
+        {attempt.together&&<b>Shared help · excluded from SATs estimates</b>}
+        {attempt.cutoff && <b>At time limit · {attempt.cutoff.pending?'Marking incomplete':attempt.cutoff.score+' / '+attempt.cutoff.total} · {attempt.late?.filter(Boolean).length??0} edited later</b>}
+      </div>
       {limit !== undefined &&
         note(
-          timeMs <= limit ? 'good' : 'warn',
+          timeMs <= limit && !attempt.cutoff ? 'good' : 'warn',
           Timer,
           <>
             Mock test:{' '}
-            {timeMs <= limit
+            {timeMs <= limit && !attempt.cutoff
               ? `finished with ${formatDuration(limit - timeMs)} to spare out of ${formatDuration(limit)}.`
               : `${formatDuration(timeMs - limit)} over the ${formatDuration(limit)} allowed. In the real test, answers written after the time is up do not count.`}
           </>,
@@ -216,6 +237,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
             <ArrowRight aria-hidden />
           </Button>
         )}
+        {!!missed.length && onPractise && <Button variant="primary" size="lg" onClick={()=>onPractise({paper:attempt.paper,mode:'practice',level:attempt.level,retry:missed.map(i=>attempt.questions[i])})}>Retry missed questions ({missed.length})</Button>}
         {practiceRequest && onPractise && (
           <Button size="lg" onClick={() => onPractise(practiceRequest)}>
             <RotateCcw aria-hidden />
@@ -275,7 +297,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
             const note = right ? null : formNote(q, given);
             const acceptable = isItem(q) && q.input.kind === 'text' && attempt.paper === 'reading' && !isBlank(given);
             return (
-              <li key={i} hidden={!showAll&&right&&!waiting} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
+              <li key={i} hidden={!showAll&&!revisit.includes(i)&&reviewIndex!==i} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
                 <span className="q-number small-num">
                   {i + 1}
                   {attempt.flagged[i] && (
@@ -287,6 +309,8 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                 <details className="answer-drop" open={reviewIndex===i||waiting}>
                 <summary>{typeInfo(q.typeId)?.label??paperName}
                 <small>{waiting?'To mark':right?'Correct':isBlank(given)?'No answer':got+' / '+max}</small>
+                {helped(i)&&<small>💡 Hint {attempt.hintLevels?.[i]}</small>}
+                {attempt.late?.[i]&&<small>After time</small>}
                 {isItem(q)&&q.input.kind==='words'&&<span className="answer-preview">{q.input.tokens.join(' ').replace(/ ([.,!?])/g,'$1')}</span>}
                 </summary>
                 <div className="review-main">
@@ -314,7 +338,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                             : `${got} of ${max} ${max === 1 ? 'mark' : 'marks'}`
                         : right
                           ? given?.accepted
-                            ? 'Accepted by a grown-up'
+                            ? 'Accepted on device'
                             : 'Correct'
                           : isBlank(given)
                             ? 'No answer'
@@ -348,7 +372,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                         <strong>How to do it:</strong> {METHOD_TIPS[q.typeId]}
                       </span>
                     )}
-                    {given?.methodMark && <span>1 method mark · reviewed by a grown-up</span>}
+                    {given?.methodMark && <span>1 method mark · reviewed on device</span>}
                     {onMethodMark && !right && allowsMethod(q) && !isBlank(given) && (got === 0 || given?.methodMark) && (
                       <details>
                         <summary>Grown-up review · written method</summary>
@@ -360,7 +384,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                     )}
                     {onAccept && acceptable && (!right || given?.accepted) && (
                       <button type="button" className="btn btn-ghost small" onClick={() => onAccept(i, !given?.accepted)}>
-                        {given?.accepted ? 'Undo: mark it wrong again' : 'Grown-up: the meaning is right (a spelling slip), accept it'}
+                        {given?.accepted ? 'Undo: mark it wrong again' : 'The meaning is right (a spelling slip), accept it'}
                       </button>
                     )}
                     {!right && attempt.paper === 'gps' && isItem(q) && <TrickCard trick={questionTrick(q)} />}

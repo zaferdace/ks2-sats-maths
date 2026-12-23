@@ -1,5 +1,5 @@
 // How recent full papers would add up in the real tests, against the expected standard.
-import { textsOf } from '../ui/labels';
+import { mathsMarks, mockIssue, mockResults } from './parent';
 import { STANDARD } from '../gen/exam';
 import type { PaperKind } from '../gen/types';
 import { scoreOf, type Attempt } from '../store/model';
@@ -15,15 +15,13 @@ export interface Share {
 /** Share of the marks in the most recent finished papers of one kind (not topic practice). */
 export function recentShare(attempts: Attempt[], paper: PaperKind, count = RECENT_PAPERS): Share | null {
   const done = attempts
-    .filter((a) => a.paper === paper && a.mode !== 'practice' && a.completedAt !== null)
+    .filter((a) => a.paper === paper && !mockIssue(a))
     .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0));
   let score = 0;
   let total = 0;
   let papers = 0;
   for (const a of done) {
     if (papers >= count) break;
-    if (paper === 'reading' && textsOf(a).length < 3) continue;
-    if (paper === 'spelling' && a.questions.length < 20) continue;
     const s = scoreOf(a);
     if (s.pending || !s.total) continue;
     score += s.score;
@@ -39,6 +37,7 @@ export interface Estimate {
   /** Estimated raw marks in the real test, or null until every paper it needs has been done. */
   raw: number | null;
   max: number;
+  evidence: number;
   expected: number;
   /** Papers still needed for an estimate ("a reasoning paper"). */
   missing: string[];
@@ -46,24 +45,29 @@ export interface Estimate {
 
 /** Maths (Papers 1-3), reading, and grammar, punctuation and spelling, from the pupil's recent papers. */
 export function readiness(attempts: Attempt[]): Estimate[] {
-  const arithmetic = recentShare(attempts, 'arithmetic');
-  const reasoning = recentShare(attempts, 'reasoning');
+  const maths = mathsMarks(mockResults(attempts));
   const reading = recentShare(attempts, 'reading');
   const gps = recentShare(attempts, 'gps');
   const spelling = recentShare(attempts, 'spelling');
   const need = (share: Share | null, what: string) => (share ? [] : [what]);
-  const both = (a: Share | null, b: Share | null, raw: (a: number, b: number) => number) => (a && b ? Math.round(raw(a.share, b.share)) : null);
+  const both = (a: Share | null, b: Share | null, raw: (a: number, b: number) => number) =>
+    a && b ? Math.round(raw(a.share, b.share)) : null;
   return [
     {
       id: 'maths',
       label: 'Maths',
-      raw: both(arithmetic, reasoning, (a, r) => 40 * a + 70 * r),
+      raw: maths.total,
+      evidence: [maths.arithmetic, maths.reasoning2, maths.reasoning3].filter(Boolean).length,
       ...STANDARD.maths,
-      missing: [...need(arithmetic, 'an arithmetic paper'), ...need(reasoning, 'a reasoning paper')],
+      missing: [
+        ...(!maths.arithmetic ? ['an arithmetic mock'] : []),
+        ...(!maths.reasoning2 ? [maths.reasoning3 ? 'one more reasoning mock' : 'two reasoning mocks'] : []),
+      ],
     },
     {
       id: 'reading',
       label: 'Reading',
+      evidence: reading?.papers ?? 0,
       raw: reading ? Math.round(50 * reading.share) : null,
       ...STANDARD.reading,
       missing: need(reading, 'a three-text reading paper'),
@@ -71,9 +75,10 @@ export function readiness(attempts: Attempt[]): Estimate[] {
     {
       id: 'gps',
       label: 'Grammar, punctuation & spelling',
+      evidence: (gps?.papers ?? 0) + (spelling?.papers ?? 0),
       raw: both(gps, spelling, (g, s) => 50 * g + 20 * s),
       ...STANDARD.gps,
-      missing: [...need(gps, 'a grammar paper'), ...need(spelling, 'a 20-word spelling test')],
+      missing: [...need(gps, 'a grammar paper'), ...need(spelling, 'a spelling mock')],
     },
   ];
 }

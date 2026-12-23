@@ -11,6 +11,8 @@ export function newCode() {
 }
 
 export interface Report {
+  skipped?:number;
+  devices?:{name:string;at:number}[];
   profile: Profile;
   attempts: Attempt[];
   schoolTests: SchoolTest[];
@@ -44,21 +46,26 @@ export function reportItems(data: StoreData, id: string, sync = false) {
 }
 
 // Keep the remote view separate. Never merge results into the phone's local practice store.
-export function readReport(items: Map<string, string>, id: string): Report | null {
+export function readReport(items: Map<string, string>, id: string, partial=false): Report | null {
   if (!items.has('profile')) return null;
+  let skipped=0;
   const attempts: unknown[] = [];
   for (const [key, value] of items) {
     if (key === 'profile') continue;
-    const paper = JSON.parse(value);
+    let paper;
+    try {paper=JSON.parse(value)}
+    catch(error){if(!partial)throw error;skipped++;continue}
+    if(partial && (!paper || typeof paper!=='object')){skipped++;continue}
     if (paper.profileId !== id || key !== 'a-' + paper.id) throw new Error('Unexpected paper');
     attempts.push(paper);
   }
   const { schoolTests = [], ...profile } = JSON.parse(items.get('profile')!);
   const data = parseStore({ ...emptyStore(), profiles: [profile], attempts, schoolTests });
-  if (!data || data.unreadable?.length || data.profiles[0]?.id !== id) throw new Error('Invalid report');
+  if (!data || (!partial && data.unreadable?.length) || data.profiles[0]?.id !== id) throw new Error('Invalid report');
   if (!Array.isArray(schoolTests) || (data.schoolTests?.length ?? 0) !== schoolTests.length ||
     data.schoolTests?.some(t => t.profileId !== id)) throw new Error('Unexpected school test');
-  return { profile: data.profiles[0], schoolTests: data.schoolTests ?? [], attempts: data.attempts.sort((a, b) => b.createdAt - a.createdAt) };
+  skipped+=data.unreadable?.length??0;
+  return { ...(skipped?{skipped}:{}), profile: data.profiles[0], schoolTests: data.schoolTests ?? [], attempts: data.attempts.sort((a, b) => b.createdAt - a.createdAt) };
 }
 
 // A device owns its papers. Only the view is combined, never the persisted

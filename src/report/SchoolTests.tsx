@@ -148,7 +148,7 @@ function TestForm({ profileId, initial, onSave, onRemove, onClose }: { profileId
     <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="school-test-title">
       <form className="modal flex max-h-[92dvh] flex-col gap-4 overflow-y-auto" onSubmit={submit}>
         <h2 id="school-test-title">{initial ? 'Edit the school test' : 'Add a school test'}</h2>
-        <p className="m-0 text-sm text-muted">Type what you know and leave the rest empty. It is saved on this iPad only.</p>
+        <p className="m-0 text-sm text-muted">Type what you know and leave the rest empty. School marks are shared with family reports and linked devices when shared history is enabled. Otherwise they stay on this device.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm font-bold text-ink-2">
             Date

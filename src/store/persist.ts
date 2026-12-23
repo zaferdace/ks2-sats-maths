@@ -188,8 +188,10 @@ function mergeAttempt(local: Attempt, incoming: Attempt): Attempt {
     const alt = other.hintLevels?.[i];
     return alt != null && newer.markedAt[i] === other.markedAt[i] ? Math.max(level ?? 0, alt) : level;
   });
+  const base = (other.togetherAt ?? 0) > (newer.togetherAt ?? 0)
+    ? {...newer,togetherAt:other.togetherAt,together:other.together} : newer;
   const merged = hintLevels.some((v, i) => v !== (newer.hintLevels?.[i] ?? null))
-    ? { ...newer, hintLevels } : newer;
+    ? { ...base, hintLevels } : base;
   const answers = [...newer.answers];
   const marks = [...newer.marks];
   let changed = false;

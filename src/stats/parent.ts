@@ -1,28 +1,47 @@
+import { textsOf } from '../ui/labels';
 import { TOPICS } from '../gen/types';
 import { percent } from '../report/levels';
 import { isMock, scoreOf, type Attempt } from '../store/model';
 import { localDay, slowCorrect } from './daily';
 import type { QuestionRecord } from './stats';
 
+export function mockIssue(a: Attempt): string {
+  if (!isMock(a) || a.mode !== 'full' || !a.completedAt) return 'Practice';
+  const score = scoreOf(a);
+  if (score.pending) return 'To mark';
+  const expected = { arithmetic: 40, reasoning: 35, reading: 50, gps: 50, spelling: 20 };
+  if (a.paper === 'reading' ? textsOf(a).length !== 3 : score.total !== expected[a.paper]) return 'Short paper';
+  if (a.together || a.hintLevels?.some((n) => n)) return 'Supported';
+  if (a.cutoff || (a.timeLimitMs && a.timeMs.reduce((s, t) => s + t, 0) > a.timeLimitMs)) return 'Over time';
+  if (a.paused) return 'Paused';
+  if ((!a.timeLimitMs && a.paper !== 'spelling') || (a.level && a.level !== 'mixed')) return 'Practice';
+  return '';
+}
+
 export function mockResults(attempts: Attempt[]) {
-  return attempts.flatMap((attempt) => {
-    if (!isMock(attempt) || !attempt.timeLimitMs || attempt.completedAt === null) return [];
-    const elapsed = attempt.timeMs.reduce((total, ms) => total + ms, 0);
-    return [{
-      id: attempt.id,
-      paper: attempt.paper,
-      at: attempt.completedAt,
-      elapsed,
-      limit: attempt.timeLimitMs,
-      ...scoreOf(attempt),
-    }];
-  }).sort((a, b) => b.at - a.at);
+  return attempts
+    .flatMap((attempt) => {
+      if (!isMock(attempt) || !attempt.timeLimitMs || attempt.completedAt === null) return [];
+      const elapsed = attempt.timeMs.reduce((total, ms) => total + ms, 0);
+      return [
+        {
+          id: attempt.id,
+          issue: mockIssue(attempt),
+          paper: attempt.paper,
+          at: attempt.completedAt,
+          elapsed,
+          limit: attempt.timeLimitMs,
+          ...scoreOf(attempt),
+        },
+      ];
+    })
+    .sort((a, b) => b.at - a.at);
 }
 
 export type MockResult = ReturnType<typeof mockResults>[number];
 
 export function mathsMarks(mocks: MockResult[]) {
-  const marked = mocks.filter((mock) => !mock.pending);
+  const marked = mocks.filter((mock) => !mock.issue);
   const arithmetic = marked.find((mock) => mock.paper === 'arithmetic' && mock.total === 40);
   const [latest, previous] = marked.filter((mock) => mock.paper === 'reasoning' && mock.total === 35);
   const total = arithmetic && latest && previous ? arithmetic.score + latest.score + previous.score : null;
@@ -57,6 +76,9 @@ export function periodReport(records: QuestionRecord[], days: number, now: numbe
     current: markRate(current),
     previous: markRate(previous),
     lost: [...lost].sort((a, b) => b[1] - a[1]).slice(0, 5),
-    slow: current.filter(slowCorrect).sort((a, b) => b.timeMs - a.timeMs).slice(0, 5),
+    slow: current
+      .filter(slowCorrect)
+      .sort((a, b) => b.timeMs - a.timeMs)
+      .slice(0, 5),
   };
 }

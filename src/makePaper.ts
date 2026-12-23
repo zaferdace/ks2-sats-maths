@@ -30,6 +30,7 @@ function buildAttempt(
   code = newPaperCode(),
 ): Attempt | null {
   const { paper, mode, size, types, groups, topic, mock, grammarTopic } = request;
+  if (request.retry?.length) return { ...createAttempt(profileId,'practice',code,request.retry,now,undefined,paper,request.level), topic:'Retry mistakes' };
   if (request.detective) return {
     ...createAttempt(profileId, 'practice', code, buildDetective(code), now, undefined, 'reasoning'),
     detective: true, topic: 'Detective Mode',

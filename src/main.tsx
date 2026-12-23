@@ -5,6 +5,7 @@ import App from './App';
 import './index.css';
 import './studio.css';
 import './blue.css';
+import './dashboard.css';
 import { fitAppToViewport } from './ui/viewport';
 
 fitAppToViewport();

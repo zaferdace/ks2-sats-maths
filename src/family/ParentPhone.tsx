@@ -65,6 +65,7 @@ export default function ParentPhone({ close, children, linked }: { linked: boole
     {session === 'device' && !linked && <Button className="self-start" disabled={busy} onClick={() => run(logout)}>Return to parent sign-in</Button>}
     {(session === 'device' || session === 'guest') && children}
     {typeof session === 'object' && <FamilyHub key={session.uid} parent={session} />}
-    {session !== 'loading' && <PhoneLink />}
+    {(session==='guest'||session==='device')&&<PhoneLink/>}
+    {typeof session==='object' && <details className="family-access"><summary>Open on another phone · QR code</summary><PhoneLink /></details>}
   </div>;
 }

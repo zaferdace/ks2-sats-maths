@@ -1,13 +1,15 @@
+import { scoreOf } from '../store/model';
 import { formatDateTime } from '../ui/time';
 import { Check, ChevronRight, Plus, ShieldCheck, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
 import {
-  cancelInvite, disconnect, invite, revokeDevice, watchDevices, type LinkedDevice, shareWith, watchChildren, watchLegacy, watchShares,
+  watchReport, cancelInvite, disconnect, invite, revokeDevice, watchDevices, type LinkedDevice, shareWith, watchChildren, watchLegacy, watchShares,
   type Child, type Parent, type Share,
 } from './cloud';
-import { SharedReport } from './SharedReport';
+import { House,ChartColumn,History } from 'lucide-react';
+import { SharedReport, type Section } from './SharedReport';
 
 function Parents({ parent }: { parent: Parent }) {
   const [people, setPeople] = useState<Share[]>([]);
@@ -79,11 +81,29 @@ function PairCode({ code, expires, name, cancel }: { name?: string; code: string
   </div>;
 }
 
-function Household({ owner, parent }: { owner: string; parent: Parent }) {
+function remember(key:string,value?:string){
+  try{if(value!==undefined)localStorage.setItem(key,value);return localStorage.getItem(key)??''}catch{return ''}
+}
+
+function ChildSummary({child}:{child:Child}){
+  const [text,set]=useState('Loading…');
+  useEffect(()=>watchReport(child,(report,at)=>{
+    const rows=report?.attempts??[];
+    const latest=rows.reduce((n,a)=>Math.max(n,...a.markedAt.map(t=>t??0)),0);
+    const pending=rows.reduce((n,a)=>n+scoreOf(a).pending,0);
+    set([latest?'Last work '+formatDateTime(latest):'No results yet',pending?pending+' to mark':'',at?'Updated '+formatDateTime(at):'',report?.skipped?'Partial history':''].filter(Boolean).join(' · '));
+  },()=>set('Report unavailable')),[child]);
+  return <small>{text}</small>
+}
+
+function Household({ owner, parent, empty }: { owner: string; parent: Parent; empty?:()=>void }) {
+  const pref='v11.child.'+parent.uid+'.'+owner;
+  const [section,setSection]=useState<Section>('Overview');
+  const change=(s:Section)=>{setSection(s);window.scrollTo(0,0)};
   const own = parent.uid === owner;
   const [children, setChildren] = useState<Child[]>();
-  const [legacy, setLegacy] = useState<Child | null>(null);
-  const [selected, select] = useState('');
+  const [legacy, setLegacy] = useState<Child | null>();
+  const [selected, select] = useState(()=>remember(pref));
   const [ticket, setTicket] = useState<{ code: string; expires: number; name?: string }>();
   const [devices, setDevices] = useState<LinkedDevice[]>([]);
   const [confirm, setConfirm] = useState('');
@@ -96,14 +116,15 @@ function Household({ owner, parent }: { owner: string; parent: Parent }) {
   useEffect(() => watchChildren(owner, rows => {
     setChildren(rows);
     if (ticket && rows.some(row => row.child === ticket.code)) {
-      select(ticket.code);
+      select(ticket.code);remember(pref,ticket.code);setSection('Overview');
       setTicket(undefined);
     }
   }, () => {
     setChildren([]);
     setError('This family is unavailable. Check your access or reopen the report.');
-  }), [owner, ticket]);
+  }), [owner, ticket,pref]);
   const all = legacy ? [legacy, ...(children ?? [])] : children ?? [];
+  useEffect(()=>{if(legacy===null&&children?.length===0&&!ticket&&!error)empty?.()},[legacy,children,ticket,error,empty]);
   const current = all.find(c => c.child === selected) ?? all.find(c => c.connected) ?? all[0];
 
   useEffect(() => {
@@ -123,6 +144,16 @@ function Household({ owner, parent }: { owner: string; parent: Parent }) {
   }
 
   return <>
+    {!current&&<h1>Family Hub</h1>}
+    {current&&<>
+      <div className="v-line"><h1 className="text-3xl font-black">{section==='Overview'?'Family Hub':section==='Analytics'?'Detailed analytics':section}</h1>
+        <select className="v-pill" aria-label="Select child" disabled={!!ticket||busy} value={current.child} onChange={e=>{remember(pref,e.target.value);select(e.target.value);setConfirm('')}}>
+          {all.map(c=><option key={c.child} value={c.child}>{c.name}</option>)}
+        </select>
+      </div>
+      <SharedReport key={current.child} child={current} section={section} change={change}/>
+    </>}
+    <div hidden={!!current&&section!=='Family'} className="v-content">
     <Card className="family-children">
       <div className="family-line">
         <CardTitle>{own ? 'My children' : 'Shared with me'}</CardTitle>
@@ -140,9 +171,9 @@ function Household({ owner, parent }: { owner: string; parent: Parent }) {
         setTicket(undefined);
       })} />}
       {!!all.length && <div className="family-picker" role="group" aria-label="Child">
-        {all.map((c, i) => <button type="button" key={c.child} aria-pressed={current === c} disabled={busy || !!ticket?.name} onClick={() => { select(c.child); setConfirm(''); }}>
+        {all.map((c, i) => <button type="button" key={c.child} aria-pressed={current === c} disabled={busy || !!ticket?.name} onClick={() => { select(c.child); remember(pref,c.child); setConfirm(''); }}>
           <span className="family-initial" aria-hidden>{c.name.trim()[0]?.toUpperCase() ?? i + 1}</span>
-          <span>{c.name}<small>{c.connected ? 'Connected' : 'Updates stopped'}</small></span>
+          <span>{c.name}<small>{c.connected ? 'Connected' : 'Updates stopped'}</small>{section==='Family'&&all.length>1&&<ChildSummary child={c}/>}</span>
           {current === c ? <Check aria-hidden /> : <ChevronRight aria-hidden />}
         </button>)}
       </div>}
@@ -182,23 +213,31 @@ function Household({ owner, parent }: { owner: string; parent: Parent }) {
       <summary><ShieldCheck aria-hidden />Manage parent access</summary>
       <Parents parent={parent} />
     </details>}
-    {current && <SharedReport key={current.child} child={current} />}
+    </div>
+    {current&&<nav aria-label="Parent pages" className="v-nav">
+      {(['Overview','Analytics','Activity','Family'] as const).map((s,i)=>{
+        const Icon=[House,ChartColumn,History,Users][i];
+        return <button key={s} aria-current={section===s?'page':undefined} onClick={()=>change(s)}><Icon size={21}/>{s}</button>
+      })}
+    </nav>}
   </>;
 }
 
 export function FamilyHub({ parent }: { parent: Parent }) {
   const [shared, setShared] = useState<Share[]>([]);
-  const [choice, setChoice] = useState('');
+  const pref='v11.home.'+parent.uid;
+  const [choice, setChoice] = useState(()=>remember(pref));
+  const choose=(id:string)=>{remember(pref,id);setChoice(id)};
   const [error, setError] = useState(false);
   useEffect(() => watchShares(parent, true, setShared, () => { setShared([]); setError(true); }), [parent]);
   const owner = shared.find(s => s.owner === choice)?.owner ?? parent.uid;
   return <>
-    <div className="family-heading"><h1>Family Hub</h1><span>{parent.email}</span></div>
+    <small className="break-all">{parent.email}</small>
     {error && <p role="alert">Could not check for reports shared with you. Please reopen this page.</p>}
     {!!shared.length && <div className="family-homes" role="group" aria-label="Families">
-      <button aria-pressed={owner === parent.uid} onClick={() => setChoice('')}>My family</button>
-      {shared.map(s => <button key={s.owner} aria-pressed={owner === s.owner} onClick={() => setChoice(s.owner)}>Shared by {s.from}</button>)}
+      <button aria-pressed={owner === parent.uid} onClick={() => choose(parent.uid)}>My family</button>
+      {shared.map(s => <button key={s.owner} aria-pressed={owner === s.owner} onClick={() => choose(s.owner)}>Shared by {s.from}</button>)}
     </div>}
-    <Household key={owner} owner={owner} parent={parent} />
+    <Household key={owner} owner={owner} parent={parent} empty={!choice&&shared.length?()=>choose(shared[0].owner):undefined} />
   </>;
 }

@@ -24,6 +24,7 @@ export type Mode = 'daily' | 'full' | 'practice';
 
 /** What the home screen asks for. */
 export interface StartRequest {
+  retry?: AnyQuestion[];
   detective?: boolean;
   mission?: boolean;
   focusSkill?: string;
@@ -44,6 +45,11 @@ export interface StartRequest {
 }
 
 export interface Attempt {
+  together?: boolean;
+  togetherAt?: number;
+  paused?: boolean;
+  cutoff?: {score: number; total: number; pending: number};
+  late?: boolean[];
   /** Highest hint opened per question. Missing or null means no tracking. */
   hintLevels?: (number | null)[];
   mock?: boolean;
@@ -228,7 +234,7 @@ export function recordHint(a: Attempt, i: number, level: number): Attempt {
   return { ...a, hintLevels };
 }
 
-export const isMock = (a: Attempt): boolean => a.timeLimitMs !== undefined;
+export const isMock = (a: Attempt): boolean => a.timeLimitMs !== undefined || !!a.mock;
 
 /**
  * The profile's unfinished paper of one kind, if any (the most recent one). Practice is separate, and
@@ -282,6 +288,7 @@ const setAt = <T>(list: T[], index: number, value: T): T[] => list.map((v, i) =>
 export const setAnswer = (attempt: Attempt, index: number, answer: AnswerInput | null): Attempt => ({
   ...attempt,
   answers: setAt(attempt.answers, index, answer),
+  ...(attempt.cutoff && {late: setAt(attempt.late ?? attempt.questions.map(()=>false),index,true)}),
 });
 
 export const toggleFlag = (attempt: Attempt, index: number): Attempt => ({

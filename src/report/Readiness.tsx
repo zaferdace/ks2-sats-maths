@@ -7,8 +7,8 @@ import type { Attempt } from '../store/model';
 import { readiness, RECENT_PAPERS } from '../stats/readiness';
 
 /** Estimated real-test marks from recent full papers, against the reference standard. */
-export function Readiness({ attempts, compact }: { attempts: Attempt[]; compact?: boolean }) {
-  const rows = readiness(attempts);
+export function Readiness({ attempts, compact,subject='all' }: { subject?:string; attempts: Attempt[]; compact?: boolean }) {
+  const rows = readiness(attempts).filter(r=>subject==='all'||(r.id==='maths'?'maths':'english')===subject);
   return (
     <Card className="readiness">
       <div className="flex items-start gap-3">
@@ -19,8 +19,8 @@ export function Readiness({ attempts, compact }: { attempts: Attempt[]; compact?
           <CardTitle>SATs estimate</CardTitle>
           <CardDescription className="mt-1 text-sm">
             {compact
-              ? `From your last ${RECENT_PAPERS} full papers of each kind. The line shows the ${REFERENCE_YEAR} standard.`
-              : `From the last ${RECENT_PAPERS} full papers of each kind, scaled to the real tests. The line is the mark that reached the expected standard in ${REFERENCE_YEAR}. Only fully marked papers count. Scaled scores are estimates.`}
+              ? `From eligible mocks only. The line shows the ${REFERENCE_YEAR} standard.`
+              : `Latest arithmetic and two reasoning mocks, up to ${RECENT_PAPERS} per English paper. Excludes supported, paused and overtime work. Spelling is dictated. The line is the mark that reached the expected standard in ${REFERENCE_YEAR}. Only fully marked papers count. Scaled scores are estimates.`}
           </CardDescription>
         </div>
       </div>
@@ -34,7 +34,7 @@ export function Readiness({ attempts, compact }: { attempts: Attempt[]; compact?
           return (
             <li key={r.id} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <strong className="text-base font-extrabold text-ink">{r.label}</strong>
+                <strong className="text-base font-extrabold text-ink">{r.label}</strong><small>{r.evidence} eligible · {r.raw===null?'Incomplete':r.evidence<3?'Limited evidence':'Estimate'}</small>
                 {r.raw === null ? (
                   <span className="text-sm text-muted">Complete {r.missing.join(' and ')}</span>
                 ) : (

@@ -1,4 +1,7 @@
 import { CalendarDays, ChartColumn, FileCheck2, Flame, Grid3x3, House, Layers, LayoutDashboard, PartyPopper, RotateCcw, Target, Timer } from 'lucide-react';
+import { insights, sinceDay } from '../stats/insights';
+import { ProgressPanel } from '../report/Dashboard';
+import { useReportState } from '../report/useReportState';
 import { useMemo, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
@@ -41,7 +44,7 @@ interface Props {
   /** Starts a topic practice for a weak question type. */
   onPractise: (request: StartRequest) => void;
   /** Opens a session's results. */
-  onOpenResult: (attemptId: string, at: number) => void;
+  onOpenResult: (attemptId: string, at: number, index?:number) => void;
   onSaveSchoolTest: (test: SchoolTest) => void;
   onRemoveSchoolTest: (id: string) => void;
 }
@@ -49,6 +52,7 @@ interface Props {
 const RANGES = [
   { value: 'all', label: 'All time', days: null },
   { value: '30', label: 'Last 30 days', days: 30 },
+  { value: '1',label:'Today',days:1 },
   { value: '7', label: 'Last 7 days', days: 7 },
 ] as const;
 
@@ -65,38 +69,41 @@ const PAPERS_OF: Record<Subject, PaperKind[]> = {
   english: ['gps', 'spelling', 'reading'],
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+
 
 type TabId = 'overview' | 'topics' | 'time';
 
 const TAB = 'min-h-12 justify-center text-base';
 
 export function ReportScreen({ data, localTests, sync, profile, onBack, onParent, onPractise, onOpenResult, onSaveSchoolTest, onRemoveSchoolTest }: Props) {
-  const [range, setRange] = useState<RangeId>('all');
-  const [subject, setSubject] = useState<'all' | Subject>('all');
-  const [paperChoice, setPaperChoice] = useState<PaperKind | null>(null);
+  const [range, setRange] = useReportState<RangeId>(profile.id,'range','all');
+  const [subject, setSubject] = useReportState<'all' | Subject>(profile.id,'subject','all');
+  const [paperChoice, setPaperChoice] = useReportState<PaperKind | null>(profile.id,'paper',null);
   const [now] = useState(() => Date.now());
-  const [tab, setTab] = useState<TabId>('overview');
+  const [tab, setTab] = useReportState<TabId>(profile.id,'tab','overview');
   const filter: PaperFilter = paperChoice ?? subject;
 
   const view = useMemo(() => {
     const days = RANGES.find((r) => r.value === range)?.days ?? null;
-    const since = days === null ? -Infinity : now - days * DAY_MS;
+    const since = sinceDay(now,days??0);
     const attempts = data.attempts.filter((a) => a.profileId === profile.id && inPaper(filter)(a));
     const records = collectRecords(attempts).filter((r) => r.at >= since);
     const allSessions = collectSessions(attempts);
     const sessions = allSessions.filter((s) => s.at >= since);
     const inRange = attempts.filter((a) => a.completedAt !== null && a.completedAt >= since);
     const typeList = typesOf(filter);
+    const dashboard=insights(attempts,since);
     const types = byType(records, typeList);
+    const independent=byType(dashboard.skills.flatMap(t=>t.solo),typeList);
     const papers = (['arithmetic', 'reasoning'] as MathsPaper[]).filter((k) => matchesFilter(filter, k));
     return {
+      dashboard,
       records,
       sessions,
       summary: summarize(inRange, records, sessions, now, allSessions),
       topics: byTopic(records, typeList),
       types,
-      weak: weakest(types)
+      weak: weakest(independent)
         .filter((row) => levelOf(row.tally) !== 'good')
         .slice(0, 5),
       weekly: weeklyGrid(records, now, typeList),
@@ -147,6 +154,7 @@ export function ReportScreen({ data, localTests, sync, profile, onBack, onParent
         <Segmented label="Time range" options={RANGES} value={range} onChange={setRange} />
       </div>
 
+      {tab==='overview'&&<ProgressPanel data={view.dashboard} open={onOpenResult} start={onPractise}/>}
       {view.sessions.filter((session) => session.pending).map((session) => (
         <Button key={session.attemptId + session.at} onClick={() => onOpenResult(session.attemptId, session.at)}>
           {PAPER_NAME[session.paper]} · {session.pending} to mark · {new Date(session.at).toLocaleDateString('en-GB')}
@@ -181,7 +189,7 @@ export function ReportScreen({ data, localTests, sync, profile, onBack, onParent
               <Card className="flex-row items-center gap-5 md:col-span-2 lg:col-span-1 lg:row-span-2">
                 <ScoreRing pct={accuracy ?? 0} size={116} />
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-muted">Questions correct</div>
+                  <div className="text-sm font-semibold text-muted">Full-credit questions · all support levels</div>
                   <div className="text-4xl leading-tight font-black text-ink tabular-nums">
                     {summary.correct} <span className="text-2xl text-muted">of {summary.questions}</span>
                   </div>
@@ -203,7 +211,7 @@ export function ReportScreen({ data, localTests, sync, profile, onBack, onParent
               />
             </div>
 
-            <Card>
+            <Card className="v-history">
               <CardTitle>Score per session</CardTitle>
               <ScoreHistory
                 sessions={view.sessions.filter((s) => !s.pending)}
@@ -229,15 +237,15 @@ export function ReportScreen({ data, localTests, sync, profile, onBack, onParent
                 </span>
                 <div className="min-w-0 flex-1">
                   <CardTitle>Practise these next</CardTitle>
-                  <CardDescription className="mt-1 text-sm">The question types with the lowest scores, below 85%.</CardDescription>
+                  <CardDescription className="mt-1 text-sm">Answered without hints or shared help, below 85%.</CardDescription>
                 </div>
               </div>
               {view.weak.length === 0 ? (
                 <p className="m-0 flex items-center gap-2 font-semibold text-ink-2">
-                  {view.types.some((r) => r.tally.total >= 3) ? (
+                  {view.dashboard.skills.some(t=>t.solo.length>=3) ? (
                     <>
                       <PartyPopper className="size-5 text-good" aria-hidden />
-                      Every question type with enough answers is secure (85% or more). Well done!
+                      Every question type with enough answers scored well (85% or more). Well done!
                     </>
                   ) : (
                     'Not enough answers yet: each type needs at least 3.'
@@ -361,7 +369,7 @@ export function ReportScreen({ data, localTests, sync, profile, onBack, onParent
         </Tabs>
       )}
 
-      <Readiness attempts={data.attempts.filter((a) => a.profileId === profile.id)} />
+      <Readiness subject={subject} attempts={data.attempts.filter((a) => a.profileId === profile.id)} />
 
       <div id="school-tests"><SchoolTests
         profileId={profile.id}

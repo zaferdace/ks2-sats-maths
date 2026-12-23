@@ -13,7 +13,7 @@ export interface LevelStyle {
 }
 
 export const LEVELS: Record<Level, LevelStyle> = {
-  good: { label: 'Secure: 85% or more', short: 'Secure', icon: '✓', color: '#0ca30c', wash: '#ceecce', ink: '#0b0b0b' },
+  good: { label: '85% or more', short: '85%+', icon: '✓', color: '#0ca30c', wash: '#ceecce', ink: '#0b0b0b' },
   warning: {
     label: 'Nearly there: 70–84%',
     short: 'Nearly there',

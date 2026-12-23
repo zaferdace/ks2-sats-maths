@@ -77,6 +77,7 @@ const ENGLISH: PaperCard[] = [
     about: 'Paper 2: the iPad reads each word and a sentence. Turn the sound on.',
     options: [
       { title: 'Quick test', icon: Zap, about: '10 words', request: { paper: 'spelling', mode: 'full', size: 10 } },
+      { title: 'Spelling mock', icon: ListChecks, about: '20 mixed words · dictated, no hints', request: { paper: 'spelling', mode: 'full', size: 20, mock: true } },
       { title: 'Full spelling test', icon: ListChecks, about: '20 words, like the real test', request: { paper: 'spelling', mode: 'full', size: 20 } },
     ],
   },

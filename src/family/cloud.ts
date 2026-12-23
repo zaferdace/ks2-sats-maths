@@ -156,7 +156,7 @@ export function watchDevices(link: Link, next: (devices: LinkedDevice[]) => void
   }, fail);
 }
 
-function watchSource(link: Link, next: (report: Report | null, at: number) => void, fail: () => void) {
+function watchSource(link: Link, next: (report: Report | null, at: number) => void, fail: () => void, partial=false) {
   return onSnapshot(itemsRef(link), { includeMetadataChanges: true }, snap => {
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
     try {
@@ -167,7 +167,7 @@ function watchSource(link: Link, next: (report: Report | null, at: number) => vo
         items.set(item.id, json);
         at = Math.max(at, updatedAt.toMillis());
       }
-      next(readReport(items, link.profile), at);
+      next(readReport(items, link.profile,partial), at);
     } catch { fail(); }
   }, fail);
 }
@@ -175,16 +175,17 @@ function watchSource(link: Link, next: (report: Report | null, at: number) => vo
 // One source per installation. Keep old work after revocation. On a child
 // device its own live, unsent work comes directly from the local store.
 export function watchReport(child: Child, next: (report: Report | null, at: number) => void, fail: Fail, local?: Link) {
-  if (!child.sync) return watchSource(child, next, fail);
+  if (!child.sync) return watchSource(child, next, fail,!local);
   const stops = new Map<string, () => void>();
   const sources = new Map<string, { report: Report | null; at: number }>();
-  let order: Link[] = [];
+  let order: Child[] = [];
   const emit = () => {
     const rows = order.map(link => sources.get(link.source ?? ''));
     if (rows.some(row => !row)) return;
     const reports = rows.flatMap(row => row?.report ? [row.report] : []);
     const profile = sources.get('')?.report?.profile ?? { id: child.profile, name: child.name, createdAt: child.at };
-    next(combineReports(profile, reports), Math.max(0, ...rows.map(row => row?.at ?? 0)));
+    next({...combineReports(profile,reports),skipped:reports.reduce((n,r)=>n+(r.skipped??0),0),
+      devices:order.map((d,i)=>({name:(d.source?'Device '+(i+1):'Original device')+' · '+d.name+(d.connected?'':' (stopped)'),at:rows[i]?.at??0}))}, Math.max(0, ...rows.map(row => row?.at ?? 0)));
   };
   const stop = watchDevices(child, devices => {
     if (local?.source && !devices.some(d => d.source === local.source && d.connected)) return fail();
@@ -195,7 +196,7 @@ export function watchReport(child: Child, next: (report: Report | null, at: numb
       stops.set(key, watchSource(link, (report, at) => {
         sources.set(key, { report, at });
         emit();
-      }, fail));
+      }, fail,!local));
     }
     emit();
   }, fail);

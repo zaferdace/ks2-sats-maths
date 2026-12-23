@@ -44,7 +44,7 @@ export function MasteryReport({ profileId, attempts, now }: { profileId: string;
       <details>
         <summary>How mastery and reviews work</summary>
         <p>Focused shows topic practice. Mixed includes papers, Daily 10, missions and mistake sets. Each column uses up to 20 recent marked answers per skill. Extra coaching questions are unscored.</p>
-        <p>Secure needs 90% focused and 85% mixed with at least five answers in each, eight different questions and three days without a miss on this skill. After 7 days tracks up to ten mixed answers at least a week after the first attempt or latest mistake. At least two answers and 80% are needed.</p>
+        <p>Secure requires evidence without hints or shared work. It needs 90% focused and 85% mixed with at least five answers in each, eight different questions and three days without a miss on this skill. After 7 days tracks up to ten mixed answers at least a week after the first attempt or latest mistake. At least two answers and 80% are needed.</p>
         <p>After a mistake, mixed reviews are due on days 1, 3, 7, 14 and 30. A new mistake restarts the cycle. Late reviews shift later dates. A dash means there is no evidence yet.</p>
       </details>
     </>}

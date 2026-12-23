@@ -15,12 +15,12 @@ export function ReasoningReport({
 }) {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
-  const since = start.setDate(start.getDate() - days + 1);
+  const since = days?start.setDate(start.getDate() - days + 1):0;
   const rows = signals(attempts, since);
   const sets = attempts.filter((a) => a.detective && a.completedAt && a.completedAt >= since);
   return (
     <details className="mc">
-      <summary>Maths · Reasoning review · {days} days</summary>
+      <summary>Maths · Reasoning review · {days?days+' days':'All time'}</summary>
       <p>
         These counts highlight work to discuss together. A long answer can still be correct.
       </p>

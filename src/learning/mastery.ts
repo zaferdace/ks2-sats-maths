@@ -3,6 +3,8 @@ import { LABEL, targetOf, type Target } from '../english/gps/generated';
 import { GPS_TYPES_IN_PAPER } from '../english/gps/paper';
 import { isItem, type ItemQuestion } from '../gen/types';
 import { localDay, skillLabel } from '../stats/daily';
+import { mockIssue } from '../stats/parent';
+import { isMock } from '../store/model';
 import type { Attempt } from '../store/model';
 
 export const sentences = new Map(SENTENCES.map(s => [s.id, s]));
@@ -28,7 +30,7 @@ export function skillName(id: string) {
   return ({ nouns: 'Nouns', verbs: 'Verbs', adjectives: 'Adjectives' } as Record<string, string>)[id] ?? skillLabel(id);
 }
 
-type Evidence = { day: number; at: number; right: boolean; mixed: boolean; source: string };
+type Evidence = { day: number; at: number; independent: boolean; right: boolean; mixed: boolean; source: string };
 const steps = [1, 3, 7, 14, 30];
 function score(events: Evidence[]) {
   const hits = events.filter(e => e.right).length;
@@ -66,7 +68,13 @@ function summarise(id: string, events: Evidence[], today: number) {
   const week = score(events.filter(e => e.day > today - 7));
   const retention = score(events.filter(e => e.mixed && e.day >= Math.max(events[0].day, lastMiss) + 7).slice(-10));
   const distinct = new Set(events.map(e => e.source)).size;
-  const secure = focused.total >= 5 && (focused.rate ?? 0) >= .9 &&
+  const unaided = events.filter(e=>e.independent);
+  const soloFocused = score(unaided.filter(e=>!e.mixed).slice(-20));
+  const soloMixed = score(unaided.filter(e=>e.mixed).slice(-20));
+  const soloRetention = score(unaided.filter(e=>e.mixed && e.day>=Math.max(unaided[0].day,lastMiss)+7).slice(-10));
+  const secure = soloFocused.total>=5 && (soloFocused.rate??0)>=.9 && soloMixed.total>=5 && (soloMixed.rate??0)>=.85 &&
+    soloRetention.total>=2 && (soloRetention.rate??0)>=.8 && new Set(unaided.map(e=>e.source)).size>=8 &&
+    new Set(unaided.filter(e=>e.right).map(e=>e.day)).size>=3 && focused.total >= 5 && (focused.rate ?? 0) >= .9 &&
     mixed.total >= 5 && (mixed.rate ?? 0) >= .85 && goodDays >= 3 && distinct >= 8 &&
     retention.total >= 2 && (retention.rate ?? 0) >= .8;
   const status = secure ? 'Secure' : (mixed.rate ?? 0) >= .7 && mixed.total >= 3 ? 'Improving' : 'Learning';
@@ -85,6 +93,7 @@ export function mastery(attempts: Attempt[], profileId: string, today: number): 
   const bySkill = new Map<string, Evidence[]>();
   for (const a of attempts) {
     if (a.paper !== 'gps' || a.profileId !== profileId) continue;
+    const eligible=!isMock(a)||!mockIssue(a);
     const mixed = a.mode !== 'practice' || !!a.mission || !!a.smart || a.topic === 'What went wrong';
     a.questions.forEach((q, i) => {
       const at = a.markedAt[i];
@@ -93,7 +102,7 @@ export function mastery(attempts: Attempt[], profileId: string, today: number): 
       const id = skillOf(q);
       if (day > today || !skills.includes(id)) return;
       const events = bySkill.get(id) ?? [];
-      events.push({ day, at, right: a.marks[i] === q.marks, mixed, source: q.sourceId ?? JSON.stringify(q.body) });
+      events.push({ day, at, independent: eligible && !a.together && (a.mock || !!a.timeLimitMs || a.hintLevels?.[i]===0) && a.topic!=="Retry mistakes", right: a.marks[i] === q.marks, mixed, source: q.sourceId ?? JSON.stringify(q.body) });
       bySkill.set(id, events);
     });
   }

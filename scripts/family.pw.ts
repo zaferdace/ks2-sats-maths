@@ -10,9 +10,11 @@ const fit = async (phone: Page) => expect(await phone.evaluate(() => document.do
 async function login(phone: Page, email: string) {
   await phone.goto('./#parent');
   await expect(phone.getByText(/Running in emulator mode/i)).toBeAttached();
+  await phone.addStyleTag({content:'.firebase-emulator-warning {pointer-events:none!important}'});
   const popup = phone.waitForEvent('popup');
   await button(phone, 'Sign in with Google').click();
   const google = await popup;
+  await google.waitForLoadState('networkidle');
   await google.locator('#add-account-button').click();
   await google.locator('#email-input').fill(email);
   await google.locator('#sign-in').click();
@@ -26,6 +28,7 @@ async function pair(page: Page, phone: Page, name: string) {
     await expect(page.getByText('Copy family link')).toBeVisible();
   }
   await button(page, 'Enter child code').tap();
+  if(await button(phone,'Family').isVisible())await button(phone,'Family').click();
   await button(phone, 'Add child').click();
   const code = await phone.locator('.family-code').innerText();
   await fit(phone);
@@ -36,7 +39,7 @@ async function pair(page: Page, phone: Page, name: string) {
   await button(page, 'Continue').tap();
   await button(page, 'Pair and share').tap();
   await expect(page.getByText('Submitted results synced')).toBeVisible();
-  await expect(phone.getByText('Parent report · ' + name)).toBeVisible();
+  await expect(phone.locator('.v-sync summary').filter({hasText:name})).toBeVisible();
   await expect(phone.getByText('Edit targets')).toHaveCount(0);
   await fit(phone);
 }
@@ -57,10 +60,13 @@ test('two siblings, two parents, isolated family, offline catch-up and independe
   await tap('See the report');
   await login(phone, email);
   await pair(page, phone, 'Sam');
-  await phone.locator('.parent-row').first().click();
+  await phone.screenshot({path:test.info().outputPath('family.png')});
+  await phone.locator('button.v-row').first().click();
   await expect(phone.locator('.result-hero')).toBeVisible();
   await fit(phone);
   await click('Back to report');
+  await click('Analytics');
+  await phone.screenshot({path:test.info().outputPath('analytics.png')});
   await page.context().setOffline(true);
   await tap('Edit targets');
   await page.getByLabel('Arithmetic target').fill('35');
@@ -73,33 +79,35 @@ test('two siblings, two parents, isolated family, offline catch-up and independe
   await tap('Switch');
   await page.getByLabel('Name', { exact: true }).fill('Alex');
   await tap('Start');
-  await tap('My progress');
+  await tap('Results');
   await pair(page, phone, 'Alex');
-  await expect(phone.getByText('Marked papers will appear here.')).toBeVisible();
+  await expect(phone.getByText('No matching results yet.')).toBeVisible();
+  await click('Analytics');
   await expect(phone.getByText('Target 96 / 110')).toBeVisible();
   await tap('Back to practice');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Hi, Alex' })).toBeVisible();
   await tap('Switch');
   await tap('Sam');
-  await tap('My progress');
+  await tap('Results');
   await tap('Parent report');
   await tap('Edit targets');
   await page.getByLabel('Arithmetic target').fill('36');
   await tap('Save targets');
-  await phone.getByRole('button', { name: /Sam Connected/ }).click();
+  await phone.getByLabel('Select child').selectOption({label:'Sam'});await button(phone,'Analytics').click();
   await expect(phone.getByText('Target 94 / 110')).toBeVisible();
 
   await login(partner, second);
   await login(other, 'unrelated' + stamp + '@example.com');
+  await click('Family');
   await phone.getByText('Manage parent access').click();
   await phone.getByLabel('Other parent’s Google email').fill(second.toUpperCase());
   await click('Add parent');
   await click('Share reports');
   await fit(phone);
-  await button(partner, 'Shared by ' + email).click();
-  await expect(partner.getByText('Parent report · Alex')).toBeVisible();
-  await partner.getByRole('button', { name: /Sam Connected/ }).click();
+  await expect(button(partner,'Shared by '+email)).toHaveAttribute('aria-pressed','true');
+  await expect(partner.locator('.v-sync summary').filter({hasText:'Alex'})).toBeVisible();
+  await partner.getByLabel('Select child').selectOption({label:'Sam'});await button(partner,'Analytics').click();
   await expect(partner.getByText('Target 94 / 110')).toBeVisible();
   await expect(partner.getByText('Manage parent access')).toHaveCount(0);
   await expect(partner.getByText('Disconnect this profile')).toHaveCount(0);
@@ -109,7 +117,7 @@ test('two siblings, two parents, isolated family, offline catch-up and independe
   await click('Remove');
   await click('Remove access');
   await expect(partner.getByText('Shared by ' + email)).toHaveCount(0);
-  await expect(partner.getByText('Parent report · Sam')).toHaveCount(0);
+  await expect(partner.locator('.v-sync summary').filter({hasText:'Sam'})).toHaveCount(0);
   await click('Disconnect this profile');
   await click('Confirm disconnect');
   await tap('Edit targets');
@@ -119,12 +127,12 @@ test('two siblings, two parents, isolated family, offline catch-up and independe
   await tap('Stop sharing');
   await tap('Switch');
   await tap('Alex');
-  await tap('My progress');
+  await tap('Results');
   await tap('Parent report');
   await tap('Edit targets');
   await page.getByLabel('Arithmetic target').fill('34');
   await tap('Save targets');
-  await phone.getByRole('button', { name: /Alex Connected/ }).click();
+  await phone.getByLabel('Select child').selectOption({label:'Alex'});await button(phone,'Analytics').click();
   await expect(phone.getByText('Target 92 / 110')).toBeVisible();
   expect((await savedData(page))?.attempts.length).toBe(1);
   expect(await savedData(phone)).toBeNull();
@@ -162,6 +170,7 @@ test('a linked v4 tablet and parent keep their work when both upgrade', async ({
     await button(phone, 'Sign in with Google').click();
     const google = await popup;
     await google.locator('#add-account-button').waitFor();
+    await google.waitForLoadState('networkidle');
     const previous = google.getByText('owner@example.com', { exact: true });
     if (await previous.isVisible()) await previous.click();
     else {
@@ -183,10 +192,12 @@ test('a linked v4 tablet and parent keep their work when both upgrade', async ({
     port = 5191;
     await Promise.all([page.reload(), phone.reload()]);
     await expect(phone.getByRole('heading', { name: 'Family Hub' })).toBeVisible();
-    await expect(phone.getByText('Parent report · Existing')).toBeVisible();
+    await phone.addStyleTag({content:'.firebase-emulator-warning {pointer-events:none!important}'});
+    await expect(phone.locator('.v-sync summary')).toContainText('Existing');
+    await button(phone,'Analytics').click();
     await expect(page.getByRole('button', { name: 'Family Hub' })).toBeVisible();
     expect(await savedData(page)).toEqual(before);
-    await button(page, 'My progress').click();
+    await button(page, 'Results').click();
     await button(page, 'Parent report').click();
     await button(page, 'Edit targets').click();
     await page.getByLabel('Arithmetic target').fill('31');
@@ -211,7 +222,7 @@ test('one child signs in on an old profile and a clean device without losing eit
     await button(device, 'See the report').click();
   }
   async function signIn(device: Page, existing: boolean) {
-    await click('Link another device');
+    await click('Family');await click('Link another device');
     await click('Create sign-in code');
     const code = await phone.locator('.family-code').innerText();
     await fit(phone);
@@ -224,9 +235,10 @@ test('one child signs in on an old profile and a clean device without losing eit
     await button(device, existing ? 'Sign in and combine' : 'Sign in').click();
     await expect(device.getByText('Submitted results synced')).toBeVisible();
     await expect(phone.locator('.family-code')).toHaveCount(0);
+    await click('Activity');
     await button(device, 'Back to practice').click();
     await expect(device.getByRole('heading', { name: 'Hi, Mert' })).toBeVisible();
-    await button(device, 'My progress').click();
+    await button(device, 'Results').click();
   }
   const results = (device: Page, n: number) => expect(device.getByText('All linked devices · ' + n + ' results')).toBeVisible();
   await createProfile(mac, 'Gamze');
@@ -239,19 +251,19 @@ test('one child signs in on an old profile and a clean device without losing eit
   await login(phone, 'devices' + Date.now() + '@example.com');
   await pair(page, phone, 'Mert');
   await button(page, 'Back to practice').click();
-  await button(page, 'My progress').click();
+  await button(page, 'Results').click();
   await signIn(mac, true);
   await results(page, 2);
   await results(mac, 2);
   await expect(phone.locator('.family-picker button')).toHaveCount(1);
-  await expect(phone.locator('.parent-row')).toHaveCount(2);
+  await expect(phone.locator('button.v-row')).toHaveCount(2);
   await expect.poll(async () => (await savedData(mac))?.profiles[0].name).toBe('Mert');
   expect((await savedData(mac))?.attempts).toEqual(old?.attempts);
   expect((await savedData(page))?.attempts).toHaveLength(1);
   await page.reload();
   await mac.reload();
   for (const device of [page, mac]) {
-    await button(device, 'My progress').click();
+    await button(device, 'Results').click();
     await results(device, 2);
   }
   await clean.goto('./');
@@ -262,21 +274,21 @@ test('one child signs in on an old profile and a clean device without losing eit
   await button(clean, 'Back to report').click();
   await mac.context().setOffline(true);
   await button(mac, 'Home').click();
-  await button(mac, 'Try a paper').click();
+  await button(mac, 'Papers').click();
   await mac.getByRole('group', { name: 'Paper type' }).getByRole('button', { name: 'Arithmetic', exact: true }).click();
   await card(mac, 'Paper 1: Arithmetic').getByRole('button', { name: 'New daily paper' }).click();
   await finish(mac, 0, 8);
   await button(mac, 'See the report').click();
-  await expect(phone.locator('.parent-row')).toHaveCount(2);
+  await expect(phone.locator('button.v-row')).toHaveCount(2);
   await mac.context().setOffline(false);
   await results(page, 3);
   await results(clean, 3);
-  await expect(phone.locator('.parent-row')).toHaveCount(3);
-  await click('Unlink device');
-  await click('Revoke access');
+  await expect(phone.locator('button.v-row')).toHaveCount(3);
+  await click('Family');await click('Unlink device');
+  await click('Revoke access');await click('Activity');
   await expect(mac.getByText(/Sync paused/)).toBeVisible({ timeout: 12000 });
   await results(page, 3);
-  await expect(phone.locator('.parent-row')).toHaveCount(3);
+  await expect(phone.locator('button.v-row')).toHaveCount(3);
   await fit(phone);
   await Promise.all([mac.close(), phone.close(), clean.close()]);
 });
@@ -305,14 +317,14 @@ test('a second parent can reopen a shared report with 93 sessions across two dev
   await seed(page, 'Casey', 55);
   await pair(page, owner, 'Casey');
   await seed(laptop, 'Laptop', 38);
-  await button(owner, 'Link another device').click();
+  await button(owner,'Family').click();await button(owner, 'Link another device').click();
   await button(owner, 'Create sign-in code').click();
   await button(laptop, 'Family Hub').click();
   await button(laptop, 'Enter child code').click();
   await laptop.getByLabel('Pairing code').fill(await owner.locator('.family-code').innerText());
   await button(laptop, 'Continue').click();
   await button(laptop, 'Sign in and combine').click();
-  await expect(button(owner, 'Show all 93 results')).toBeVisible();
+  await button(owner,'Activity').click(); await expect(owner.locator('button.v-row')).toHaveCount(93);await button(owner,'Family').click();
   await owner.getByText('Manage parent access').click();
   await owner.getByLabel('Other parent’s Google email').fill(second);
   await button(owner, 'Add parent').click();
@@ -322,11 +334,12 @@ test('a second parent can reopen a shared report with 93 sessions across two dev
     if (reopen) {
       await button(viewer, 'Back to practice').click();
       await viewer.reload();
+      await viewer.addStyleTag({content:'.firebase-emulator-warning {pointer-events:none!important}'});
       await button(viewer, 'Family Hub').click();
     }
     await button(viewer, 'Shared by ' + email).click();
-    await button(viewer, 'Show all 93 results').click();
-    await expect(viewer.locator('.parent-row')).toHaveCount(93);
+    await button(viewer,'Activity').click();
+    await expect(viewer.locator('button.v-row')).toHaveCount(93);
     await expect(viewer.getByText('Unlink device')).toHaveCount(0);
     await fit(viewer);
   }
@@ -385,10 +398,10 @@ test('cloud badge and automatic catch-up for a submitted offline paper', async (
   await expect(badge).toHaveText('Offline');
   await expect.poll(async () => (await savedData(page))?.attempts[0]?.completedAt).toBeTruthy();
   const before = (await savedData(page))!.attempts;
-  await expect(phone.locator('.parent-row')).toHaveCount(0);
+  await expect(phone.locator('button.v-row')).toHaveCount(0);
   await page.context().setOffline(false);
   await expect(badge).toHaveText('Synced', { timeout: 15000 });
-  await expect(phone.locator('.parent-row')).toHaveCount(1);
+  await expect(phone.locator('button.v-row')).toHaveCount(1);
   await page.reload();
   await expect(badge).toHaveText('Synced');
   await page.evaluate(() => {
@@ -400,7 +413,7 @@ test('cloud badge and automatic catch-up for a submitted offline paper', async (
   });
   await expect(badge).toHaveAttribute('data-restarted', 'yes');
   await expect(badge).toHaveText('Synced');
-  await expect(phone.locator('.parent-row')).toHaveCount(1);
+  await expect(phone.locator('button.v-row')).toHaveCount(1);
   expect((await savedData(page))!.attempts).toEqual(before);
   await phone.close();
 });

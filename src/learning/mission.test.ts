@@ -17,7 +17,7 @@ const day = localDay(time(0));
 function sample(d: number, right: boolean, count = 1, offset = 0, focused = false, id = 'g-determiners') {
   const qs = GPS_ITEMS.filter(q => q.type === id).slice(offset, offset + count).map(q => fromGpsItem(q));
   const a = createAttempt('p', focused ? 'practice' : 'full', 'CODE01', qs, time(d), undefined, 'gps');
-  return { ...a, marks: qs.map(() => Number(right)), markedAt: qs.map(() => time(d)), completedAt: time(d) };
+  return { ...a, hintLevels:qs.map(()=>0), marks: qs.map(() => Number(right)), markedAt: qs.map(() => time(d)), completedAt: time(d) };
 }
 
 describe('Smart learning', () => {
@@ -53,6 +53,9 @@ describe('Smart learning', () => {
       expect(mastery(attempts, 'p', day + 10)[0].status).not.toBe('Secure');
     }
     const history = [delayed, focused, mixed];
+    for(const patch of [{together:true},{hintLevels:[3,2]},{hintLevels:undefined}]){
+      expect(mastery([{...delayed,...patch},focused,mixed],'p',day+7)[0].status).not.toBe('Secure');
+    }
     const result = mastery(history, 'p', day + 7)[0];
     expect(result).toMatchObject({ status: 'Secure', distinct: 11, goodDays: 3, retention: { hits: 2 }, mixed: { hits: 6 }, focused: { hits: 5 } });
     expect(mastery([...history, sample(8, false)], 'p', day + 8)[0].status).not.toBe('Secure');

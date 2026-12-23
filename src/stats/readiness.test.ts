@@ -8,13 +8,17 @@ import { readiness, recentShare } from './readiness';
 
 /** A finished full paper with the first `right` arithmetic questions answered correctly. */
 function arithmetic(id: string, right: number, at: number): Attempt {
-  let a = createAttempt('p', 'full', 'READY1', generatePaper('READY1'), at, id);
-  for (let i = 0; i < right; i++) {
+  let a = createAttempt('p', 'full', 'READY1', generatePaper('READY1', { mock: true }), at, id);
+  for (let i = 0; i < Math.min(right, a.questions.length); i++) {
     const r = ratFromString(a.questions[i].answer);
     const decimal = toDecimalString(r);
-    a = setAnswer(a, i, decimal !== null ? { whole: decimal, num: '', den: '' } : { whole: '', num: String(r.n), den: String(r.d) });
+    a = setAnswer(
+      a,
+      i,
+      decimal !== null ? { whole: decimal, num: '', den: '' } : { whole: '', num: String(r.n), den: String(r.d) },
+    );
   }
-  return submitSession(a, at + 1);
+  return submitSession({ ...a, timeLimitMs: 1800000 }, at + 1);
 }
 
 describe('SATs estimate', () => {
@@ -31,9 +35,10 @@ describe('SATs estimate', () => {
     const rows = readiness([arithmetic('a', 40, 100)]);
     const maths = rows.find((r) => r.id === 'maths')!;
     expect(maths.raw).toBeNull();
-    expect(maths.missing).toEqual(['a reasoning paper']);
+    expect(maths.missing).toEqual(['two reasoning mocks']);
     const reasoning = submitSession(createAttempt('p', 'full', 'READY2', generateReasoningPaper('READY2'), 150, 'r'), 160);
-    const both = readiness([arithmetic('a', 40, 100), reasoning]).find((r) => r.id === 'maths')!;
+    const timed = { ...reasoning, timeLimitMs: 2400000 };
+    const both = readiness([arithmetic('a', 40, 100), timed, { ...timed, id: 'r2' }]).find((r) => r.id === 'maths')!;
     // All of Paper 1 right (40 of 40 scaled) and nothing in Papers 2 and 3.
     expect(both.raw).toBe(40);
     expect(both.expected).toBe(56);
