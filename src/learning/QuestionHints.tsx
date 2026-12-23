@@ -28,7 +28,10 @@ export function QuestionHints({
   };
   const line = level ? hintsFor(q)[level - 1] : '';
   const parts = line.split(/“([^”]+)”/);
-  const clues = parts.filter((_, i) => i % 2);
+  // Keep quoted examples in the hint card from marking individual answer options.
+  const clues = ['choice', 'words', 'tf', 'gap', 'order'].includes(q.input.kind)
+    ? []
+    : parts.filter((_, i) => i % 2);
   return (
     <>
       <HintContext.Provider value={clues}>{children}</HintContext.Provider>

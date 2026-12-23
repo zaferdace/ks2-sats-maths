@@ -94,8 +94,9 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
     if (move)
       return [
         move[0] + ' Read ' + quote(story.text.split('?')[0]) + ' again.',
-        'Label the quantities in ' + quote(story.text.split('?')[0]) + '. Which ones belong together?',
-        move[1] + ' Test ' + quote(i.options[0]) + ' first, then try the other two.',
+        move[1],
+
+        'Test ' + quote(i.options[0]) + ' first, then try the other two.',
       ];
   }
   const goalText = quote(goal);
@@ -204,7 +205,24 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
         ' between these labels. Divide the label difference by that count. Count from ' +
         quote(l.text) +
         ' towards the ' +
-        (scale.b === 'scale' ? 'level.' : 'arrow.'),
+        (scale.b === 'scale' ? 'level.' : 'arrow.') +
+        (q.typeId === 'r-scales' && q.difficulty === 3
+          ? /risen/.test(text)
+            ? ' Add the rise of ' + first + ' degrees to your reading.'
+            : /freezer/.test(text)
+              ? ' Count up from ' + first + ' to the outside reading to find the gap.'
+              : /adds another/.test(text)
+                ? ' Add the extra ' + first + ' ml to your reading.'
+                : /water is left/.test(text)
+                  ? ' Subtract the ' + first + ' ml poured out from your reading.'
+                  : /fallen/.test(text)
+                    ? ' Then subtract the fall of ' + first + ' degrees, crossing zero if needed.'
+                    : /glasses/.test(text)
+                      ? ' Divide that reading equally between ' + first + ' glasses.'
+                      : /warmer/.test(text)
+                        ? ' Subtract the outside reading from ' + first + ' to find the temperature gap.'
+                        : ' Subtract this reading from the target of ' + first + '.'
+          : ''),
     ];
   }
   const angles = q.body.find((b) => b.b === 'angles');
@@ -322,7 +340,7 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
     const names = graph.labels.filter((t) => t && goal.toLowerCase().includes(t.toLowerCase()));
     return [
       'Read ' + quote(graph.title) + '. Which readings will answer ' + goalText + '?',
-      'Find ' +
+      (/\bnot\b|other than/i.test(goal) ? 'Leave out ' : 'Find ') +
         (names.length ? names.map(quote).join(' and ') : 'the labels you need') +
         '. Trace from each ' +
         (graph.b === 'bar' ? 'bar top' : 'point') +
@@ -332,11 +350,24 @@ export function mathsHints(q: ItemQuestion, text: string): [string, string, stri
       'Each scale interval is ' +
         graph.step +
         '. ' +
-        (/more|difference|increase|decrease|fewer/i.test(goal)
-          ? 'Find the gap between the two readings by subtraction.'
-          : /total|altogether/i.test(goal)
-            ? 'Add the requested readings.'
-            : 'Write each reading down with its label before you compare them.'),
+        (graph.b === 'bar' && q.difficulty === 3
+          ? 'Halfway between lines adds ' + graph.step / 2 + ' to the lower line. '
+          : '') +
+        (/\bnot\b|other than/i.test(goal)
+          ? 'Add only the remaining bars.'
+          : q.typeId === 'r-line-graph'
+            ? q.difficulty === 1
+              ? 'Read the height of that point using the units on the axis.'
+              : q.difficulty === 2
+                ? 'Subtract the smaller reading from the larger one.'
+                : 'Find the highest and lowest points. Subtract the smaller reading from the larger.'
+            : i.kind === 'choice' && i.pick === 2
+              ? 'Subtract the value of one bar from the target. Find a different bar worth the remainder.'
+              : /more|difference|increase|decrease|fewer/i.test(goal)
+                ? 'Find the gap between the two readings by subtraction.'
+                : /total|altogether/i.test(goal)
+                  ? 'Add the requested readings.'
+                  : 'Write each reading down with its label before you compare them.'),
     ];
   }
   const a = values[0] || clean[0] || goal;

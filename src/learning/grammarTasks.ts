@@ -391,6 +391,22 @@ export function grammarTask(q: ItemQuestion, skill: string, text: string, rule: 
         prompt +
         '. Compare their order with a direct question such as “Is it ready?” and an exclamation such as “What a day it is!”',
     ];
+  if (skill === 'g-subject' && lines.length > 1)
+    return [
+      'Read ' + prompt + ' Find the verb first. Who or what is doing or experiencing it?',
+      test,
+      'Compare ' +
+        pair +
+        '. Keep any descriptions that belong to the subject. Leave out when and where the event took place.',
+    ];
+  if (skill === 'g-sentence-type' && lines.length > 1)
+    return [
+      'Say ' +
+        prompt +
+        ' aloud. Is the speaker asking for information, giving an order, reacting or telling you something?',
+      test,
+      'Compare ' + pair + '. ' + rule,
+    ];
   const goal = gap
     ? 'Read around “' + gap + '”. What information is missing?'
     : target

@@ -170,7 +170,7 @@ function itemCorrect(q: ItemQuestion, a: AnswerInput): boolean {
         const typed = normText(a.text ?? '');
         return acceptedTexts(q).some(word => {
           const expected = normText(word);
-          return typed === expected || (['co-operate', 'co-ordinate'].includes(expected) && typed === expected.replace('-', ''));
+          return typed === expected || (['co-operate', 'co-ordinate', 'co-exist'].includes(expected) && typed === expected.replace('-', ''));
         });
       }
       // A missing grammar word must fit the gap exactly. Reading phrases allow an optional article.
@@ -221,10 +221,60 @@ export function formNote(q: AnyQuestion, a: AnswerInput | null | undefined): str
   return null;
 }
 
+// STA KS2 mathematics mark schemes, Papers 2 and 3 (2024, 2025, 2026).
+// Only these adapted items have an objective one-mark rule. Other questions
+// still require a person to check the method, not just a correct box.
+const partialRows = new Set(['rp-2024-2-16', 'rp-2025-2-13', 'rp-2025-2-18', 'rp-2025-3-10', 'rp-2026-3-17']);
+const partialBoxes = new Set([
+  'rp-2024-2-24',
+  'rp-2024-2-25',
+  'rp-2024-3-11',
+  'rp-2024-3-19',
+  'rp-2026-2-12',
+  'rp-2026-2-15',
+  'rp-2026-3-16',
+]);
+function partialCredit(q: ItemQuestion, a: AnswerInput): number {
+  if (q.marks !== 2 || !q.sourceId || q.format !== 'reasoning') return 0;
+  if (q.input.kind === 'tf' && partialRows.has(q.sourceId)) {
+    // One missed tick or one extra tick. The app asks for explicit true/false.
+    const expected = q.answer.split(',');
+    return Number(expected.filter((v, i) => a.tf?.[i] !== (v === '1')).length === 1);
+  }
+  if (q.input.kind !== 'number' || !partialBoxes.has(q.sourceId)) return 0;
+  const boxes = q.input.boxes;
+  const expected = q.answer.split(';').map(ratFromString);
+  if (q.sourceId === 'rp-2024-2-24') {
+    // Alternative assignments can make three valid statements, with distinct numbers.
+    const valid = [[64, 100], [64], [40, 60, 100], [40]];
+    const used = new Set<number>();
+    for (const [i, choices] of valid.entries()) {
+      const typed = a.boxes?.[i],
+        v = parseBox(typed);
+      if (v && boxFormOk(typed, boxes[i])) {
+        const match = choices.find((x) => eq(v, ratFromString(x + '/1')));
+        if (match) used.add(match);
+      }
+    }
+    return Number(used.size === 3);
+  }
+  const matches = expected.filter((e, i) => {
+    const typed = a.boxes?.[i],
+      v = parseBox(typed);
+    return v && eq(v, e) && boxFormOk(typed, boxes[i]);
+  });
+  return Number(matches.length === boxes.length - 1);
+}
+
 export function allowsMethod(q: AnyQuestion): boolean {
-  return q.marks === 2 && (isItem(q)
-    ? q.format === 'reasoning' && (q.input.kind === 'number' || q.input.kind === 'fraction')
-    : !!q.showMethod);
+  return (
+    q.marks === 2 &&
+    (isItem(q)
+      ? q.format === 'reasoning' &&
+        !partialBoxes.has(q.sourceId ?? '') &&
+        (q.input.kind === 'number' || q.input.kind === 'fraction')
+      : !!q.showMethod)
+  );
 }
 
 export function markFor(q: AnyQuestion, a: AnswerInput | null | undefined): number {
@@ -240,7 +290,7 @@ function automaticMark(q: AnyQuestion, a: AnswerInput | null | undefined): numbe
   }
   if (q.input.kind === 'self') return Math.max(0, Math.min(a.self ?? 0, q.marks));
   if (a.accepted && q.input.kind === 'text' && a.text?.trim()) return q.marks;
-  return itemCorrect(q, a) ? q.marks : 0;
+  return itemCorrect(q, a) ? q.marks : partialCredit(q,a);
 }
 
 /** A written explanation that has not been given its marks yet: left out of scores and statistics. */

@@ -160,7 +160,7 @@ export function buildDetective(code: string): ItemQuestion[] {
     ],
     [
       'r-fraction-context',
-      who + ' reads one third of a ' + n * 12 + ' page book on Monday. How many pages are still unread?',
+      who + ' reads one third of ' + ((n * 12 === 84) ? 'an ' : 'a ') + n * 12 + '-page book on Monday. How many pages are still unread?',
       ['Unread pages', 'Pages read', 'Total pages', 'Still unread means what remains.'],
       [
         'Total pages and one third',

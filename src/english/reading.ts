@@ -41,7 +41,7 @@ export function readingQuestions(t: ReadingText, rng?: Rng): ItemQuestion[] {
       marks: q.marks,
       body: [
         { b: 'passage', textId: t.id, ...(paragraph && { paragraph }) },
-        { b: 'text', text: q.prompt },
+        { b: 'text', text: q.prompt + (['rt-fiction-06#q7', 'rt-non-fiction-02#q3', 'rt-poetry-03#q1'].includes(t.id+'#'+q.id) ? ' Write the number in words.' : '') },
       ],
       input,
       answer,

@@ -80,7 +80,23 @@ function prepWords(tokens: string[], indices: number[]): Trio {
   const roles = indices.map((j, k) => {
     const w = tokens[j].toLowerCase(),
       x = groups[k];
-    if (/^(after|before|during|since|until)$/.test(w) || /dawn|noon|Monday|breakfast/.test(x)) return 'when';
+    if (w === 'about') return 'what the topic is';
+    if (w === 'after' && /look(?:s|ing|ed)?$/i.test(tokens[j - 1] || '')) return 'who or what receives care';
+    if (/\b(?:hours?|minutes?|years?|weeks?|months?|days?|seconds?)\b/i.test(x) && w === 'for')
+      return 'how long';
+    if (
+      /^(during|since|until)$/.test(w) ||
+      /\b(?:dawn|sunset|sunrise|morning|evening|afternoon|night|noon|midnight|weekend|winter|summer|spring|autumn|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|breakfast|lunchtime|lunch|dinner|tea|bedtime|Christmas|yesterday|today|tomorrow|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(
+        x,
+      )
+    )
+      return 'when';
+    if (
+      w === 'by' &&
+      /river|stream|lake|sea|window|road|gate|door|tree|fire|fence|wall|path|pond|side/i.test(x)
+    )
+      return 'where';
+    if (w === 'after' || w === 'before') return 'when or in what order';
     return (
       (
         {
@@ -116,7 +132,7 @@ function prepWords(tokens: string[], indices: number[]): Trio {
             ' and draw an arrow for the movement. Does it cross from side to side, follow an edge or enter and leave an opening?'
           : role === 'where'
             ? 'Replace ' + group + ' with “the house”. Which word still places the subject in relation to it?'
-            : 'Cover ' + group + '. Which linking word now needs a person or place to complete its meaning?',
+            : 'Cover ' + group + '. Which linking word now needs more detail to complete its meaning?',
       'Find ' +
         group +
         '. Which word connects that group to the action and tells you ' +
@@ -297,7 +313,7 @@ function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
     'g-conjunctions':
       (actions.length > 1
         ? 'Mark the actions ' + list(actions) + '. '
-        : 'Mark each action in the sentence. ') +
+        : 'Look for a pair of descriptions, names or actions. ') +
       'Does the next idea have a subject and a verb of its own? If it joins two names instead, mark those.',
     'g-pronouns':
       (actions.length ? 'Who or what is involved in ' + list(actions) + '? ' : '') +
@@ -317,7 +333,7 @@ function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
       'Try describing the same things differently. Which words can you exchange without naming a different object?',
   };
   return [
-    first + ' Read ' + near + (/[.?!]$/.test(context) ? '' : '.'),
+    first + (/[.!?]$/.test(first) ? ' ' : '. ') + 'Read ' + near + (/[.?!]$/.test(context) ? '' : '.'),
     nouns.length
       ? 'Find ' +
         list(nouns) +
@@ -352,7 +368,7 @@ export function hintsFor(q: ItemQuestion): Trio {
   const speak = q.body.find((b) => b.b === 'speak');
   if (speak) {
     const w = speak.word;
-    const optionalHyphen = ['co-operate', 'co-ordinate'].includes(w);
+    const optionalHyphen = ['co-operate', 'co-ordinate', 'co-exist'].includes(w);
     const at = speak.sentence.toLowerCase().indexOf(w.toLowerCase());
     const context =
       at < 0 ? '' : quote(speak.sentence.slice(0, at) + '___' + speak.sentence.slice(at + w.length)) + ' ';
@@ -389,7 +405,7 @@ export function hintsFor(q: ItemQuestion): Trio {
   const focus = target || raw.match(/\*\*([^*]+)\*\*/)?.[1];
   if (passage) {
     const story = readingText(passage.textId);
-    const part = story?.questions.find((x) => story.id + '#' + x.id === q.sourceId)?.paragraph;
+    const part = passage.paragraph;
     const location = text.match(/\b(paragraphs?|verses?|stanzas?)\s+(\d+)(?:\s*(?:to|and|[-–])\s*(\d+))?/i);
     const poetry = story?.genre === 'poetry';
     const where =
@@ -399,9 +415,11 @@ export function hintsFor(q: ItemQuestion): Trio {
       lines.find((l) => !/^(look at|read |tick |explain,|give evidence)/i.test(l)) ||
       text;
     const clue =
-      input.kind === 'tf'
-        ? input.statements[0]
-        : target || question.match(/[“‘]([^”’]+)[”’]/)?.[1] || question.replace(/[.?]$/, '');
+      input.kind === 'order'
+        ? input.items[0]
+        : input.kind === 'tf'
+          ? input.statements[0]
+          : target || question.match(/[“‘]([^”’]+)[”’]/)?.[1] || question.replace(/[.?]$/, '');
     const tip = readingTips[q.typeId] || 'Check the text for a sentence supporting your idea.';
     const strategy = poetry ? tip.replace(/paragraph/g, 'verse') : tip;
     const verses: Record<string, Trio> = {
@@ -458,11 +476,13 @@ export function hintsFor(q: ItemQuestion): Trio {
       (w) =>
         w.length >= 3 &&
         seen.has(w.toLowerCase()) &&
-        !/^(?:the|and|for|are|was|were|will|why|how|who|his|her|had|has|did|can|all|one|two|each|whole|whether|statements?|they|these|those|them|their|suggests?|best|summary|happen|what|which|would|could|does|that|text|from|this|give|find|copy|about|think|paragraphs?|verses?|explain|words?|phrase|lines?|author|writer|evidence|look|read|your|answer|poem|story|have|with|show|tell|sentence|question|below|true|false|tick|only|three|four|first|second|when|where|there|into|more|than|out|after|before|some|other|most|you|not|but|because|like|then|been|said)$/i.test(
+        !/^(?:well|still|between|again|then|there|here|also|back|only|quite|just|the|and|for|are|was|were|will|why|how|who|his|her|had|has|did|can|all|one|two|each|whole|whether|statements?|they|these|those|them|their|suggests?|best|summary|happen|what|which|would|could|does|that|text|from|this|give|find|copy|about|think|paragraphs?|verses?|explain|words?|phrase|lines?|author|writer|evidence|look|read|your|answer|poem|story|have|with|show|tell|sentence|question|below|true|false|tick|only|three|four|first|second|when|where|there|into|more|than|out|after|before|some|other|most|you|not|but|because|like|then|been|said)$/i.test(
           w,
         ),
     );
-    const anchor = candidates.sort((a, b) => b.length - a.length)[0];
+    const anchor =
+      candidates.find((w) => w.toLowerCase() === focus?.toLowerCase()) ??
+      candidates.sort((a, b) => b.length - a.length)[0];
     const find =
       (anchor ? 'Find “' + anchor + '” in ' + where + '. ' : 'Return to ' + where + '. ') +
       readingProbe(q, question, where);
@@ -476,11 +496,13 @@ export function hintsFor(q: ItemQuestion): Trio {
             where +
             '. Check every detail, then repeat for the next row.'
           : input.kind === 'choice'
-            ? 'Check ' +
-              quote(input.options[0]) +
-              ' against ' +
+            ? 'Compare all the choices with ' +
               where +
-              '. Can you point to evidence? Test each alternative the same way.'
+              '. ' +
+              (q.typeId === 'rd-2a'
+                ? 'Read the line with each replacement. Cross out any that change the meaning.'
+                : 'Point to evidence for each part of your choice. Reject it if even one detail is unsupported.') +
+              (input.pick > 1 ? ' Check you have selected ' + input.pick + ' answers.' : '')
             : /find and copy|copy (?:one|a|two)/i.test(text)
               ? 'Use the exact wording from ' +
                 where +
@@ -703,8 +725,7 @@ export function hintsFor(q: ItemQuestion): Trio {
     ];
   if (input.kind === 'gap') {
     const t = input.tokens;
-    const pos = Number(q.answer.split(',')[0]);
-    const around = t.slice(Math.max(0, pos - 2), pos + 3).join(' ');
+    const around = t.join(' ');
     const boundary: Record<string, string> = {
       '“': 'Separate the narrator from the speaker. Find the first word spoken aloud.',
       '”': 'Locate the end of the spoken words, including their punctuation but excluding who spoke.',
@@ -721,7 +742,7 @@ export function hintsFor(q: ItemQuestion): Trio {
     return [
       'Read ' + quote(t.join(' ')) + ' aloud. Notice where one group of words ends.',
       boundary[input.mark] || rule,
-      'Test the gaps around ' +
+      'Try more than one position in ' +
         quote(around) +
         '. ' +
         (input.mark === ','
@@ -755,12 +776,16 @@ export function hintsFor(q: ItemQuestion): Trio {
         ' for a similar word. ' +
         ((
           {
-            nouns: 'Could you put “the” in front of the replacement?',
+            nouns: /^[A-Z]/.test(target)
+              ? 'Could a different name of a person or place fit here?'
+              : 'Could you put “the” in front of the replacement?',
             verbs: 'Can it change tense?',
             adjectives: 'Does it describe a noun?',
             'g-prepositions': 'Does it link a noun group to the rest of the sentence?',
             'g-determiners': 'Does it introduce a noun, even if a description comes between?',
-            'g-pronouns': 'Does it replace a name?',
+            'g-pronouns': /^(who|which|that)$/i.test(target)
+              ? 'Does it refer back to a noun and introduce extra information about it?'
+              : 'Can it stand for a whole person or group without another noun?',
             'g-conjunctions': 'Does it connect two ideas?',
             'g-modals': 'Does it change how certain the action is?',
           } as Record<string, string>

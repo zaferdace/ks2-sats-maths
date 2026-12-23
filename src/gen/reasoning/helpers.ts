@@ -65,6 +65,9 @@ export function ordering(rng: Rng, items: { text: string; value: number }[], fir
   const values = items.map((i) => i.value);
   if (new Set(values).size !== values.length) throw new Error('Ordering items must differ');
   const shuffled = rng.shuffle(items);
+  if (shuffled.every((item, i) => i === 0 || shuffled[i - 1].value < item.value)) {
+    shuffled.push(shuffled.shift()!);
+  }
   const sorted = shuffled.map((item, i) => ({ ...item, i })).sort((a, b) => a.value - b.value);
   return {
     input: { kind: 'order', items: shuffled.map((i) => i.text), first },

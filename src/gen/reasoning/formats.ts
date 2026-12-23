@@ -1348,7 +1348,7 @@ const primeSlip: ExplainMaker = (rng) => {
   const reason = rng.pick(['because it is an odd number', 'because it is not in the 2, 5 or 10 times tables', 'because it does not end in 0, 2, 4, 5, 6 or 8']);
   return {
     quote: `${n} is a prime number, ${reason}.`,
-    model: `${a} × ${n / a} = ${n}, so ${a} and ${n / a} are factors of ${n}. A prime number has only two factors: 1 and itself.`,
+    model: `${a} × ${n / a} = ${n}, so ${a === n / a ? a + ' is a factor' : a + ' and ' + n / a + ' are factors'} of ${n}. A prime number has only two factors: 1 and itself.`,
     point: `giving a factor of ${n} other than 1 and ${n}, for example ${a} × ${n / a} = ${n}`,
     idea: [`${a} × ${n / a} = ${n}`, `${n} has factors other than 1 and itself, so it is **not prime**.`],
   };

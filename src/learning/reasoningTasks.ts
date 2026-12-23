@@ -85,10 +85,20 @@ export function reasoningTask(q: ItemQuestion, text: string, values: string[]): 
       'Separate the fixed ' + a + ' from the ' + b + ' for each unit. Which amount appears only once?',
       reverse
         ? 'The total ' + c + ' includes the fixed part. Subtract ' + a + ' to leave only the repeated part.'
-        : 'Make ' + c + ' equal groups of ' + b + '. Leave the fixed amount outside the groups.',
+        : 'Make ' +
+          c.replace(/ kg$/, '') +
+          ' equal groups of ' +
+          b +
+          '. Leave the fixed amount outside the groups.',
       reverse
         ? 'Divide the remainder by ' + b + '. Multiply back and add ' + a + ' to check against ' + c + '.'
-        : 'Multiply ' + b + ' by ' + c + ', then add ' + a + ' just once.',
+        : 'Multiply ' +
+          b +
+          (/ kg$/.test(c) ? ' per kilogram by ' : ' by ') +
+          c +
+          ', then add ' +
+          a +
+          ' just once.',
     ];
   }
   const table = q.body.find((x) => x.b === 'table');
@@ -196,13 +206,16 @@ export function reasoningTask(q: ItemQuestion, text: string, values: string[]): 
       ];
     }
     {
-      const first = q.input.kind === 'choice' ? q.input.options[0] : 'the named shape';
+      const first =
+        q.input.kind === 'choice'
+          ? q.input.options[0]
+          : (text.match(/does (?:an? )?(.+?) have/i)?.[1] ?? task);
       const test = /symmetry/i.test(text)
         ? 'Imagine folding the shape. Count only lines where both halves match exactly, including diagonals that work.'
         : /parallel/i.test(text)
           ? 'Extend opposite sides in your sketch. Count pairs that stay the same distance apart.'
           : /triangle/i.test(text)
-            ? 'Mark matching lengths. Equilateral means all three, isosceles has a matching pair and scalene has none.'
+            ? 'Draw three triangles. Give the first three matching sides, the next a single pair and the last three different lengths. Match each name to a sketch.'
             : /right angles/i.test(text)
               ? 'Test each corner with a square corner of paper. Mark equal lengths separately.'
               : /equal sides/i.test(text)

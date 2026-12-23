@@ -1,6 +1,5 @@
-import { HintContext } from './hintContext';
 import { BookOpen, Volume2 } from 'lucide-react';
-import { Fragment, useContext, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { emptyAnswer, type AnswerInput } from '../answer/answer';
 import { readingText } from '../english/bank';
 import type { Block, InputSpec, ItemQuestion } from '../gen/types';
@@ -28,7 +27,6 @@ const howMany = (n: number, noun: string) => `${NUMBER_WORDS[n] ?? n} ${noun}${n
 
 /** Tap one or more words in a sentence. */
 export function WordsAnswer({ q, answer, onAnswer, mark }: EnglishAnswerProps<'words'>) {
-  const clues = useContext(HintContext);
   const { tokens, pick } = q.input;
   const sel = answer?.sel ?? [];
   const space = spaceBefore(tokens);
@@ -51,7 +49,6 @@ export function WordsAnswer({ q, answer, onAnswer, mark }: EnglishAnswerProps<'w
             {isWord(t) ? (
               <button
                 type="button"
-                data-clue={(clues.some(term => term.split(' ').includes(t)) && !q.answer.split(',').includes(String(i))) || undefined}
                 className={`e-word ${sel.includes(i) ? 'on' : ''} ${expected.has(i) ? 'expected' : ''}`}
                 aria-pressed={sel.includes(i)}
                 disabled={!onAnswer}

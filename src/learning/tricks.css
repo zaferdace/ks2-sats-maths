@@ -37,9 +37,8 @@
 .hint-actions {display:flex;flex-wrap:wrap;gap:8px}
 .hint-actions button {min-height:44px}
 .trick-hint .trick-card {overflow-wrap:anywhere; text-align:left}
-mark.clue, .e-word[data-clue] {background:#fff0a8;color:#4a3502;border-radius:4px}
-.e-word.on[data-clue] {box-shadow:inset 0 -4px #e78c08}
+mark.clue {background:#fff0a8;color:#4a3502;border-radius:4px}
 @media (prefers-reduced-motion:no-preference) {
-  mark.clue, .e-word[data-clue] {animation:spot-clue .6s ease-out}
+  mark.clue {animation:spot-clue .6s ease-out}
   @keyframes spot-clue {from {box-shadow:0 0 0 5px #ffca5199}}
 }

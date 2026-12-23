@@ -113,16 +113,83 @@ export function spellingStep(word: string, note: string, type: string) {
   const pairs = [...w.matchAll(/([bcdfghjklmnpqrstvwxyz])\1/g)].map(
     (m) => 'double ' + m[1] + ' in slots ' + (m.index + 1) + ' and ' + (m.index + 2),
   );
+  const cues: Record<string, string> = {
+    eighth:
+      'Listen for the final th sound. The t that starts that sound is already in the number. Write it only once.',
+    although:
+      'This joining word introduces a contrast. Its final four letters have the same sound as the end of dough.',
+    thorough:
+      'Think of a very careful check. Start with th, keep the r in the middle and use the four-letter ending found in dough.',
+    ought:
+      'The opening sound rhymes with caught. Use the four-letter group found in bought before the final consonant.',
+    amateur: 'The first and third letters are the same vowel. The borrowed French ending is -eur.',
+    knowledge: 'Keep the silent k at the start, even though you hear n. The final sound uses -dge.',
+    regular: 'Listen for the middle syllable written gu. The ending is -lar, as in similar.',
+    recognise: 'Use a single c followed by a vowel, then gn. The British ending here is -ise.',
+    library:
+      'There are two separate r sounds in careful speech. Keep one after b and one before the final y.',
+    february: 'Keep the r just after b, even when it is hard to hear. The month ends in -ary.',
+    separate: 'Use an a between p and r. Picture a rat hiding in the middle.',
+    forty: 'Think of four tens. The base number loses its u before the ending -ty.',
+    truly: 'Start with true. Drop its final e before adding the adverb ending.',
+    environment: 'Keep the n immediately before -ment. Listen for the iron sound in the middle.',
+    receive: 'The long ee sound follows c here. Write e before i.',
+    harass: 'Use one r in the middle and double s at the end.',
+    guarantee: 'Keep the gua- opening of guard. The final long vowel needs two identical letters.',
+    're-sign': 'Is someone signing again or leaving a job? Use a hyphen for doing the action again.',
+    're-cover':
+      'Is someone putting on a new covering or getting better? A hyphen signals doing the action again.',
+  };
+  if (cues[w]) return cues[w];
   if (w === 'occurred')
     return 'Keep the double c in the root. The stress falls on the last syllable, so write double r before adding -ed.';
+  if (w.includes('-')) {
+    const [prefix, root] = w.split('-');
+    return (
+      'Does the prefix mean ' +
+      (prefix === 'co' ? 'together or shared' : 'again') +
+      '? ' +
+      (prefix.at(-1) === root[0]
+        ? 'Notice the two identical vowels at the join. '
+        : 'Keep the root starting with “' + root[0] + '” intact. ') +
+      (['co-exist', 'co-operate', 'co-ordinate'].includes(w)
+        ? 'Both joined and hyphenated forms work here.'
+        : 'Place a hyphen at the join.')
+    );
+  }
+  const ending = w.match(/(?:cious|tious|cial|tial|ible|able|ance|ence|ibly|ably|tion|sion|ous)$/)?.[0];
+  const detail = note
+    .replace(/UK spelling: /g, '')
+    .split(/[:;]/)
+    .find(
+      (part) =>
+        /stress|before|forget|single|one [a-z]\b|becomes|ends in|after c|UK spelling|silent|doubles|no [a-z]\b|related to|except y|vowels in a row/i.test(
+          part,
+        ) &&
+        !part
+          .toLowerCase()
+          .replace(/[^a-z]/g, '')
+          .includes(w) &&
+        !/[+]| plus /.test(part),
+    )
+    ?.trim();
   if (pairs.length && type !== 's-homophones')
     return (
       'Count from the first letter. Look for ' +
       pairs.join(' and then ') +
       '. ' +
-      (memory[w] || 'Cover the pairs and write them again from memory.')
+      (memory[w] ||
+        [detail, ending ? 'Check the ending -' + ending : ''].filter(Boolean).join('. ') ||
+        'Cover the pairs and write them again from memory.')
     );
   if (memory[w]) return memory[w];
+  if (detail && type !== 's-homophones' && w !== 'breathe')
+    return (
+      'Check this spelling clue: ' +
+      detail +
+      '. ' +
+      (ending ? 'Look for -' + ending + ' at the end.' : 'Say that part slowly and check your attempt.')
+    );
   if (w === 'fair')
     return 'Do you mean equal treatment or the cost of a journey? For equal treatment, use the vowel pattern in “chair”.';
   if (w === 'plane')
@@ -131,7 +198,10 @@ export function spellingStep(word: string, note: string, type: string) {
     return 'Is someone giving praise or completing a set? For praise, remember the i in “I like it”.';
   // Only print a curated note if it cannot reconstruct the target by joining its chunks.
   if (type === 's-homophones' && note) {
-    const meaning = note.toLowerCase().replaceAll(w, '___');
+    const meaning = note
+      .replace(new RegExp('\\b' + w + '\\b', 'gi'), '___')
+      .replace(/british english/gi, 'British English')
+      .replace(/\bi have\b/gi, 'I have');
     if (meaning.includes('___'))
       return (
         'Check the meaning in the sentence. Remember that ' +
@@ -171,12 +241,6 @@ export function spellingStep(word: string, note: string, type: string) {
       '” and “' +
       (w === 'rough' ? 'tough' : 'rough') +
       '”, but their sounds differ.'
-    );
-  if (w.includes('-'))
-    return (
-      'Separate the prefix “' +
-      w.split('-')[0] +
-      '” from the root. Look at the letters at the join. A hyphen can keep the two parts clear.'
     );
   if (w.includes('ie') || w.includes('ei')) {
     const pair = w.match(/ie|ei/)![0];

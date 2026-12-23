@@ -255,6 +255,7 @@ export function variantHints(
       ];
     const sides =
       text.match(/(\d+) sides/)?.[1] || (/square/.test(text) ? '4' : /triangle/.test(text) ? '3' : undefined);
+    if (/around a point/.test(text)) return;
     if (angle && sides)
       return [
         'Sketch a regular polygon with ' + sides + ' sides.',
@@ -342,8 +343,12 @@ export function variantHints(
       ];
     return [
       'Match the columns “' + table.head.join('” and “') + '”.',
-      'Use the known pair in “' + intro + '” to find the amount for one unit.',
-      'Use the unit amount to fill ' + sample + '. Check that the relationship stays the same.',
+      'Use the known pair in “' +
+        intro +
+        '” as one full group. How many such groups give the known entry in the new row?',
+      'Scale both entries by the same factor to fill ' +
+        sample +
+        '. Check that the relationship stays the same.',
     ];
   }
 }

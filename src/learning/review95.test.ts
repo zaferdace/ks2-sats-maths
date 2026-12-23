@@ -1,3 +1,5 @@
+import { buildDetective } from './detective';
+import { GENERATORS } from '../english/gps/generated';
 import { it, expect } from 'vitest';
 import { createRng } from '../gen/rng';
 import { getReasoningType, REASONING_TYPES } from '../gen/reasoning/registry';
@@ -201,5 +203,110 @@ it('anchors modal clues to the actual actions and identifies both helpers', () =
     const actions = [...hintsFor(q)[1].matchAll(/“(\w+)”/g)].map((m) => m[1]);
     expect(actions.length).toBe(q.input.pick);
     for (const action of actions) expect(q.input.tokens).toContain(action);
+  }
+});
+
+it('does not nominate the first reading choice, even when choices are reordered', () => {
+  for (const q of READING_TEXTS.flatMap((t) => readingQuestions(t))) {
+    if (q.input.kind !== 'choice') continue;
+    const reversed = { ...q, input: { ...q.input, options: [...q.input.options].reverse() } };
+    expect(hintsFor(reversed)).toEqual(hintsFor(q));
+    if (q.sourceId === 'rt-fiction-01#q6') expect(hintsFor(q)[1]).toContain('“sleek”');
+  }
+});
+
+function auditCase(id: string, difficulty: Difficulty, n: number) {
+  const typeId = 'r-' + id;
+  return hintsFor({
+    format: 'reasoning',
+    typeId,
+    difficulty,
+    marks: 1,
+    ...getReasoningType(typeId).generate(createRng('D95-' + n), difficulty),
+  }).join(' ');
+}
+it('preserves the actual operations and units in the independent review cases', () => {
+  const cases: [string, Difficulty, number, RegExp][] = [
+    ['regular-polygon', 3, 64, /360° − 120° − 90°/],
+    ['angles-cross', 3, 0, /180° − 67° − 75°/],
+    ['coordinates', 1, 2, /share the same x/],
+    ['bar-chart', 2, 1, /Leave out “Fish”/],
+    ['bar-chart', 3, 0, /Halfway.*5/],
+    ['line-graph', 2, 0, /Subtract the smaller reading from the larger/],
+    ['statements', 1, 4, /prime.*after “of”/i],
+    ['statements', 3, 0, /positive multiples/],
+    ['statements', 3, 2, /n × n/],
+    ['true-false', 3, 1, /multiplying its denominator/],
+    ['missing-digits', 3, 0, /given units.*tens column/],
+    ['estimate', 3, 0, /Round 61/],
+    ['scales', 3, 280, /Add the rise/],
+    ['scales', 3, 299, /poured out/],
+    ['scales', 3, 293, /Count up from −20°C/],
+    ['scales', 3, 297, /Add the extra/],
+    ['scales', 3, 0, /subtract.*8 degrees/],
+    ['scales', 3, 2, /Divide.*4 glasses/],
+    ['scales', 3, 4, /Subtract.*16°C/],
+    ['scales', 3, 7, /Subtract.*600/],
+    ['inverse', 3, 1, /366.*15.*by 7/],
+    ['multistep', 3, 1, /24 × 30.*2 × 74.*74 \+/],
+    ['money', 3, 0, /£19 \+ £16/],
+    ['complete-table', 2, 6, /Scale both entries/],
+    ['perimeter-area', 2, 1, /81 cm²/],
+    ['formula', 1, 1, /45 minutes per kilogram/],
+    ['shapes', 2, 8, /isosceles triangle/],
+  ];
+  for (const [id, d, n, pattern] of cases) expect(auditCase(id, d, n), id).toMatch(pattern);
+  expect(auditCase('roman', 1, 20)).not.toContain('50');
+  expect(auditCase('shapes', 1, 1)).not.toContain('scalene has none');
+  for (let n = 0; n < 100; n++)
+    for (const type of ['order-numbers', 'compare-fractions', 'order-fdp'])
+      for (const d of [1, 2, 3] as const) {
+        const q = make(type, d, n);
+        if (q.input.kind === 'order') expect(q.answer).not.toBe(q.input.items.map((_, i) => i).join(','));
+      }
+  const detective = buildDetective('D95-0');
+  expect(new Set(detective.slice(0, 5).map((q) => hintsFor(q)[1])).size).toBe(5);
+  expect(JSON.stringify(detective)).not.toContain('a 84 page');
+});
+it('resolves prepositions by context and does not centre the correct punctuation gap', () => {
+  const examples: [number, Difficulty, string][] = [
+    [7, 1, 'when'],
+    [1492, 1, 'when'],
+    [195, 1, 'how long'],
+    [289, 2, 'how long'],
+    [911, 1, 'when'],
+    [148, 2, 'when'],
+    [336, 1, 'topic'],
+    [264, 3, 'where'],
+    [586, 2, 'care'],
+  ];
+  for (const [n, d, cue] of examples) {
+    const q = GENERATORS['g-find-word'](createRng('D95-' + n), d)!;
+    expect(hintsFor(q)[0]).toContain(cue);
+  }
+  for (const item of GPS_ITEMS) {
+    const q = fromGpsItem(item);
+    if (q.input.kind === 'gap') expect(hintsFor(q)).toEqual(hintsFor({ ...q, answer: '0' }));
+  }
+});
+it('teaches the spelling trap without spelling out an answer', () => {
+  const details: Record<string, RegExp> = {
+    library: /two separate r/,
+    receive: /e before i/,
+    forty: /loses its u/,
+    possible: /-ible/,
+    official: /-cial/,
+    essential: /-tial/,
+    accessible: /-ible/,
+    eighth: /only once/,
+    ought: /rhymes/,
+    knowledge: /silent k/,
+    guarantee: /gua-/,
+    harass: /one r/,
+  };
+  for (const w of SPELLING_WORDS) {
+    const h = hintsFor(spellingQuestion(w));
+    expect(h.join(' ')).not.toMatch(/first 0 letters|eight plus h|british english|\bi have\b/);
+    if (details[w.word]) expect(h[1]).toMatch(details[w.word]);
   }
 });

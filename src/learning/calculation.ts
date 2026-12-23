@@ -301,7 +301,7 @@ export function calculation(
             '. Find the missing side first.',
           square
             ? givenArea
-              ? 'Which length times itself gives ' + a + ' square units?'
+              ? 'Which length times itself gives ' + a.replace(/(cm|mm|m)$/, '$1²') + '?'
               : 'Divide ' + a + ' by 4 for one equal side.'
             : givenArea
               ? 'Divide ' + a + ' by the known side ' + b + '.'
@@ -405,7 +405,11 @@ export function calculation(
       return [
         'You need a nearby value for ' + a + ' ' + op + ' ' + b + ', not an exact result.',
         op === '÷'
-          ? 'Pick a nearby multiple of ' + b + ' that divides easily.'
+          ? 'Round ' +
+            b +
+            ' to one significant figure. Then round ' +
+            a +
+            ' to a nearby multiple of that rounded divisor.'
           : 'Round ' + a + ' and ' + b + ' to easy numbers with a similar size.',
         'Keep the ' +
           op +
@@ -420,7 +424,7 @@ export function calculation(
     case 'r-money':
     case 'r-multistep':
     case 'r-inverse': {
-      // Use the opening operation and final relationship only. Equal values
+      // Equal values
       // can describe unrelated things (e.g. rows and seats per row).
       const working = (q.explain ?? '').split('Check:')[0].replaceAll('*', '');
       const equations = [
@@ -430,7 +434,25 @@ export function calculation(
       ];
       if (!equations.length) break;
       const [, left, op, right] = equations[0];
-      const final = equations.at(-1)![2];
+      const last = equations.at(-1)!;
+      const final = last[2];
+      const lastDivisor =
+        final === '÷' && equations.length > 1 && !equations.slice(0, -1).some((row) => row[4] === last[3])
+          ? last[3]
+          : null;
+      // Describe intermediate operations without exposing the computed subtotals.
+      const route = equations
+        .slice(1, -1)
+        .map((eq, i) => {
+          const visible = (amount: string) =>
+            equations.slice(0, i + 1).some((prev) => prev[4] === amount) ? 'a subtotal' : amount;
+          const a = visible(eq[1]),
+            b = visible(eq[3]);
+          return a === b && a === 'a subtotal'
+            ? 'Combine the two subtotals using ' + eq[2] + '.'
+            : 'Next use ' + a + ' ' + eq[2] + ' ' + b + '.';
+        })
+        .join(' ');
       const rowSize = text.match(/rows of (\d+)/i)?.[1];
       const cue =
         q.typeId === 'r-inverse'
@@ -453,7 +475,7 @@ export function calculation(
       };
       return [
         cue + ' ' + question,
-        meanings[op],
+        meanings[op] + (route ? ' ' + route : ''),
         rowSize && /rows.*choir/i.test(text)
           ? 'Use only the audience rows. Each still holds ' +
             rowSize +
@@ -461,7 +483,9 @@ export function calculation(
           : /every mile/.test(text)
             ? 'Only the fare left after the starting charge pays for miles. Count how many full mile charges it covers.'
             : (equations.length > 1 ? 'Label each subtotal before the final step. ' : '') +
-              finish[final] +
+              (lastDivisor
+                ? 'Divide the remaining total by ' + lastDivisor + '. Multiply back to check.'
+                : finish[final]) +
               (q.typeId === 'r-money' ? ' Show two pence digits for a price in pounds.' : ''),
       ];
     }
@@ -497,9 +521,11 @@ export function calculation(
           col.total +
           '.',
         col.op === '×'
-          ? 'Try each possible units digit with the multiplier ' +
+          ? (/\d$/.test(col.rows[0])
+              ? 'Multiply the given units digit by '
+              : 'Try each possible units digit with the multiplier ') +
             col.rows[1] +
-            '. Carry any tens into the next product.'
+            '. Carry any tens to the tens column before testing the missing digits.'
           : col.op === '−'
             ? 'If the upper digit is too small, exchange a ten and reduce the next column by one.'
             : 'Check whether the units sum reaches ten. Carry that extra ten into the middle column.',
@@ -589,6 +615,12 @@ export function calculation(
     }
     case 'r-roman': {
       const numerals = text.match(/\b[MDCLXVI]+\b/g) ?? [];
+      if (numerals.length === 1 && numerals[0].length === 1)
+        return [
+          'There is a single Roman symbol, ' + numerals[0] + '. No adding or subtracting is needed.',
+          'Write the sequence I, V, X, L, C, D, M. The first, third, fifth and seventh positions are powers of ten.',
+          'Start at one. Alternate multiplying by five and by two. Stop when you reach ' + numerals[0] + '.',
+        ];
       return [
         'Split ' + (numerals.join(' and ') || a) + ' into thousands, hundreds, tens and units.',
         'Use M = 1,000, D = 500, C = 100, L = 50, X = 10, V = 5 and I = 1. A smaller symbol before a larger one means subtract.',
@@ -928,18 +960,46 @@ export function calculation(
     }
     case 'r-statements':
     case 'r-true-false': {
-      const row = data[0] || text;
+      if (q.input.kind !== 'tf') break;
+      const rows = q.input.statements.map((t) => t.replace(/[[\]]/g, '').replace(/\.$/, ''));
+      const strategy = (t: string) => {
+        if (/is a (common )?factor of/.test(t))
+          return 'Divide the number after “of” by the first number. For a common factor test both numbers.';
+        if (/lowest common multiple/i.test(t))
+          return 'List positive multiples of each number and compare the first match with the claim.';
+        if (/prime/i.test(t))
+          return 'Count distinct positive factors. A prime has exactly two. Include the smallest prime when testing a general rule.';
+        if (/multiple/i.test(t))
+          return /all|every|any/i.test(t)
+            ? 'List examples meeting the first condition. Check each against the second condition. One exception disproves a rule.'
+            : 'Divide the first number by each number after “of”. Check for remainders.';
+        if (/factor/i.test(t)) return 'List factor pairs. Count a repeated partner in a square only once.';
+        if (/³|cube/.test(t)) return 'Use three copies of the base: n × n × n.';
+        if (/²|square/.test(t)) return 'Test n × n. Squaring is different from doubling.';
+        if (/divided exactly/.test(t)) return 'Divide in the order written and look for a remainder.';
+        if (/odd|even/.test(t))
+          return 'Use the last digit to test for pairs. Try small examples before accepting a general rule.';
+        if (/\/.*÷/.test(t))
+          return 'Divide a fraction by a whole number by multiplying its denominator by that number. Keep the numerator.';
+        if (/% of/.test(t)) return 'Divide the amount by 100 and multiply by the percentage number.';
+        if (/\/.* of/.test(t)) return 'Divide by the denominator, then multiply by the numerator.';
+        if (/\/.*\+/.test(t)) return 'Change to a common denominator before adding the numerators.';
+        if (/×/.test(t))
+          return 'Multiply as whole numbers, then put the decimal point back using place value.';
+        if (/−/.test(t)) return 'Line up decimal points and fill empty places with zeros before subtracting.';
+        return 'Convert to decimals first. Divide a percentage by 100 and a numerator by its denominator. Check the comparison sign.';
+      };
+      const tips = rows.map(strategy);
+      const second = tips.findIndex((t) => t !== tips[0]);
+      const next = second > 0 ? second : 1;
       return [
-        'Read “' + row + '”. Separate the quantities being compared.',
-        /multiple|factor/i.test(text + row)
-          ? 'Test divisibility on the first number itself. For a claim about every multiple, one exception is enough.'
-          : /fraction|%|\//i.test(row + text)
-            ? 'Use a common denominator or convert both sides to decimals. A percentage means that many hundredths.'
-            : 'Work out each side separately. Use the same units before comparing.',
-        'Check each claim separately. ' +
-          (data[1]
-            ? 'For “' + data[1] + '” test every part before deciding.'
-            : 'Try a counterexample before accepting a claim about every case.'),
+        'Read “' + rows[0] + '”. What would prove or disprove this row?',
+        tips[0],
+        'Now test “' +
+          rows[next] +
+          '”. ' +
+          (second > 0 ? tips[next] : 'Repeat that method with the new values.') +
+          ' Check each row independently.',
       ];
     }
     case 'r-compare-fractions':
@@ -959,7 +1019,9 @@ export function calculation(
         'What size pieces are used in “' + text.split('\n')[0] + '”?',
         /improper/i.test(text)
           ? 'Count one denominator’s worth of pieces for every whole, then add the spare pieces.'
-          : 'Count the pieces needed altogether. For repeated lengths multiply the top by the number of lengths first.',
+          : level === 3 && text.includes('/')
+            ? 'Multiply the numerator by the number of equal groups. Keep the denominator.'
+            : 'Count the pieces needed altogether. How many make one whole?',
         /improper/i.test(text)
           ? 'Use the total piece count as numerator. Keep the original denominator.'
           : 'Divide the piece count by the number per whole. Write the remainder over that number and simplify.',

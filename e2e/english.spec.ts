@@ -160,10 +160,13 @@ test('My Tricks opens a focused set with optional hints that reset between quest
   await page.getByRole('button', { name: 'Give me a hint' }).tap();
   await expect(page.locator('.trick-card')).toBeVisible();
   await expect(page.getByText(/Hint 1 of 3/)).toBeVisible();
+  await expect(page.locator('.e-word[data-clue], .r-answer mark.clue')).toHaveCount(0);
   await page.getByRole('button', { name: 'Another hint' }).tap();
   await expect(page.getByText(/Hint 2 of 3/)).toBeVisible();
+  await expect(page.locator('.e-word[data-clue], .r-answer mark.clue')).toHaveCount(0);
   await page.getByRole('button', { name: 'Another hint' }).tap();
   await expect(page.getByText(/Hint 3 of 3/)).toBeVisible();
+  await expect(page.locator('.e-word[data-clue], .r-answer mark.clue')).toHaveCount(0);
   await page.getByRole('button', { name: 'Previous hint' }).tap();
   await goToQuestion(page, 1);
   await expect(page.locator('.trick-card')).toHaveCount(0);
