@@ -70,7 +70,7 @@ function prepWords(tokens: string[], indices: number[]): Trio {
       (t, j) =>
         j > i &&
         (indices.includes(j) ||
-          /^[.,!?;:]$|^(and|but|we|I|he|she|is|was|runs|arrived|leads|they|you|our|theirs)$/i.test(t)),
+          /^[.,!?;:]$|^(and|but|we|I|he|she|is|was|runs|arrived|leads|they|you|who|which)$/i.test(t)),
     );
     return (
       tokens.slice(i + 1, Math.min(end < 0 ? tokens.length : end, i + 4)).join(' ') || tokens[i + 1] || ''
@@ -110,15 +110,17 @@ function prepWords(tokens: string[], indices: number[]): Trio {
       role === 'when'
         ? 'Swap ' + group + ' for “lunch”. Which link sets the event in time?'
         : role === 'which route'
-          ? 'Trace the movement past ' + group + '. Which small word describes the path?'
+          ? 'Sketch ' +
+            group +
+            ' and draw an arrow for the movement. Does it cross from side to side, follow an edge or enter and leave an opening?'
           : role === 'where'
             ? 'Replace ' + group + ' with “the house”. Which word still places the subject in relation to it?'
             : 'Cover ' + group + '. Which linking word now needs a person or place to complete its meaning?',
       'Find ' +
         group +
-        '. Look just to its left for the link that tells you ' +
+        '. Which word connects that group to the action and tells you ' +
         role +
-        '. Leave the noun group unselected.',
+        '? Tap only the linking word.',
     ];
   }
   return [
@@ -213,8 +215,8 @@ function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
   if (skill === 'g-prepositions') return prepWords(tokens, ids);
   const safe = (i: number) => (!ids.includes(i) && tokens[i] && /[a-z]/i.test(tokens[i]) ? tokens[i] : '');
   const context = tidy(tokens.join(' '));
-  const neighbours = [...new Set(ids.flatMap((i) => [safe(i + 1), safe(i - 1)]).filter(Boolean))];
-  const near = list(neighbours.slice(0, 3)) || quote(context);
+  // Do not point at the two words either side of the answer.
+  const near = quote(context);
   const tagged = sentences.get(q.sourceId ?? '')?.tokens;
   const nouns = (skill === 'g-determiners' || skill === 'adjectives' ? ids : [])
     .map((i) => tagged?.findIndex(([, t], j) => j > i && t === 'noun') ?? -1)
@@ -244,15 +246,48 @@ function words(q: ItemQuestion, tokens: string[], skill: string): Trio {
     ];
   }
   const first = tasks[skill] || title + '. ' + rule.split('. ')[0];
+  // Name actions or objects by grammatical role, never by proximity to the answer.
+  const focus = (tag: string) =>
+    [...new Set((tagged ?? []).flatMap(([, kind], i) => (kind === tag && safe(i) ? [safe(i)] : [])))].slice(
+      0,
+      3,
+    );
+  const actions = focus('verb');
+  const objects = focus('noun');
+  const job: Record<string, string> = {
+    'g-conjunctions':
+      (actions.length > 1
+        ? 'Mark the actions ' + list(actions) + '. '
+        : 'Mark each action in the sentence. ') +
+      'Does the next idea have a subject and a verb of its own? If it joins two names instead, mark those.',
+    'g-pronouns':
+      (actions.length ? 'Who or what is involved in ' + list(actions) + '? ' : '') +
+      'Try putting a name or a noun group back into the sentence. The replacement must still fit as subject or object.',
+    'g-modals':
+      (actions.length ? 'Keep ' + list(actions) + ' unchanged. ' : '') +
+      'Say the sentence as a possibility, then as a duty. Which helper changes while the main action stays the same?',
+    'g-adverbials':
+      'Say the shortest version that keeps the action. What detail did you leave out and what question does it answer?',
+    verbs:
+      (objects.length ? 'Keep the names ' + list(objects) + ' fixed. ' : '') +
+      'Try “yesterday” and “tomorrow” with this sentence. Remember that being and having count too.',
+    nouns:
+      (actions.length ? 'Who or what is involved in ' + list(actions) + '? ' : '') +
+      'Imagine labelling a picture of this scene. Include names, then look for things you can think about but cannot draw.',
+    adjectives:
+      'Try describing the same things differently. Which words can you exchange without naming a different object?',
+  };
   return [
-    first + ' Start with ' + chunk(context, 6) + '.',
+    first + ' Read ' + near + (/[.?!]$/.test(context) ? '' : '.'),
     nouns.length
-      ? 'Find ' + list(nouns) + '. Look to the left, skipping any extra descriptions.'
-      : 'Read around ' + near + '. ' + rule,
+      ? 'Find ' +
+        list(nouns) +
+        (skill === 'adjectives'
+          ? '. What qualities do you picture? Try changing one while keeping the noun.'
+          : '. Skip descriptions and look for what introduces each noun group.')
+      : job[skill] || rule,
     probe(skill, q.body.flatMap((b) => (b.b === 'text' ? [b.text] : [])).join(' '), rule) +
-      ' Check the words around ' +
-      near +
-      '.',
+      ' Test your choice in the complete sentence.',
   ];
 }
 const readingTips: Record<string, string> = {
@@ -298,6 +333,17 @@ export function hintsFor(q: ItemQuestion): Trio {
   const passage = q.body.find((b) => b.b === 'passage');
   const input = q.input;
   const lines = text.split('\n').filter(Boolean);
+  const formalPair = raw.match(/formal\*\* option in the pair \*\*([^*]+)\*\*/i)?.[1];
+  if (formalPair)
+    return [
+      'Focus on “' + formalPair + '”. Imagine writing to the head teacher about the school fair.',
+      /money/.test(formalPair)
+        ? 'Which noun specifically describes funds raised by an event?'
+        : /think about/.test(formalPair)
+          ? 'Compare a conversational phrase with a precise verb for weighing up a suggestion.'
+          : 'Say each verb in a conversation with a friend, then in an official letter. Which sounds more businesslike?',
+      'Keep the other pairs unchanged. Read the letter with each choice and check that the meaning stays the same while the tone becomes more formal.',
+    ];
   const target = raw.match(/__([^_]+)__/)?.[1];
   const focus = target || raw.match(/\*\*([^*]+)\*\*/)?.[1];
   if (passage) {
@@ -314,6 +360,34 @@ export function hintsFor(q: ItemQuestion): Trio {
     const clue = target || question.match(/[“‘]([^”’]+)[”’]/)?.[1] || tail(question.replace(/\?$/, ''), 9);
     const tip = readingTips[q.typeId] || 'Check the text for a sentence supporting your idea.';
     const strategy = poetry ? tip.replace(/paragraph/g, 'verse') : tip;
+    const verses: Record<string, Trio> = {
+      'rt-poetry-01#q13': [
+        'Read verse 2 and verse 4. How does Ruby feel in each scene?',
+        'Compare letting out the string with running after the kite. Mark a movement in each verse.',
+        'Try a mood word for each moment. Which option matches both feelings in that order?',
+      ],
+      'rt-poetry-02#q11': [
+        'Pair verse 3 with verse 6. What could connect a washing line to a lamp post?',
+        'Follow the wind’s actions. Which object could it carry away and where might it land?',
+        'Explain where the shirt probably started. Support that journey with one detail from each verse.',
+      ],
+      'rt-poetry-02#q12': [
+        'Place verse 1 beside verse 6. Read the repeated lines aloud.',
+        'Circle the time words. What has happened between the two descriptions of the harbour?',
+        'Imagine removing the repeated lines. Which option explains why the poet brings that earlier picture back?',
+      ],
+      'rt-poetry-02#q13': [
+        'Read verse 1 and verse 4. Focus on the sea itself.',
+        'Picture the surface in the opening comparison. Then underline the actions the poet gives the sea.',
+        'Act out those movements. Which description fits the change from morning to the storm?',
+      ],
+      'rt-poetry-03#q10': [
+        'Compare verse 4 and verse 5 from the tree’s point of view.',
+        'Track what the children do near the tree in autumn and in winter. What draws their attention?',
+        'Check both halves of each option against the children’s actions. Keep the seasons in order.',
+      ],
+    };
+    if (q.sourceId && verses[q.sourceId]) return verses[q.sourceId];
     if (q.sourceId === 'rt-poetry-04#q10')
       return [
         'Read verse 1 and verse 6 of Saturdays at Nan’s side by side. What happens in both places?',

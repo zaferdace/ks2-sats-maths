@@ -110,7 +110,23 @@ const memory: Record<string, string> = {
 };
 export function spellingStep(word: string, note: string, type: string) {
   const w = word.toLowerCase();
+  const pairs = [...w.matchAll(/([bcdfghjklmnpqrstvwxyz])\1/g)].map((m) => 'double ' + m[1]);
+  if (w === 'occurred')
+    return 'Keep the double c in the root. The stress falls on the last syllable, so write double r before adding -ed.';
+  if (pairs.length && type !== 's-homophones')
+    return (
+      'Listen for the consonants that sound like one letter. Check for ' +
+      pairs.join(' and then ') +
+      '. ' +
+      (memory[w] || 'Mark each pair before you check the ending.')
+    );
   if (memory[w]) return memory[w];
+  if (w === 'fair')
+    return 'Do you mean equal treatment or the cost of a journey? For equal treatment, use the vowel pattern in “chair”.';
+  if (w === 'plane')
+    return 'Think of a flying machine or a flat surface. For these meanings use the split vowel in “made”.';
+  if (w === 'compliment')
+    return 'Is someone giving praise or completing a set? For praise, remember the i in “I like it”.';
   // Only print a curated note if it cannot reconstruct the target by joining its chunks.
   if (type === 's-homophones' && note) {
     const meaning = note.toLowerCase().replaceAll(w, '___');

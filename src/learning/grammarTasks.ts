@@ -253,6 +253,83 @@ export function grammarTask(q: ItemQuestion, skill: string, text: string, rule: 
     ];
   }
   if (skill === 'g-verb-forms') {
+    if (/which word .*future/i.test(first))
+      return [
+        /modal/i.test(first)
+          ? 'Test each option in “Tomorrow I ___ phone Gran”. Which one works as a helper?'
+          : 'Imagine making a prediction. Say “I ___ practise tomorrow” with each option.',
+        'The verb after a modal stays in its base form. Remove choices that need a different verb ending.',
+        'Change the subject from I to she. Does the same helper still point ahead without adding an s?',
+      ];
+    if (/description matches/.test(first) && lines.length > 1)
+      return [
+        'Mime the action in ' + prompt + '. Are you watching it unfold or reporting a fact?',
+        'Check for a form of be before an -ing verb. Together they show an action in progress.',
+        'Use the helper or the main verb ending to place the event in time. Keep only a description that matches both clues.',
+      ];
+    if (target?.includes(' / ') && /shakespeare/i.test(text))
+      return [
+        'Read both versions of “' +
+          target +
+          '”. Is this biography describing the writer’s life or what happens to the plays today?',
+        /today/i.test(text)
+          ? 'Who performs the plays? The plays receive the action. Test a passive verb group.'
+          : 'Put the event on a timeline of the writer’s life. Has it already happened?',
+        'Read ' + prompt + ' again. Check the chosen verb fits both the time and the subject.',
+      ];
+    const timeClues: [RegExp, string, string][] = [
+      [
+        /while theo/i,
+        'One action was already in progress when the fox appeared. Which action lasted longer?',
+        'Match the helper to Theo and to the past event “saw”. Look for an action ending in -ing.',
+      ],
+      [
+        /by the time/i,
+        'Put the events on a timeline. Which was already over when the later event happened?',
+        'For the earlier finished event test a past form of have followed by a past participle.',
+      ],
+      [
+        /so far|since |still true now/i,
+        'Draw a timeline from the start up to now. Does the sentence connect those two times?',
+        'Test a present form of have with a past participle. Match the helper to the subject.',
+      ],
+      [
+        /\b(have|has|had) _{3}/i,
+        'Keep the helper before the gap. Say “eat, ate, eaten” and test each form after that helper.',
+        'Use the same part of your verb as in “have eaten”. Irregular verbs can change between simple past and participle.',
+      ],
+      [
+        /listen!|right now/i,
+        'Picture the action happening as you speak. Is it a routine or in progress?',
+        'For an action in progress now, match a present form of be to the subject and add the -ing form.',
+      ],
+      [
+        /tomorrow|next (summer|year)|future/i,
+        'Put the action after today on a timeline. Which helper can move an action forward in time?',
+        'Try making a prediction about tomorrow. Keep the main verb in its base form after the modal.',
+      ],
+    ];
+    if (
+      target &&
+      /underlined|tense|verb form/i.test(first) &&
+      !/\//.test(target) &&
+      options.some((x) => /progressive|perfect|simple past/i.test(x))
+    )
+      return [
+        'Isolate “' + target + '” in ' + prompt + '. Keep the helper with the main verb.',
+        /^(had|have|has) /i.test(target)
+          ? 'Check which form of have comes first. Does a past participle follow it?'
+          : 'Check for a form of be with an -ing verb. If there is no helper, examine the main verb ending.',
+        'Match the pattern before choosing the time. Have with a participle signals perfect, be with -ing signals progressive. Which word places the action in time?',
+      ];
+    const clue = timeClues.find(([pattern]) => pattern.test(text));
+    if (clue && (gap || /future|still true now/i.test(first)))
+      return [
+        'Read ' + (gap ? prompt : pair) + '. Underline the words that fix the time of the action.',
+        clue[1],
+        clue[2],
+      ];
+
     if (/based on 'to (have|be)'/i.test(first)) {
       const have = first.includes('to have');
       return [

@@ -124,7 +124,7 @@ export const paperHints: Record<string, [string, string, string]> = {
   ],
   'rp-2025-3-10': [
     'Underline the animal and measurement in the first claim.',
-    'Follow the animal row to the matching heading. Check the units before comparing.',
+    'Follow the animal column to the matching measurement row. Check the units before comparing.',
     'Test each statement separately. For a difference subtract the smaller measurement from the larger in the same units.',
   ],
   'rp-2026-2-04': [

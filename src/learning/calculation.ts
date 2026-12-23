@@ -181,20 +181,22 @@ export function calculation(
       ];
     }
     case 'r-remainders': {
-      const group = b || (/weeks/i.test(text) ? '7' : '');
-      if (!group) return;
+      // The worked division labels the operands even when the price comes first or a week is implicit.
+      const division = q.explain?.match(/([\d,]+) ÷ (\d+) =/);
+      if (!division) break;
+      const [, total, size] = division;
       return [
-        'What does one group of ' + group + ' represent in ' + question + '?',
-        'Find the biggest multiple of ' + group + ' that fits into ' + a + '. How many groups did you make?',
+        'You have ' + total + ' in all. What does a full group of ' + size + ' represent? ' + question,
+        'Work out ' + total + ' ÷ ' + size + '. Count full groups and keep the remainder separate.',
         level === 3
-          ? 'Subtract that multiple from ' + a + '. Report only the leftover amount, less than ' + group + '.'
+          ? 'Multiply the full groups by ' +
+            size +
+            ' and subtract from ' +
+            total +
+            '. Report only the leftover amount.'
           : level === 2
-            ? 'Use only complete groups. Check that one more group of ' + group + ' would exceed ' + a + '.'
-            : 'If anything remains after dividing ' +
-              a +
-              ' by ' +
-              group +
-              ', include one more group to fit it all.',
+            ? 'Only full groups count. Would the remainder cover another group of ' + size + '?'
+            : 'Does everyone or everything fit? Even one left over needs another group.',
       ];
     }
     case 'r-angles-polygon': {
@@ -249,19 +251,26 @@ export function calculation(
       break;
     }
     case 'r-angles-triangle':
-      if (!q.body.some((x) => x.b === 'angles'))
+      if (q.body.some((x) => x.b === 'angles')) break;
+      if (b || /right-angled|each/i.test(text)) {
+        const other = b || (/right-angled/i.test(text) ? '90°' : a);
         return [
-          'All three angles together make 180°. Mark the given ' + a + '.',
-          /each|both/.test(text.split('.')[0])
-            ? 'The same ' + a + ' appears twice. Add both copies.'
-            : 'Subtract ' + a + ' from 180°. How is the remaining angle shared?',
-          /twice/.test(text)
-            ? 'Draw one part and two parts. Divide the remainder by three for the smaller angle.'
-            : /third angle/.test(text)
-              ? 'Subtract two lots of ' + a + ' from 180° for the third angle.'
-              : 'Share the remainder equally between the two unknown angles.',
+          'Sketch the triangle. Mark ' + a + ' and remember that all three angles total 180°.',
+          b
+            ? 'Add the two known angles, ' + a + ' and ' + b + '.'
+            : other === '90°'
+              ? 'The square corner counts as 90°. Add it to ' + a + '.'
+              : 'Both equal corners measure ' + a + '. Count that angle twice.',
+          'Find what is left using 180° − ' + a + ' − ' + other + '. Check by adding all three angles.',
         ];
-      break;
+      }
+      return [
+        'Mark ' + a + ' in a triangle. How much of 180° remains?',
+        'Subtract ' + a + ' from 180°. Draw a bar for the other two angles together.',
+        /twice/.test(text)
+          ? 'Split the bar into one part and two parts. Divide by three for the smaller angle.'
+          : 'Both angles are equal. Halve the remaining total and check the three angles add to 180°.',
+      ];
     case 'r-perimeter-area': {
       const l = q.body.find((x) => x.b === 'lshape'),
         area = /area/i.test(l ? text : goal);
@@ -310,7 +319,27 @@ export function calculation(
             : 'Double the sum of one length and one width.',
       ];
     }
-    case 'r-rounding':
+    case 'r-rounding': {
+      const tenth = /one decimal place/i.test(text);
+      const whole = /nearest whole/i.test(text);
+      const place = tenth ? 'tenths' : whole ? 'ones' : b + 's';
+      const raw = a.replaceAll(',', '');
+      const fraction = (raw.split('.')[1] ?? '').padEnd(2, '0');
+      const digit = tenth ? fraction[1] : whole ? fraction[0] : raw.at(-Math.log10(number(b)));
+      return [
+        'Mark the ' + place + ' place in ' + a + '. Which digit is immediately to its right?',
+        'Compare that digit (' +
+          digit +
+          ') with 5. At 5 or above, increase the marked digit by one. Carry if necessary.',
+        tenth
+          ? 'Keep exactly one decimal digit, even if it becomes zero.'
+          : whole
+            ? 'Drop the fractional part after rounding. Check which neighbouring whole number is closer.'
+            : 'Replace every digit to the right of the marked place with zero. Is the result a multiple of ' +
+              b +
+              '?',
+      ];
+    }
     case 'r-round-large': {
       if (/could be|could have|round to |rounded to .* is/i.test(text))
         return [
@@ -399,8 +428,8 @@ export function calculation(
     case 'r-money':
     case 'r-multistep':
     case 'r-inverse': {
-      // The generators supply a worked calculation for each distinct story. Turn its
-      // operands into a plan with lettered intermediate steps, never copy the results.
+      // Use the opening operation and final relationship only. Equal values
+      // can describe unrelated things (e.g. rows and seats per row).
       const working = (q.explain ?? '').split('Check:')[0].replaceAll('*', '');
       const equations = [
         ...working.matchAll(
@@ -408,13 +437,9 @@ export function calculation(
         ),
       ];
       if (!equations.length) break;
-      const refs = new Map<string, string>();
-      const steps = equations.map(([, left, op, right, result], index) => {
-        const letter = String.fromCharCode(65 + index);
-        const expression = (refs.get(left) ?? left) + ' ' + op + ' ' + (refs.get(right) ?? right);
-        refs.set(result, letter);
-        return letter + ' = ' + expression;
-      });
+      const [, left, op, right] = equations[0];
+      const final = equations.at(-1)![2];
+      const rowSize = text.match(/rows of (\d+)/i)?.[1];
       const cue =
         q.typeId === 'r-inverse'
           ? 'Work backwards. What was the last change before the final amount?'
@@ -422,27 +447,39 @@ export function calculation(
             ? 'Match each price to its quantity. Put pounds and pence in the same unit.'
             : 'Sketch the groups. Separate the amount per group from the number of groups.';
       const meanings: Record<string, string> = {
-        '+': 'combine the two amounts',
-        '−': 'take the second amount away from the first',
-        '×': 'count equal lots',
-        '÷': 'split into equal groups',
+        '+': 'Which quantities do ' + left + ' and ' + right + ' combine? Check they use the same unit.',
+        '−': 'What does ' + left + ' include that you must remove? Mark the part worth ' + right + '.',
+        '×': 'Draw equal groups for ' + left + ' × ' + right + '. Label the amount in one group.',
+        '÷':
+          'Does ' + left + ' need sharing into ' + right + ' parts, or counting in groups of ' + right + '?',
+      };
+      const finish: Record<string, string> = {
+        '+': 'Bring the separate parts together. Check that each part appears just once.',
+        '−': 'Identify the whole and the part to remove. Add your difference back to check.',
+        '×': 'Identify the number of groups and the amount in one. Multiply, then check the unit.',
+        '÷': 'Find the total available for sharing. Divide into equal groups and multiply back to check.',
       };
       return [
         cue + ' ' + question,
-        'First ' + meanings[equations[0][2]] + '. Write “' + steps[0] + '”. Label A with its unit.',
-        steps.length === 1
-          ? 'Check A by reversing the ' +
-            equations[0][2] +
-            ' operation. ' +
-            (q.typeId === 'r-money'
-              ? 'Write pence as two digits after the decimal point for a price in pounds.'
-              : 'What does A measure in ' + question + '?')
-          : 'Use each letter for the amount you found. Continue with ' +
-            steps.slice(1).join(', then ') +
-            '. What does the final amount measure?',
+        meanings[op],
+        rowSize && /rows.*choir/i.test(text)
+          ? 'Use only the audience rows. Each still holds ' +
+            rowSize +
+            ' seats. Which of those seats have sold?'
+          : /every mile/.test(text)
+            ? 'Only the fare left after the starting charge pays for miles. Count how many full mile charges it covers.'
+            : (equations.length > 1 ? 'Label each subtotal before the final step. ' : '') +
+              finish[final] +
+              (q.typeId === 'r-money' ? ' Show two pence digits for a price in pounds.' : ''),
       ];
     }
     case 'r-factors': {
+      if (/square/i.test(text) && /cube/i.test(text))
+        return [
+          'Start with ' + data[0] + '. Both conditions must hold for the very same number.',
+          'Make a list of squares such as 2 × 2 and 3 × 3. Cross out choices missing from your list.',
+          'Now list cubes such as 2 × 2 × 2. Which of your remaining choices also appears here?',
+        ];
       const test = /prime/i.test(text)
         ? 'Try dividing by small primes. A single extra factor rules a number out. Remember 1 is not prime.'
         : /cube/i.test(text)
@@ -552,16 +589,31 @@ export function calculation(
     }
     case 'r-recipe': {
       const ingredient = table?.rows.find((r) => goal.toLowerCase().includes(r[0].toLowerCase()));
+      const portion = text.match(/([\d,]+) (g|ml|lemons)\b/i);
+      // Bind the quantity to its unit before reading the two serving counts.
+      const counts = (portion ? text.replace(portion[0], '') : text).match(/[\d,]*\d/g);
+      const amount = ingredient?.[1] || portion?.[0];
+      if (!amount || !counts) break;
+      if (counts.length !== 2) break;
+      const [from, to] = counts;
+      const value = amount.split(' ')[0];
       return [
-        'Compare the batch for ' + a + ' with ' + question + '.',
-        table
-          ? 'Find ' +
-            (ingredient?.join(' — ') || 'the requested ingredient in the table') +
-            '. Divide its amount by ' +
-            a +
-            ' for one item.'
-          : 'Share ' + b + ' between ' + a + ' to find the amount for one.',
-        'Scale that single portion to ' + (table ? b : c) + '. Use the same ingredient unit throughout.',
+        'Pair ' +
+          (ingredient ? ingredient[0] + ' — ' : '') +
+          amount +
+          ' with the original batch of ' +
+          from +
+          '. Will a batch of ' +
+          to +
+          ' use more or less?',
+        'Find one share using ' +
+          value +
+          ' ÷ ' +
+          from +
+          '. Keep the ingredient unit. You can leave the share as a fraction.',
+        'Now multiply by ' +
+          to +
+          ' for the new batch. Check the direction of change against your prediction.',
       ];
     }
     case 'r-scale': {
@@ -577,12 +629,32 @@ export function calculation(
               ? 'Divide the new length by the enlargement factor.'
               : 'Multiply the requested original side by the enlargement factor.',
         ];
+      if (level === 3) {
+        const ratio = text.match(/1\s*:\s*([\d,]+)/)?.[1];
+        const length = text.match(/([\d,.]+) (m|cm)\b/);
+        if (!ratio || !length) break;
+        const shrink = length[2] === 'm';
+        return [
+          'The scale 1 : ' + ratio + ' pairs 1 cm on the model or plan with ' + ratio + ' cm in real life.',
+          'Start with ' +
+            length[0] +
+            (shrink
+              ? '. Multiply by 100 to express the real length in centimetres.'
+              : '. Multiply by ' + ratio + ' to find the real length in centimetres.'),
+          shrink
+            ? 'Now divide by ' + ratio + ' to shrink the length to model size. Keep centimetres.'
+            : 'Now divide by 100 to change centimetres to metres. Check by converting back.',
+        ];
+      }
+      const map = /on the (map|plan)\?/i.test(goal);
       return [
-        'Write the scale pair ' + a + ' to ' + b + ' in two columns.',
-        'Place ' + c + ' under the matching heading. Which direction takes you to ' + question + '?',
-        level === 3
-          ? 'Scale up in the same units first. For centimetres to metres divide by 100, and for metres to centimetres multiply by 100.'
-          : 'From map to real multiply by the distance for one map unit. From real to map divide by that distance.',
+        'On the drawing ' + a + ' represents ' + b + ' in real life. Which side holds ' + c + '?',
+        map
+          ? 'Count how many lengths of ' + b + ' fit into ' + c + '.'
+          : 'Count the centimetres in ' + c + '. A half centimetre represents half of ' + b + '.',
+        map
+          ? 'Divide the real distance by the distance for one centimetre. Label the map distance in cm.'
+          : 'Multiply the drawing length by the real distance per centimetre. Use the unit in ' + b + '.',
       ];
     }
     case 'r-ratio-share': {
@@ -691,17 +763,47 @@ export function calculation(
       ];
     case 'r-time': {
       if (table) {
-        const rows = table.rows.filter((row) => text.includes(row[0]));
+        const rows = table.rows
+          .filter((row) => text.includes(row[0]))
+          .sort((x, y) => text.indexOf(x[0]) - text.indexOf(y[0]));
+        if (!rows.length) break;
+        const stop = rows[0][0];
+        const service = table.head.slice(1).find((x) => text.includes(x));
+        const late = text.match(/(\d+) minutes late/);
+        if (late && service && rows.length)
+          return [
+            'Find the ' + stop + ' row. What time was ' + service + ' due there?',
+            'Read the printed time in the ' + service + ' column. A delay moves that time forwards.',
+            'Add ' +
+              late[1] +
+              ' minutes to ' +
+              rows[0][table.head.indexOf(service)] +
+              '. If you reach 60 minutes, carry one hour.',
+          ];
+        const time = text.match(/\d{2}:\d{2}/)?.[0];
+        if (rows.length > 1 && /latest/i.test(text))
+          return [
+            'Start at the destination, ' + stop + '. The deadline is ' + time + '.',
+            'Find the last arrival no later than ' +
+              time +
+              '. Check the next service would miss the deadline.',
+            'Stay in that column and read the departure at ' + rows[1][0] + '.',
+          ];
+        if (rows.length > 1 && /catches the next/.test(text))
+          return [
+            'Find ' + stop + ' in the timetable. Mark the arrival at ' + time + '.',
+            'Choose the first departure you can still catch at that stop.',
+            'Follow that service down to ' + rows[1][0] + '. Read the arrival clock time.',
+          ];
+        const wait = /wait|miss/i.test(text);
         return [
-          'Locate ' +
-            (rows.map((row) => row[0]).join(' and ') || 'the requested stops') +
-            ' in the timetable.',
-          /wait|miss/i.test(text)
-            ? 'Stay on the same stop row. Compare the arrival time with the first service you can catch.'
-            : 'Stay in one service column when tracing a journey between stops.',
-          'For ' +
-            question +
-            ' count minutes to the next hour, then any whole hours and remaining minutes. Use 60 minutes per hour.',
+          'Locate ' + rows.map((r) => r[0]).join(' and ') + ' in the timetable.',
+          wait
+            ? service
+              ? 'Start at the missed ' + service + ' and look at the next column on the same row.'
+              : 'Start at ' + time + ' and find the first departure after it on that row.'
+            : 'Read both times in a single service column.',
+          'Count the gap in minutes. If the hour changes, count up to the hour first and then add the remaining minutes.',
         ];
       }
       return [
@@ -750,7 +852,23 @@ export function calculation(
             ? 'Add that interval to the clock time.'
             : 'Give the elapsed interval requested in ' + question + '.'),
       ];
-    case 'r-compare-signs':
+    case 'r-compare-signs': {
+      const [lhs, rhs] = text
+        .split('\n')
+        .at(-1)!
+        .split('□')
+        .map((x) => x.trim());
+      if (!rhs) break;
+      return [
+        'Cover the sign. On the left you have ' + lhs + '. On the right you have ' + rhs + '.',
+        /%|\//.test(text)
+          ? 'Write both sides as fractions with a common denominator or as decimals. Compare equal-sized parts.'
+          : /−\d/.test(text)
+            ? 'Plot each value on a number line. Which is farther to the right?'
+            : 'Work out each side separately. Match the units and line up decimal points before comparing.',
+        'Open the sign towards the greater amount. If the values match, use =. Read your statement from left to right.',
+      ];
+    }
     case 'r-statements':
     case 'r-true-false': {
       const row = data[0] || text;
@@ -761,12 +879,10 @@ export function calculation(
           : /fraction|%|\//i.test(row + text)
             ? 'Use a common denominator or convert both sides to decimals. A percentage means that many hundredths.'
             : 'Work out each side separately. Use the same units before comparing.',
-        q.typeId === 'r-compare-signs'
-          ? 'The open side faces the greater value. Choose = only when both amounts match.'
-          : 'Check each claim separately. ' +
-            (data[1]
-              ? 'For “' + data[1] + '” test every part before deciding.'
-              : 'Try a counterexample before accepting a claim about every case.'),
+        'Check each claim separately. ' +
+          (data[1]
+            ? 'For “' + data[1] + '” test every part before deciding.'
+            : 'Try a counterexample before accepting a claim about every case.'),
       ];
     }
     case 'r-compare-fractions':
@@ -807,34 +923,93 @@ export function calculation(
             ? 'Write the decimal using its place-value denominator and cancel common factors.'
             : 'Compare using the same place values, including zeros just after the point.',
       ];
-    case 'r-decimal-context':
+    case 'r-decimal-context': {
+      const sum = q.explain?.match(/(\d+\.\d+) ([+−]) (\d+\.\d+) =/);
+      if (!sum) break;
+      const [, x, op, y] = sum;
       return [
-        'Label the amounts ' + a + ' and ' + b + '. Are both in the same unit?',
-        'Line up their decimal points and fill any empty decimal places with zeros.',
-        /difference|heavier|longer|more .* than|left|shorter|less|remain|further|taller/i.test(goal)
-          ? 'Find the gap by subtraction. Check the difference by adding back.'
-          : 'Combine the amounts for ' + question + '. Keep the decimal point under the others.',
+        'For ' +
+          question +
+          ' compare ' +
+          Number(x) +
+          ' and ' +
+          Number(y) +
+          '. ' +
+          (op === '−' ? 'Which is larger?' : 'Are you finding a combined amount?'),
+        'Line up the decimal points. Write ' +
+          x +
+          ' and ' +
+          y +
+          ' with hundredths so each column has the same value.',
+        (op === '−' ? 'Measure the gap with ' : 'Combine the amounts with ') +
+          x +
+          ' ' +
+          op +
+          ' ' +
+          y +
+          '. ' +
+          (op === '−' ? 'Add the difference back to check.' : 'Check the total is larger than either part.'),
       ];
+    }
     case 'r-coordinates':
       return [
         'Sketch the missing corner for ' + question + '.',
         'Trace vertically from the corner above or below the gap. They share the same x.',
         'Read y from the corner level with the gap. Write (x, y) and check both opposite sides match.',
       ];
-    case 'r-conversion-graph':
+    case 'r-conversion-graph': {
+      const graph = q.body.find((x) => x.b === 'line');
+      const given = goal.match(/[\d,]*\d/)?.[0];
+      if (!graph || !given) break;
+      if (level === 3) {
+        const point = graph.labels
+          .slice()
+          .reverse()
+          .find((x) => Number(x) > 0 && number(given) % Number(x) === 0);
+        if (!point) break;
+        const k = number(given) / Number(point);
+        return [
+          'The bottom axis ends at ' +
+            graph.labels.at(-1) +
+            '. Can you split ' +
+            given +
+            ' into equal lengths that fit?',
+          'Start at ' +
+            point +
+            ' on the bottom axis. Go up to the line and across to read the matching value in ' +
+            graph.axis +
+            '.',
+          'Since ' +
+            given +
+            ' is ' +
+            k +
+            ' lots of ' +
+            point +
+            ', multiply your reading by ' +
+            k +
+            '. Both quantities scale together.',
+        ];
+      }
       return [
-        'Identify the starting unit in ' + question + '.',
-        'Locate ' + a + ' on its own axis. Follow a grid line to the conversion line.',
-        'Turn through a right angle at the line and read the other axis. Count the spaces between its numbered marks.',
+        'Find ' + given + ' on the ' + (level === 1 ? graph.xAxis : graph.axis) + ' axis.',
+        level === 1
+          ? 'Trace straight up from ' + given + ' to the conversion line.'
+          : 'Trace across from ' + given + ' to the conversion line.',
+        level === 1
+          ? 'Read across to ' + graph.axis + '. Count the intervals from zero.'
+          : 'Read down to ' + graph.xAxis + '. Check the size of each interval.',
       ];
+    }
     case 'r-convert': {
       if (/miles/i.test(text)) {
-        const toMiles = /miles/i.test(goal);
+        const toMiles = /how many miles/i.test(goal);
+        const distance = text.match(toMiles ? /([\d,]+) km\b/i : /([\d,]+) miles\?/i)?.[1];
+        if (!distance) break;
         return [
           'Pair 5 miles with 8 kilometres. Which unit is needed for ' + question + '?',
           toMiles
-            ? 'Divide ' + a + ' by 8 to count the sections.'
-            : 'Divide ' + c + ' by 5 to count the sections.',
+            ? 'Divide ' + distance + ' by 8 to count the sections.'
+            : 'Divide ' + distance + ' by 5 to count the sections.',
           toMiles
             ? 'Multiply the section count by 5 for miles.'
             : 'Multiply the section count by 8 for kilometres.',
@@ -873,24 +1048,51 @@ export function calculation(
     }
     case 'r-explain': {
       const claim = text.match(/“(.+?)”/)?.[1] || text.split('\n')[0];
+      const power = claim.match(/(\d+)([²³])/);
+      const order = claim.match(/(\d+) ([+−]) (\d+ × \d+)/);
+      const check = power
+        ? 'The raised digit counts factors. Write ' +
+          power[1] +
+          ' × ' +
+          power[1] +
+          (power[2] === '³' ? ' × ' + power[1] : '') +
+          ' and compare with the claim.'
+        : order
+          ? 'Work out ' +
+            order[3] +
+            ' before you ' +
+            (order[2] === '+' ? 'add it to ' : 'subtract it from ') +
+            order[1] +
+            '.'
+          : /triangle/.test(claim)
+            ? 'Mark the stated angles (a right angle counts as 90°). Can three positive angles including those make exactly 180°?'
+            : /area|perimeter/.test(claim)
+              ? 'Trace the boundary and then shade the inside. Compare the sum of the edges with length × width. If both dimensions change, change both factors.'
+              : /mean/.test(claim)
+                ? 'Total the listed values, then share equally between as many numbers as you counted.'
+                : /hours/.test(claim)
+                  ? 'Separate whole hours. Multiply the fractional part by 60 for minutes.'
+                  : /%/.test(claim)
+                    ? 'Write each percentage over 100. Multiply by the amount it refers to and simplify.'
+                    : /prime/.test(claim)
+                      ? 'List distinct factors starting at 1. A prime needs exactly two. Test the smallest prime for claims about all primes.'
+                      : /multiple/.test(claim)
+                        ? 'Try the first three multiples. One exception disproves an “every” claim.'
+                        : /because multiplying/.test(claim)
+                          ? 'Compare the multiplier with 1. How would taking half an amount change it?'
+                          : /for every/.test(text)
+                            ? 'Add both group sizes for the denominator. Which group belongs in the numerator?'
+                            : /\//.test(claim)
+                              ? 'Use equal-sized parts. For addition with like denominators keep the size of the parts fixed. For decimals divide numerator by denominator.'
+                              : /×|÷/.test(claim)
+                                ? 'Use a place-value chart. Move every digit one column for each factor of ten.'
+                                : /−/.test(claim)
+                                  ? 'Mark both negatives left of zero. Which lies further right?'
+                                  : 'Line up the decimal points. Add trailing zeros and compare the first column where digits differ.';
       return [
-        'Identify exactly what “' + claim + '” claims.',
-        /round/i.test(text)
-          ? 'Mark the two neighbouring multiples and the halfway point.'
-          : /prime|multiple|factor/i.test(text)
-            ? a
-              ? 'Try dividing ' +
-                a +
-                ' by a small factor. Check for a remainder rather than judging by the final digit.'
-              : 'Test the smallest primes. Is one of them even?'
-            : /\//.test(text)
-              ? 'Put both amounts over the same denominator or work out each division.'
-              : /×|÷/.test(text)
-                ? 'Track the place value of the first non-zero digit through the calculation.'
-                : 'Draw a labelled example and test each part of the claim.',
-        'Write the calculation as evidence. Explain how its result supports or contradicts the exact claim about ' +
-          (a || claim) +
-          '.',
+        'Test the claim “' + claim + '”. Which part can you check with a calculation?',
+        check,
+        'Write your evidence beside the claim. Explain in one sentence why it supports or contradicts what was said.',
       ];
     }
   }
