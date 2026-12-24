@@ -1,3 +1,7 @@
+import {PathSummary} from '../learning/PathPanel';
+import {Reflection} from '../learning/PathFeedback';
+import {skillId} from '../learning/evidence';
+import {skillName} from '../learning/mastery';
 import { MathsCoach } from '../learning/MathsCoach';
 import { DetectiveReview } from '../learning/DetectiveView';
 import { TrickCard } from '../learning/TrickCards';
@@ -40,6 +44,7 @@ import { formatDateTime, formatDuration, formatSeconds } from '../ui/time';
 import { gpsPractice, mathsPractice } from './practiceRequests';
 
 interface Props {
+  history?:Attempt[];
   attempt: Attempt;
   at: number;
   justFinished: boolean;
@@ -52,6 +57,7 @@ interface Props {
   onSelfMark?: (index: number, marks: number) => void;
   /** A grown-up accepts, or stops accepting, a typed reading answer marked wrong. */
   onMethodMark?: (index: number, award: boolean) => void;
+  onReflect?:(i:number,value:string)=>void;
   onTogether?:()=>void;
   onAccept?: (index: number, accepted: boolean) => void;
   /** Starts a topic practice (the question types that went wrong). */
@@ -61,7 +67,7 @@ interface Props {
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-export function ResultScreen({ attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise, onTogether }: Props) {
+export function ResultScreen({ history, attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise, onTogether,onReflect }: Props) {
   const first = attempt.markedAt.indexOf(at);
   const [all,setAll]=useState(reviewIndex!==undefined);
   if (first === -1) {
@@ -194,6 +200,12 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
         {attempt.together&&<b>Shared help · excluded from SATs estimates</b>}
         {attempt.cutoff && <b>At time limit · {attempt.cutoff.pending?'Marking incomplete':attempt.cutoff.score+' / '+attempt.cutoff.total} · {attempt.late?.filter(Boolean).length??0} edited later</b>}
       </div>
+      {attempt.path?.mode==='adaptive'&&history&&<PathSummary a={attempt} attempts={history} start={onPractise}/>}
+      {attempt.path?.mode==='checkup'&&<section className="v-card">
+       <h2>Your skill check</h2><p>A snapshot of these questions. Try more examples before deciding a skill is secure.</p>
+       {indexes.map(i=><div className="v-row" key={i}><span>{skillName(skillId(attempt.questions[i]))}</span>
+       {rightIds.includes(i)?'✓ Correct':onPractise?<button onClick={()=>onPractise({mode:'practice',paper:attempt.paper,path:{mode:'adaptive',skill:skillId(attempt.questions[i])}})}>Practise →</button>:'Revisit'}</div>)}
+      </section>}
       {limit !== undefined &&
         note(
           timeMs <= limit && !attempt.cutoff ? 'good' : 'warn',
@@ -366,6 +378,7 @@ export function ResultScreen({ attempt, at, justFinished, fromParent, reviewInde
                         {!isBlank(given) && <span className="muted"> (you wrote {formatInput(given, q)})</span>}
                       </span>
                     )}
+                    {!waiting&&!right&&(onReflect?<Reflection value={attempt.reflections?.[i]} save={v=>onReflect(i,v)}/>:attempt.reflections?.[i]&&<span>Reflection · {attempt.reflections[i]}</span>)}
                     {note && <span className="form-note">{note}</span>}
                     {!right && !isItem(q) && METHOD_TIPS[q.typeId] && (
                       <span className="method-tip">

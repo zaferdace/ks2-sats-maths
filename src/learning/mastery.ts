@@ -94,7 +94,7 @@ export function mastery(attempts: Attempt[], profileId: string, today: number): 
   for (const a of attempts) {
     if (a.paper !== 'gps' || a.profileId !== profileId) continue;
     const eligible=!isMock(a)||!mockIssue(a);
-    const mixed = a.mode !== 'practice' || !!a.mission || !!a.smart || a.topic === 'What went wrong';
+    const mixed = (a.path!=null&&!a.path.skill)||a.mode !== 'practice' || !!a.mission || !!a.smart || a.topic === 'What went wrong';
     a.questions.forEach((q, i) => {
       const at = a.markedAt[i];
       if (at == null || a.marks[i] == null || !isItem(q)) return;
@@ -102,7 +102,7 @@ export function mastery(attempts: Attempt[], profileId: string, today: number): 
       const id = skillOf(q);
       if (day > today || !skills.includes(id)) return;
       const events = bySkill.get(id) ?? [];
-      events.push({ day, at, independent: eligible && !a.together && (a.mock || !!a.timeLimitMs || a.hintLevels?.[i]===0) && a.topic!=="Retry mistakes", right: a.marks[i] === q.marks, mixed, source: q.sourceId ?? JSON.stringify(q.body) });
+      events.push({ day, at, independent: eligible && !a.followUp?.includes(i) && !a.together && (a.path?.mode==='checkup'||a.path?.mode==='challenge'||a.mock || !!a.timeLimitMs || a.hintLevels?.[i]===0) && a.topic!=="Retry mistakes", right: a.marks[i] === q.marks, mixed, source: q.sourceId ?? JSON.stringify(q.body) });
       bySkill.set(id, events);
     });
   }

@@ -1,3 +1,4 @@
+import {PathPanel} from '../learning/PathPanel';
 import {
   BookOpen,
   ArrowRight,
@@ -178,7 +179,7 @@ export function HomeScreen(props: Props) {
   const { panel, onPanel } = props;
   const today = panel === 'today';
   const unfinished = attempts
-    .filter((a) => !a.smart && !a.mission && !a.detective && SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
+    .filter((a) => !a.path && !a.smart && !a.mission && !a.detective && SUBJECT_OF[a.paper] === subject && a.completedAt === null && a.abandonedAt === undefined && openSession(a))
     .sort((a, b) => b.createdAt - a.createdAt)[0];
   const session = unfinished ? openSession(unfinished) : null;
   const daily: StartRequest = subject === 'maths'
@@ -253,6 +254,7 @@ export function HomeScreen(props: Props) {
           </div>
           <img src={import.meta.env.BASE_URL+'art/bounce.webp'} alt="" />
         </section>
+        <PathPanel key={subject+profile.id+attempts.length} id={profile.id} attempts={attempts} subject={subject} now={now} start={onStart} resume={onContinue}/>
         <DailyPractice profileId={profile.id} subject={subject} attempts={attempts} records={subjectRecords} onStart={onStart} onContinue={onContinue} onOpen={onOpenResult} onPanel={onPanel}
           stats={<div className="blue-stats">
             <span><Flame color="#ff6717" fill="#ffc82c"/> {streak} day streak</span>

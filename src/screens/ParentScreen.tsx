@@ -1,3 +1,4 @@
+import {SkillReport} from '../learning/PathPanel';
 import { ArrowLeft, ChevronRight, Pencil, Timer } from 'lucide-react';
 import { Analytics } from '../report/Dashboard';
 import { insights, sinceDay } from '../stats/insights';
@@ -125,6 +126,7 @@ export function ParentScreen({ profile, attempts, onSave, onBack, onOpen, childr
         <Segmented label="Compare periods" options={ranges} value={days} onChange={setDays} />
       </div>
       <Analytics data={dashboard} open={onOpen}/>
+      <SkillReport key={profile.id} attempts={filtered} subject={subject} now={now} open={onOpen}/>
       {children}
       {subject !== 'maths' && <MasteryReport key={'mastery-'+profile.id} profileId={profile.id} attempts={attempts} now={now} />}
       <HintReport attempts={attempts} now={now} days={days} subject={subject} onOpen={onOpen}/>

@@ -1,3 +1,4 @@
+import { createPath } from './learning/path';
 import { buildDetective } from './learning/detective';
 import { buildGpsPaper, buildGpsPractice } from './english/gps/paper';
 import { englishHistory } from './english/history';
@@ -30,6 +31,7 @@ function buildAttempt(
   code = newPaperCode(),
 ): Attempt | null {
   const { paper, mode, size, types, groups, topic, mock, grammarTopic } = request;
+  if(request.path && mode==='practice'&&!mock)return createPath(profileId,attempts.filter(a=>a.profileId===profileId),paper,request.path,now,code);
   if (request.retry?.length) return { ...createAttempt(profileId,'practice',code,request.retry,now,undefined,paper,request.level), topic:'Retry mistakes' };
   if (request.detective) return {
     ...createAttempt(profileId, 'practice', code, buildDetective(code), now, undefined, 'reasoning'),

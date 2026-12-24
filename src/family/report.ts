@@ -23,6 +23,7 @@ function submitted(a: Attempt) {
   const marked = (i: number) => a.markedAt[i] != null;
   return {
     ...a,
+    ...(a.reflections && {reflections:Object.fromEntries(Object.entries(a.reflections).filter(([k])=>marked(Number(k))))}),
     current: 0,
     ...(a.hintLevels && { hintLevels: a.hintLevels.map((v, i) => marked(i) ? v : null) }),
     answers: a.answers.map((v, i) => marked(i) ? v : null),

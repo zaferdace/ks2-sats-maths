@@ -23,7 +23,10 @@ export interface Profile {
 export type Mode = 'daily' | 'full' | 'practice';
 
 /** What the home screen asks for. */
+export type PathMode='adaptive'|'checkup'|'challenge';
+export interface PathTask {mode:PathMode; skill?:string}
 export interface StartRequest {
+  path?:PathTask;
   retry?: AnyQuestion[];
   detective?: boolean;
   mission?: boolean;
@@ -45,6 +48,10 @@ export interface StartRequest {
 }
 
 export interface Attempt {
+  path?:PathTask;
+  // Only the original answer is marked. These are the pupil's optional reflections.
+  reflections?: Record<number,string>;
+  followUp?: number[];
   together?: boolean;
   togetherAt?: number;
   paused?: boolean;
@@ -223,7 +230,7 @@ export const findAttempt = (data: StoreData, id: string): Attempt | undefined =>
 const inProgress = (a: Attempt) => a.completedAt === null && a.abandonedAt === undefined;
 
 export function hintsAllowed(a: Attempt) {
-  return !isMock(a) && !a.mock && a.paper !== 'arithmetic';
+  return a.path?.mode!=='checkup' && a.path?.mode!=='challenge' && !isMock(a) && !a.mock && a.paper !== 'arithmetic';
 }
 
 export function recordHint(a: Attempt, i: number, level: number): Attempt {
@@ -249,7 +256,7 @@ export function activeAttempt(data: StoreData, profileId: string, paper: PaperKi
 /** The profile's unfinished topic practice in a subject, if any. */
 export function activePractice(data: StoreData, profileId: string, subject: Subject): Attempt | undefined {
   return data.attempts
-    .filter((a) => a.profileId === profileId && a.mode === 'practice' && !a.mission && !a.detective && SUBJECT_OF[a.paper] === subject && inProgress(a))
+    .filter((a) => a.profileId === profileId && a.mode === 'practice' && !a.path && !a.mission && !a.detective && SUBJECT_OF[a.paper] === subject && inProgress(a))
     .sort((a, b) => b.createdAt - a.createdAt)[0];
 }
 
@@ -260,7 +267,7 @@ export function replacedBy(data: StoreData, profileId: string, paper: PaperKind,
 
 /** Starts a paper: the unfinished one of the same kind is put aside (kept, but no longer in progress). */
 export function startAttempt(data: StoreData, attempt: Attempt, now: number): StoreData {
-  if (attempt.mission || attempt.detective) return addAttempt(data, attempt);
+  if (attempt.path || attempt.mission || attempt.detective) return addAttempt(data, attempt);
   const old = replacedBy(data, attempt.profileId, attempt.paper, attempt.mode, isMock(attempt));
   const kept = old ? replaceAttempt(data, { ...old, abandonedAt: now }) : data;
   return addAttempt(kept, attempt);

@@ -124,6 +124,11 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
   const [replacement, setReplacement] = useState<StartRequest | null>(null);
   const startPaper = (request: StartRequest) => {
     if (!profile) return;
+    if(request.path){
+      const existing=data.attempts.find(a=>a.profileId===profile.id&&a.path?.mode===request.path?.mode&&a.path?.skill===request.path?.skill&&a.paper===request.paper&&a.completedAt===null&&!a.abandonedAt);
+      if(existing)openTest(existing);else begin(request);
+      return;
+    }
     if (request.detective) return begin(request);
     if (request.mission) {
       const existing = currentMission(view.attempts.filter(a => a.profileId === profile.id));
@@ -195,6 +200,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     body =
       attempt && editTest ? (
       <TestScreen
+        history={view.attempts.filter(a=>a.profileId===profile.id)}
         key={attempt.id}
         attempt={attempt}
         edit={editTest}
@@ -207,7 +213,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
     const editable = findAttempt(data, screen.attemptId)?.profileId === profile.id;
     const backToReport = () => setScreen(screen.fromParent ? { name: 'parent',restore:screen.restore } : { name: 'report' });
     body = attempt ? (
-      <ResultScreen key={attempt.id+screen.at}
+      <ResultScreen key={attempt.id+screen.at} history={view.attempts.filter(a=>a.profileId===profile.id)}
         attempt={attempt}
         at={screen.at}
         justFinished={screen.justFinished === true}
@@ -218,6 +224,7 @@ function Main({ data, update, saveFailed }: { data: StoreData; update: Update; s
         onContinue={editable ? () => openTest(attempt) : undefined}
         onSelfMark={editable ? (index, marks) => editAttempt(attempt.id)((a) => setSelfMark(a, index, marks)) : undefined}
         onMethodMark={editable ? (index, award) => editAttempt(attempt.id)((a) => setMethodMark(a, index, award)) : undefined}
+        onReflect={editable?(index,v)=>editAttempt(attempt.id)(a=>({...a,reflections:{...a.reflections,[index]:v}})):undefined}
         onTogether={editable ? () => editAttempt(attempt.id)(a=>({...a,together:!a.together,togetherAt:Date.now()})) : undefined}
         onAccept={editable ? (index, accepted) => editAttempt(attempt.id)((a) => setAccepted(a, index, accepted)) : undefined}
         onPractise={startPaper}

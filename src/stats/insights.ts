@@ -15,7 +15,7 @@ export function sinceDay(now: number, days: number) {
 
 export function support(a: Attempt, i: number, issue = mockIssue(a)) {
   if (a.together) return 'Together';
-  if (a.topic === 'Retry mistakes') return 'Retry';
+  if (a.followUp?.includes(i)||a.topic === 'Retry mistakes') return 'Retry';
   if (isMock(a) && issue) return 'Other';
   if (!hintsAllowed(a)) return 'Solo';
   const level = a.hintLevels?.[i];
@@ -25,6 +25,7 @@ export function support(a: Attempt, i: number, issue = mockIssue(a)) {
 function category(a: Attempt, issue: string | undefined) {
   if (a.together) return 'Worked together';
   if (isMock(a)) return issue ? 'Other mocks' : a.timeLimitMs ? 'Timed mocks' : 'Spelling mocks';
+  if (a.path) return {adaptive:'Adaptive practice',checkup:'Skill check',challenge:'Challenge round'}[a.path.mode];
   return a.mode === 'practice' ? 'Topic practice' : a.mode === 'daily' ? 'Daily papers' : 'Untimed papers';
 }
 

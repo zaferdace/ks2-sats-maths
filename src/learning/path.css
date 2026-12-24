@@ -1,0 +1,133 @@
+.path-box,
+.path-feedback .v-card {
+  background: white;
+  color: #173868;
+  border: 1px solid #d2e2f7;
+  border-radius: 22px;
+  padding: clamp(14px, 2vw, 24px);
+  box-shadow: 0 5px 15px #2447830a;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.path-head,
+.path-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.path-head h2,
+.path-feedback h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  margin: 0;
+}
+.path-head strong,
+.path-level,
+.path-code {
+  color: #104cbb;
+  background: #eaf3ff;
+  border-radius: 14px;
+  padding: 6px 12px;
+}
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.path-box button,
+.path-grid > div {
+  background: #eef5ff;
+  border: 1px solid #c7dffe;
+  border-radius: 15px;
+  padding: 14px;
+  color: #114da9;
+  font-weight: 800;
+  text-align: left;
+  min-height: 46px;
+  width: 100%;
+  white-space: normal;
+}
+.path-box button:hover:enabled {
+  background: #d9ebff;
+  cursor: pointer;
+}
+.path-box button:disabled,
+.path-grid .won {
+  color: #096246;
+  background: #e0faef;
+  border-color: #9adfc6;
+}
+.path-grid .locked {
+  background: #f6f8fd;
+  color: #485d7b;
+}
+.path-box small {
+  display: block;
+  font-weight: 600;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #4b6383;
+}
+.path-box summary {
+  cursor: pointer;
+  font-weight: 800;
+  padding: 12px 0;
+  min-height: 46px;
+}
+.path-box details {
+  border-top: 1px solid #e6eef8;
+  margin-top: 6px;
+  padding-bottom: 4px;
+}
+.path-box details details {
+  padding-left: 12px;
+}
+.path-box :is(select, input),
+.path-reflect select {
+  display: block;
+  background: white;
+  color: #173868;
+  border: 1px solid #bdcfe9;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+  padding: 8px;
+}
+.path-head select {
+  width: auto;
+}
+.path-box label,
+.path-reflect {
+  display: block;
+  min-width: 0;
+  font-weight: 700;
+}
+.path-box progress {
+  width: 100%;
+  accent-color: #1466de;
+}
+.path-feedback {
+  max-width: 850px;
+  margin: auto;
+  padding: 16px;
+}
+.path-feedback p,
+.path-box p {
+  margin: 12px 0;
+}
+.path-solution {
+  margin: 16px 0;
+  background: #eef6ff;
+  border-radius: 16px;
+  padding: 16px;
+}
+.path-next button {
+  min-height: 48px;
+}

@@ -1,3 +1,6 @@
+import {checkStep} from '../learning/path';
+import {PathFeedback} from '../learning/PathFeedback';
+import {englishHistory} from '../english/history';
 import { Detective } from '../learning/DetectiveView';
 import { hintsAllowed, recordHint } from '../store/model';
 import { senseCheck } from '../learning/reasoningSignals';
@@ -45,6 +48,7 @@ import { onBeforeSave } from '../useStore';
 import { MissionQuestion } from '../learning/Coach';
 
 interface Props {
+  history:Attempt[];
   attempt: Attempt;
   edit: (fn: (a: Attempt) => Attempt) => void;
   onFinished: (markedAt: number) => void;
@@ -97,7 +101,7 @@ const speakOf = (q: AnyQuestion | undefined) =>
 const passageOf = (q: AnyQuestion | undefined) =>
   q && isItem(q) ? q.body.find((b): b is PassageBlock => b.b === 'passage') : undefined;
 
-export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
+export function TestScreen({ history,attempt, edit, onFinished, onExit }: Props) {
   const session = openSession(attempt);
   const index = session ? Math.min(Math.max(attempt.current, session.from), session.to - 1) : 0;
   const question = attempt.questions[index];
@@ -128,7 +132,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     const ms = Math.min(now - started, MAX_CHUNK_MS);
     const i = indexRef.current;
     editRef.current(a=>{
-      if(a.completedAt || (a.mission || a.detective) && a.answers[i]?.checked)return a;
+      if(a.completedAt || (a.path || a.mission || a.detective) && a.answers[i]?.checked)return a;
       // Time spent deciding at the stop dialog is not additional exam time.
       const remaining=a.timeLimitMs&&!a.cutoff?a.timeLimitMs-a.timeMs.reduce((s,t)=>s+t,0):ms;
       return addTime(a,i,Math.min(ms,remaining));
@@ -304,14 +308,22 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
   const suggested = limit === null && pace ? Math.max(Math.round((sessionMarks / pace[0]) * pace[1]), 1) * 60_000 : null;
   const timeUp = left !== null && left <= 0 && !overTimeOk && !confirming;
 
-  const coaching = attempt.paper==='reasoning' && attempt.mode==='practice' && !isMock(attempt) && !attempt.detective;
+  const adaptive=attempt.path?.mode==='adaptive';
+  const checkNow=()=>{
+    flush();stopSpeaking();
+    const seen=englishHistory(history);
+    edit(a=>checkStep(a,index,seen));
+  };
+  const coaching = !attempt.path && attempt.paper==='reasoning' && attempt.mode==='practice' && !isMock(attempt) && !attempt.detective;
   const check = coaching && item ? senseCheck(question, answer) : undefined;
   const advance = (finish:boolean) => {
     if (finish) setConfirming(true);
     else goTo(index+1);
   };
   const forward = (finish:boolean) => check ? setWarning(finish ? 'finish' : 'next') : advance(finish);
-  const nav = (where: string) => (
+  const nav = (where:string) => adaptive?<div className={'q-nav '+where}>
+      <button type="button" className="btn btn-primary" onClick={checkNow}>{isBlank(answer)?'Skip for 0 marks':'Check answer'}</button>
+    </div> : (
     <div className={`q-nav ${where}`}>
       <button type="button" className="btn" disabled={position === 1} onClick={() => goTo(index - 1)}>
         <ArrowLeft aria-hidden />
@@ -348,6 +360,8 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
     onFinished(now);
   };
 
+  if(adaptive && answer?.checked)return <PathFeedback a={attempt} i={index} next={isLast?finish:()=>goTo(index+1)} exit={onExit}
+    reflect={v=>edit(a=>({...a,reflections:{...a.reflections,[index]:v}}))}/>;
   if (attempt.detective && item) return <Detective onHint={hintsAllowed(attempt) ? onHint : undefined} key={index} q={question} index={index} answer={answer}
     save={a => { flush(); onAnswer(a); }} next={isLast ? finish : () => goTo(index+1)} exit={onExit} last={isLast}/>;
   if (attempt.mission && item) return <MissionQuestion onHint={onHint} key={index} q={question} attempt={attempt} index={index}
@@ -397,9 +411,9 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
               : `${formatDuration(-left)} over`}
           {suggested !== null && <span className="muted small"> / {formatDuration(suggested)}</span>}
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => forward(true)}>
+        {adaptive?<b className="path-level">{LEVEL_NAME[question.difficulty]}</b>:<button type="button" className="btn btn-primary" onClick={() => forward(true)}>
           Finish
-        </button>
+        </button>}
       </header>
 
       <nav className={`qmap ${count===10?'ten-map':''} ${count > 8 ? 'qmap-full' : ''} ${count > 30 ? 'qmap-scroll' : ''}`} aria-label="Questions">
@@ -414,6 +428,7 @@ export function TestScreen({ attempt, edit, onFinished, onExit }: Props) {
               key={i}
               type="button"
               className={`qchip ${state}`}
+              disabled={adaptive}
               onClick={() => goTo(i)}
               aria-current={i === index}
               aria-label={`Question ${i + 1}${attempt.flagged[i] ? ', flagged' : ''}${

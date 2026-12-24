@@ -1,3 +1,4 @@
+import {SkillReport} from '../learning/PathPanel';
 import { CalendarDays, ChartColumn, FileCheck2, Flame, Grid3x3, House, Layers, LayoutDashboard, PartyPopper, RotateCcw, Target, Timer } from 'lucide-react';
 import { insights, sinceDay } from '../stats/insights';
 import { ProgressPanel } from '../report/Dashboard';
@@ -155,6 +156,7 @@ export function ReportScreen({ data, localTests, sync, profile, onBack, onParent
       </div>
 
       {tab==='overview'&&<ProgressPanel data={view.dashboard} open={onOpenResult} start={onPractise}/>}
+      {tab==='overview'&&<SkillReport attempts={data.attempts.filter(a=>a.profileId===profile.id&&inPaper(filter)(a))} subject={subject} now={now} open={onOpenResult} start={onPractise}/>}
       {view.sessions.filter((session) => session.pending).map((session) => (
         <Button key={session.attemptId + session.at} onClick={() => onOpenResult(session.attemptId, session.at)}>
           {PAPER_NAME[session.paper]} · {session.pending} to mark · {new Date(session.at).toLocaleDateString('en-GB')}
