@@ -131,3 +131,56 @@
 .path-next button {
   min-height: 48px;
 }
+
+.skill-bands {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+[data-band='weak'] {
+  --tone: #a32738;
+  --wash: #fff0f2;
+}
+[data-band='revision'] {
+  --tone: #874600;
+  --wash: #fff5dc;
+}
+[data-band='insufficient'] {
+  --tone: #1c53a8;
+  --wash: #ebf3ff;
+}
+[data-band='mastered'] {
+  --tone: #00654e;
+  --wash: #e4faf2;
+}
+.path-box .skill-bands button,
+.band-chip {
+  color: var(--tone);
+  background: var(--wash);
+  border: 1px solid transparent;
+}
+.path-box .skill-bands button:hover,
+.path-box .skill-bands button[aria-pressed='true'] {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.skill-bands strong {
+  display: block;
+  font-size: 1.6rem;
+}
+.band-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.85rem;
+  border-radius: 10px;
+}
+.path-box .clear-band {
+  width: auto;
+  padding: 8px 14px;
+}
+@media (max-width: 760px) {
+  .skill-bands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -44,7 +44,15 @@ for (const subject of ['English', 'Maths'] as const)
     }
     await expect(resultScore(page)).toHaveText(subject === 'English' ? '0 / 10' : '1 / 10');
     await tap(/^See the report/);
+    await page.getByLabel('Mastery subject').selectOption(subject.toLowerCase());
+    const bands = page.getByRole('group', { name: 'Filter skills' });
+    await expect(bands.getByRole('button')).toHaveCount(4);
+    await bands.getByRole('button', { name: /Not enough data/ }).tap();
     await page.getByText(/Skills and milestones/).tap();
+    await expect(page.locator('.band-chip').first()).toHaveText('Not enough data');
+    await bands.getByRole('button', { name: /Weak skills/ }).tap();
+    await expect(page.getByText('No skills in this group.')).toBeVisible();
+    await page.getByRole('button', { name: 'Show all skills' }).tap();
     await tap(/^Parent report/);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByLabel('Mastery subject').selectOption(subject.toLowerCase());

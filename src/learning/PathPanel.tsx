@@ -3,14 +3,18 @@ import { PAPER_NAME } from '../gen/catalog';
 import { SUBJECT_OF, type Subject } from '../gen/types';
 import { localDay } from '../stats/daily';
 import type { Attempt, StartRequest } from '../store/model';
-import { catalogue, evidence } from './evidence';
+import { bands, catalogue, evidence, type Band } from './evidence';
 import { skillName } from './mastery';
-import { choices, codeFor, decode, describe, matches, papers, suggest, type Task } from './plan';
+import { choices, codeFor, decode, describe, matches, papers, recommendations, type Task } from './plan';
 import './path.css';
 
 type Start = (r: StartRequest) => void;
 type Base = { subject: Subject; attempts: Attempt[]; now: number };
 const request = (t: Task): StartRequest => ({ paper: t.paper, mode: 'practice', path: { mode: t.mode, skill: t.skill } });
+function useRecommendations(attempts: Attempt[], subject: Subject, day: number) {
+  return useMemo(() => recommendations(attempts, subject, day), [attempts, subject, day]);
+}
+
 export function PathPanel({
   attempts,
   subject,
@@ -42,8 +46,8 @@ export function PathPanel({
   }
   const custom = decode(subject, day, saved),
     preview = decode(subject, day, code);
-  const [auto] = useState(() => suggest(attempts, subject, day));
-  const tasks = custom ?? auto;
+  const auto = useRecommendations(attempts, subject, day);
+  const tasks = custom ?? auto.map((r) => r.task);
   const [paper, setPaper] = useState(papers[subject][0]);
   const [skill, setSkill] = useState('');
   const pending = attempts.filter(
@@ -57,7 +61,7 @@ export function PathPanel({
         <strong>{tasks.filter(done).length} / 2 done</strong>
       </div>
       <div className="path-grid">
-        {tasks.map((t) => {
+        {tasks.map((t, index) => {
           const open = pending.find((a) => matches(a, t));
           return (
             <button key={describe(t)} disabled={done(t)} onClick={() => (open ? resume(open.id) : start(request(t)))}>
@@ -73,6 +77,7 @@ export function PathPanel({
                         : '10 questions · With feedback'}
               </small>
               {describe(t)} {!done(t) && '→'}
+              {!custom && <small>{auto[index].why}</small>}
             </button>
           );
         })}
@@ -154,7 +159,9 @@ export function PathPanel({
 function Planner({ attempts, subject, now }: Base) {
   const day = localDay(now);
   const list = choices(subject);
-  const [tasks, update] = useState(() => suggest(attempts, subject, day));
+  const auto = useRecommendations(attempts, subject, day);
+  const [edited, update] = useState<Task[] | null>(null);
+  const tasks = edited ?? auto.map((r) => r.task);
   return (
     <details>
       <summary>Set today’s {subject} plan</summary>
@@ -171,8 +178,10 @@ function Planner({ attempts, subject, now }: Base) {
               </option>
             ))}
           </select>
+          {describe(t) === describe(auto[i].task) && <small>{auto[i].why}</small>}
         </label>
       ))}
+      {edited && <button onClick={() => update(null)}>Restore suggestions</button>}
       <p>Open {subject} on the pupil’s device and enter this code under “Enter family plan code”. Valid today only.</p>
       <strong className="path-code">{codeFor(subject, day, tasks)}</strong>
     </details>
@@ -195,22 +204,73 @@ export function SkillReport({
   const [pick, setPick] = useState<Subject>('maths');
   const s = subject === 'all' ? pick : subject;
   const day = localDay(now);
-  const { levels, trouble, badges } = useMemo(() => evidence(attempts, s, day), [attempts, s, day]);
+  const [filter, setFilter] = useState<Band | null>(null);
+  const { levels, trouble: allTrouble, badges } = useMemo(() => evidence(attempts, s, day), [attempts, s, day]);
+  const status = new Map(levels.map((l) => [l.id, l.band]));
+  const trouble = filter
+    ? allTrouble
+        .map((g) => ({ ...g, items: g.items.filter((r) => status.get(r.id) === filter) }))
+        .filter((g) => g.items.length)
+    : allTrouble;
+  const visible = levels.filter((l) => !filter || l.band === filter);
   return (
     <section className="path-box">
       <div className="path-head">
         <h2>Skill mastery</h2>
         {subject === 'all' && (
-          <select aria-label="Mastery subject" value={s} onChange={(e) => setPick(e.target.value as Subject)}>
+          <select
+            aria-label="Mastery subject"
+            value={s}
+            onChange={(e) => {
+              setPick(e.target.value as Subject);
+              setFilter(null);
+            }}
+          >
             <option value="maths">Maths</option>
             <option value="english">English</option>
           </select>
         )}
       </div>
       <small>
-        All-time learning estimate · not a SATs score. Up to 40 for accuracy across the latest 20 independent answers, scaled
-        down below five attempts. Each milestone adds 12.
+        Based on the last 20 independent answers per skill. Repeated questions count once. Select a group to filter skills
+        and trouble spots.
       </small>
+      <div className="skill-bands" role="group" aria-label="Filter skills">
+        {(Object.keys(bands) as Band[]).map((b) => (
+          <button key={b} data-band={b} aria-pressed={filter === b} onClick={() => setFilter(filter === b ? null : b)}>
+            <strong>{levels.filter((l) => l.band === b).length}</strong>
+            {bands[b]}
+          </button>
+        ))}
+      </div>
+      {filter && (
+        <button className="clear-band" onClick={() => setFilter(null)}>
+          Show all skills
+        </button>
+      )}
+      <details>
+        <summary>How skills are grouped</summary>
+        <p>
+          <b>Weak skills</b> · At least two mistakes and below 80% across three or more different independent questions,
+          overall or in mixed work. Last attempted within 30 days.
+        </p>
+        <p>
+          <b>Needs revision</b> · Check consistency, mixed work or recall. Review after 7 days, or 30 days once recall is
+          shown.
+        </p>
+        <p>
+          <b>Not enough data</b> · Fewer than three different independent answers. Helped work and unknown hint history do
+          not establish a weakness.
+        </p>
+        <p>
+          <b>Mastered</b> · At least 80% across five or more questions and three or more mixed questions, with success after
+          a week.
+        </p>
+        <small>
+          Learning estimate only. Up to 40 for accuracy, scaled down below five attempts. Each milestone adds 12. A timed
+          mock adds evidence but is optional.
+        </small>
+      </details>
       {!start && <Planner key={s + day} attempts={attempts} subject={s} now={now} />}
       <details>
         <summary>Trouble spots · last 30 days ({trouble.reduce((n, g) => n + g.items.length, 0)})</summary>
@@ -221,22 +281,28 @@ export function SkillReport({
               {g.label} · {g.items.length}
             </summary>
             {g.items.map((r) => (
-              <button key={r.a.id + r.i} onClick={() => open(r.a.id, r.at, r.i)}>
-                {skillName(r.id)} · Q{r.i + 1} · {new Date(r.at).toLocaleDateString('en-GB')} →
+              <button key={r.a.id + ':' + r.i} onClick={() => open(r.a.id, r.at, r.i)}>
+                {skillName(r.id)} · {bands[status.get(r.id)!]} · Q{r.i + 1} · {new Date(r.at).toLocaleDateString('en-GB')} →
               </button>
             ))}
           </details>
         ))}
       </details>
       <details>
-        <summary>Skills and milestones · {levels.length}</summary>
+        <summary>Skills and milestones · {visible.length}</summary>
         {!levels.length && <p>Complete a skill check to get started.</p>}
-        {levels.map((l) => (
+        {!!levels.length && !visible.length && <p>No skills in this group.</p>}
+        {visible.map((l) => (
           <details key={l.id}>
             <summary>
-              {l.label} · {l.score == null ? 'Needs solo answers' : l.score + '/100'} {l.due && ' · Revisit'}
+              {l.label}{' '}
+              <span className="band-chip" data-band={l.band}>
+                {bands[l.band]}
+              </span>{' '}
+              {l.band !== 'insufficient' && l.score + '/100'}
             </summary>
-            <progress max={100} value={l.score ?? 0} />
+            {l.band !== 'insufficient' && <progress aria-label={l.label} max={100} value={l.score ?? 0} />}
+            <small>{l.why}</small>
             <p>
               {l.recent.length
                 ? l.rate + '% correct · ' + l.recent.length + ' independent answers'

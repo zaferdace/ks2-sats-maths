@@ -90,7 +90,21 @@ function reason(a: Attempt, i: number) {
   return 'Review together';
 }
 
-export function evidence(attempts: Attempt[], subject: Subject, today: number) {
+export const bands = {
+  weak: 'Weak skills',
+  revision: 'Needs revision',
+  insufficient: 'Not enough data',
+  mastered: 'Mastered',
+} as const;
+export type Band = keyof typeof bands;
+
+function weakness(sample: { correct: boolean }[]) {
+  const misses = sample.filter((r) => !r.correct).length;
+  // Discount small samples when choosing between two confirmed weaknesses.
+  return sample.length >= 3 && misses >= 2 && misses / sample.length > 0.2 ? misses / (sample.length + 4) : 0;
+}
+
+export function evidence(attempts: Attempt[], subject: Subject, today: number, before = Infinity) {
   const rows = attempts
     .filter((a) => SUBJECT_OF[a.paper] === subject && !a.detective)
     .flatMap((a) => {
@@ -98,7 +112,7 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number) {
       return a.questions.flatMap((q, i) => {
         const at = a.markedAt[i],
           answer = a.answers[i];
-        if (at == null || a.marks[i] == null || awaitingMark(q, answer)) return [];
+        if (at == null || at >= before || a.marks[i] == null || awaitingMark(q, answer)) return [];
         const id = skillId(q),
           correct = a.marks[i] === maxMarks(q),
           day = localDay(at);
@@ -124,7 +138,10 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number) {
   const levels = [...groups]
     .map(([id, all]) => {
       const independent = all.filter((r) => r.independent);
-      const recent = independent.slice(-20);
+      // A repeated item contributes only its most recent independent response.
+      const window = independent.slice(-20);
+      const latest = new Map(window.map((r) => [r.source, r]));
+      const recent = window.filter((r) => latest.get(r.source) === r);
       const hits = recent.filter((r) => r.correct);
       const rate = recent.length ? Math.round((100 * hits.length) / recent.length) : 0;
       const mixed = recent.filter((r) => r.mixed);
@@ -144,7 +161,39 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number) {
         ? Math.round(rate * 0.4 * Math.min(recent.length / 5, 1)) + criteria.filter(Boolean).length * 12
         : null;
       const last = recent.at(-1);
-      const due = last && today - last.day >= 7 && !delayed;
+      const age = last ? today - last.day : Infinity;
+      const due = age >= (delayed ? 30 : 7);
+      const overallRisk = weakness(recent),
+        mixedRisk = mixed.length && today - mixed[mixed.length - 1].day < 30 ? weakness(mixed) : 0;
+      const risk = Math.max(overallRisk, mixedRisk);
+      const band: Band =
+        recent.length < 3
+          ? 'insufficient'
+          : risk > 0 && age < 30
+            ? 'weak'
+            : !due && criteria.slice(0, 4).every(Boolean)
+              ? 'mastered'
+              : 'revision';
+      const sample = mixedRisk > overallRisk ? mixed : recent;
+      const basis =
+        sample.filter((r) => r.correct).length +
+        '/' +
+        sample.length +
+        (sample === mixed ? ' in mixed sets' : ' independently');
+      const why =
+        band === 'insufficient'
+          ? recent.length + ' of 3 different questions answered independently'
+          : band === 'weak'
+            ? basis
+            : due
+              ? age + ' days since last independent answer'
+              : !criteria[1]
+                ? basis + ' · Build consistency'
+                : !criteria[2]
+                  ? 'Check in a mixed set'
+                  : !criteria[3]
+                    ? 'Check again after a week'
+                    : basis;
       const facets = [...new Set(all.map((r) => facet(r.q)))].map((name) => {
         const part = recent.filter((r) => facet(r.q) === name);
         return { name, total: part.length, hits: part.filter((r) => r.correct).length };
@@ -154,6 +203,10 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number) {
         label: skillName(id),
         paper: all[0].a.paper,
         score,
+        band,
+        why,
+        risk,
+        checkMixed: mixedRisk > 0 && rate >= 80,
         rate,
         criteria,
         due,
@@ -164,7 +217,14 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number) {
         first,
       };
     })
-    .sort((a, b) => Number(!!b.due) - Number(!!a.due) || (a.score ?? -1) - (b.score ?? -1));
+    .sort(
+      (a, b) =>
+        Object.keys(bands).indexOf(a.band) - Object.keys(bands).indexOf(b.band) ||
+        b.risk - a.risk ||
+        Number(b.due) - Number(a.due) ||
+        (a.score ?? 0) - (b.score ?? 0) ||
+        a.id.localeCompare(b.id),
+    );
   const mistakes = rows.filter((r) => !r.correct && today - r.day < 30).reverse();
   const trouble = [...new Set(mistakes.map((r) => r.reason))]
     .map((label) => ({ label, items: mistakes.filter((r) => r.reason === label) }))
@@ -234,7 +294,17 @@ export type Evidence = ReturnType<typeof evidence>;
 export function ranking(data: Evidence, paper: PaperKind, diagnostic = false) {
   const ids = catalogue(paper);
   const weights = new Map(
-    data.levels.map((t) => [t.id, diagnostic ? t.recent.length + t.all.length / 1000 : t.due ? -3 : (t.score ?? -2)]),
+    data.levels.map((t, i) => [
+      t.id,
+      diagnostic
+        ? t.recent.length + Math.min(t.all.length, 999) / 1000
+        : t.band === 'mastered'
+          ? 3
+          : t.band === 'insufficient'
+            ? 2
+            : i / data.levels.length,
+    ]),
   );
-  return ids.slice().sort((a, b) => (weights.get(a) ?? (diagnostic ? 0 : 45)) - (weights.get(b) ?? (diagnostic ? 0 : 45)));
+  const fallback = diagnostic ? 0 : 2;
+  return ids.slice().sort((a, b) => (weights.get(a) ?? fallback) - (weights.get(b) ?? fallback));
 }

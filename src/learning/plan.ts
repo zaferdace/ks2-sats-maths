@@ -23,21 +23,51 @@ export function choices(subject: Subject): Task[] {
 export function matches(a: Attempt, t: Task) {
   return a.path?.mode === t.mode && a.path.skill === t.skill && a.paper === t.paper;
 }
+export function recommendations(attempts: Attempt[], subject: Subject, day: number) {
+  // Include marked daily sections and today's papers. Keep both targets stable once work starts.
+  const cutoff = attempts.reduce(
+    (time, a) =>
+      SUBJECT_OF[a.paper] === subject && a.path && a.completedAt != null && localDay(a.completedAt) === day
+        ? Math.min(time, a.completedAt)
+        : time,
+    Infinity,
+  );
+  const data = evidence(attempts, subject, day, cutoff);
+  const available = data.levels.filter((l) => catalogue(l.paper).includes(l.id));
+  const plan: { task: Task; why: string }[] = [];
+  for (const l of available) {
+    if (plan.length === 2) break;
+    if (l.band !== 'weak' && !(l.band === 'revision' && l.due)) continue;
+    // A good focused score needs confirmation in context, not another identical drill.
+    if (l.checkMixed && plan.some((r) => r.task.paper === l.paper && !r.task.skill)) continue;
+    plan.push({
+      task: { paper: l.paper, mode: 'adaptive', ...(l.checkMixed ? {} : { skill: l.id }) },
+      why: (l.checkMixed ? 'Mixed check · ' + l.label : l.band === 'weak' ? 'Weak skill' : 'Review due') + ' · ' + l.why,
+    });
+  }
+  // Use mixed practice to confirm learning. Sparse evidence gets a check, never a remedial set.
+  const remaining = papers[subject]
+    .filter((p) => !plan.some((r) => r.task.paper === p))
+    .map((paper) => {
+      const levels = available.filter((l) => l.paper === paper);
+      const revision = levels.find((l) => l.band === 'revision');
+      const known = levels.some((l) => l.band !== 'insufficient');
+      const count = levels.reduce((n, l) => n + l.recent.length, 0);
+      return { paper, revision, known, count };
+    })
+    .sort((a, b) => Number(!!b.revision) - Number(!!a.revision) || a.count - b.count);
+  for (const { paper, known, revision } of remaining) {
+    if (plan.length === 2) break;
+    plan.push({
+      task: { paper, mode: known ? 'adaptive' : 'checkup' },
+      why: revision ? 'Needs revision · Mixed practice' : known ? 'Keep skills fresh' : 'Not enough data · Check first',
+    });
+  }
+  return plan;
+}
+
 export function suggest(attempts: Attempt[], subject: Subject, day: number): Task[] {
-  const past = attempts.filter(
-    (a) => SUBJECT_OF[a.paper] === subject && a.completedAt != null && localDay(a.completedAt) < day,
-  );
-  const data = evidence(past, subject, day);
-  const focus = data.levels.find((l) => catalogue(l.paper).includes(l.id) && (l.due || (l.score ?? 0) < 80));
-  const order = [...papers[subject]].sort(
-    (a, b) => data.rows.filter((r) => r.a.paper === a).length - data.rows.filter((r) => r.a.paper === b).length,
-  );
-  const paper = focus?.paper ?? order[0];
-  const other = order.find((p) => p !== paper)!;
-  return [
-    focus ? { paper, mode: 'adaptive', skill: focus.id } : { paper, mode: 'checkup' },
-    { paper: other, mode: data.rows.filter((r) => r.a.paper === other).length < 6 ? 'checkup' : 'adaptive' },
-  ];
+  return recommendations(attempts, subject, day).map((r) => r.task);
 }
 // Versioned local calendar code, deliberately contains no pupil identifier or credentials.
 export function codeFor(subject: Subject, day: number, tasks: Task[]) {
