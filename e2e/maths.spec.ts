@@ -279,13 +279,14 @@ test('a grown-up can give and undo one written method mark after the paper', asy
 });
 
 test('extra time keeps the at-limit result and labels late answers',async({page})=>{
+  test.setTimeout(90_000);
   await page.clock.install();
   await createProfile(page);
   const paper=await startPaper(page,'Paper 1: Arithmetic','Mock test');
-  // Keep every 10-second save tick. Minute jumps can hit the tablet sleep guard.
-  for (let tick = 0; tick < 174; tick++) await page.clock.fastForward(10_000);
+  // Run the clock normally so every countdown and persistence callback fires.
+  await page.clock.runFor(29 * 60_000);
   await expect(page.getByRole('button', { name: 'Keep going (over time)' })).toHaveCount(0);
-  for (let tick = 0; tick < 7; tick++) await page.clock.fastForward(10_000);
+  await page.clock.runFor(61_000);
   await page.getByRole('button',{name:'Keep going (over time)'}).click();
   await answerArithmetic(page,arithmetic(paper.questions[0]));
   await finish(page,1,36);
