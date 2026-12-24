@@ -37,12 +37,13 @@ export function recommendations(attempts: Attempt[], subject: Subject, day: numb
   const plan: { task: Task; why: string }[] = [];
   for (const l of available) {
     if (plan.length === 2) break;
-    if (l.band !== 'weak' && !(l.band === 'revision' && l.due)) continue;
+    if (l.band !== 'weak' && !(l.band === 'revision' && l.due) && !l.recallDue) continue;
+    const mixed = l.checkMixed || l.recallDue;
     // A good focused score needs confirmation in context, not another identical drill.
-    if (l.checkMixed && plan.some((r) => r.task.paper === l.paper && !r.task.skill)) continue;
+    if (mixed && plan.some((r) => r.task.paper === l.paper && !r.task.skill)) continue;
     plan.push({
-      task: { paper: l.paper, mode: 'adaptive', ...(l.checkMixed ? {} : { skill: l.id }) },
-      why: (l.checkMixed ? 'Mixed check · ' + l.label : l.band === 'weak' ? 'Weak skill' : 'Review due') + ' · ' + l.why,
+      task: { paper: l.paper, mode: 'adaptive', ...(mixed ? {} : { skill: l.id }) },
+      why: (mixed ? 'Mixed check · ' + l.label : l.band === 'weak' ? 'Weak skill' : 'Review due') + ' · ' + l.why,
     });
   }
   // Use mixed practice to confirm learning. Sparse evidence gets a check, never a remedial set.

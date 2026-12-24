@@ -134,7 +134,7 @@
 
 .skill-bands {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   margin: 16px 0;
 }
@@ -149,6 +149,10 @@
 [data-band='insufficient'] {
   --tone: #1c53a8;
   --wash: #ebf3ff;
+}
+[data-band='fullyMastered'] {
+  --tone: #754103;
+  --wash: linear-gradient(120deg, #fff6cd, #ffe59b);
 }
 [data-band='mastered'] {
   --tone: #00654e;
@@ -179,7 +183,13 @@
   width: auto;
   padding: 8px 14px;
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
+  .skill-bands [data-band='fullyMastered'] {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .skill-bands {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

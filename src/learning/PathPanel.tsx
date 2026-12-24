@@ -239,6 +239,7 @@ export function SkillReport({
         {(Object.keys(bands) as Band[]).map((b) => (
           <button key={b} data-band={b} aria-pressed={filter === b} onClick={() => setFilter(filter === b ? null : b)}>
             <strong>{levels.filter((l) => l.band === b).length}</strong>
+            {b === 'fullyMastered' && <span aria-hidden="true">🏆 </span>}
             {bands[b]}
           </button>
         ))}
@@ -263,12 +264,17 @@ export function SkillReport({
           not establish a weakness.
         </p>
         <p>
-          <b>Mastered</b> · At least 80% across five or more questions and three or more mixed questions, with success after
-          a week.
+          <b>Mastered</b> · At least 80/100, with 80% or better on five or more independent questions and on three or more
+          mixed questions.
+        </p>
+        <p>
+          <b>🏆 Fully Mastered</b> · All five milestones, including a correct answer in an eligible mock and success on a
+          different mixed question at least a week after the first independent answer. Both levels return to review after 30
+          days without an independent answer.
         </p>
         <small>
-          Learning estimate only. Up to 40 for accuracy, scaled down below five attempts. Each milestone adds 12. A timed
-          mock adds evidence but is optional.
+          Learning estimate only. Up to 40 for accuracy, scaled down below five attempts. Each milestone adds 12. You can
+          earn Mastered before the one-week check.
         </small>
       </details>
       {!start && <Planner key={s + day} attempts={attempts} subject={s} now={now} />}
@@ -297,6 +303,7 @@ export function SkillReport({
             <summary>
               {l.label}{' '}
               <span className="band-chip" data-band={l.band}>
+                {l.band === 'fullyMastered' && <span aria-hidden="true">🏆 </span>}
                 {bands[l.band]}
               </span>{' '}
               {l.band !== 'insufficient' && l.score + '/100'}
@@ -320,7 +327,7 @@ export function SkillReport({
               '80% across at least five answers',
               '80% in mixed sets (3+ answers)',
               'Mixed success after a week',
-              'Correct in a timed mock',
+              'Correct in an eligible mock',
             ].map((m, i) => (
               <div key={m}>
                 {l.criteria[i] ? '✓' : '○'} {m}

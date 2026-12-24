@@ -95,8 +95,18 @@ export const bands = {
   revision: 'Needs revision',
   insufficient: 'Not enough data',
   mastered: 'Mastered',
+  fullyMastered: 'Fully Mastered',
 } as const;
 export type Band = keyof typeof bands;
+
+// Keep the score independent of the label. Review the skill after a month of inactivity.
+function classify(count: number, age: number, risk: number, score: number | null, criteria: boolean[]): Band {
+  if (count < 3) return 'insufficient';
+  if (age >= 30) return 'revision';
+  if (risk > 0) return 'weak';
+  if (score == null || score < 80 || !criteria.slice(0, 3).every(Boolean)) return 'revision';
+  return criteria.every(Boolean) ? 'fullyMastered' : 'mastered';
+}
 
 function weakness(sample: { correct: boolean }[]) {
   const misses = sample.filter((r) => !r.correct).length;
@@ -119,6 +129,7 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number, b
         const independent =
           (!isItem(q) || q.input.kind !== 'self') &&
           support(a, i, issue) === 'Solo' &&
+          !a.hintLevels?.[i] &&
           !isBlank(answer) &&
           !answer?.accepted;
         const mixed = a.mode !== 'practice' || !!a.smart || !!a.mission || (!!a.path && !a.path.skill);
@@ -166,34 +177,30 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number, b
       const overallRisk = weakness(recent),
         mixedRisk = mixed.length && today - mixed[mixed.length - 1].day < 30 ? weakness(mixed) : 0;
       const risk = Math.max(overallRisk, mixedRisk);
-      const band: Band =
-        recent.length < 3
-          ? 'insufficient'
-          : risk > 0 && age < 30
-            ? 'weak'
-            : !due && criteria.slice(0, 4).every(Boolean)
-              ? 'mastered'
-              : 'revision';
+      const band = classify(recent.length, age, risk, score, criteria);
+      const recallDue = band === 'mastered' && !delayed && today - first >= 7;
       const sample = mixedRisk > overallRisk ? mixed : recent;
       const basis =
         sample.filter((r) => r.correct).length +
         '/' +
         sample.length +
         (sample === mixed ? ' in mixed sets' : ' independently');
-      const why =
-        band === 'insufficient'
-          ? recent.length + ' of 3 different questions answered independently'
-          : band === 'weak'
-            ? basis
-            : due
-              ? age + ' days since last independent answer'
-              : !criteria[1]
-                ? basis + ' · Build consistency'
-                : !criteria[2]
-                  ? 'Check in a mixed set'
-                  : !criteria[3]
-                    ? 'Check again after a week'
-                    : basis;
+      function nextStep() {
+        if (band === 'insufficient') return recent.length + ' of 3 different questions answered independently';
+        if (band === 'weak') return basis;
+        if (band === 'fullyMastered') return 'All five milestones achieved';
+        if (band === 'mastered') {
+          if (!delayed)
+            return recallDue
+              ? 'Try a different question in a mixed set now'
+              : 'Try a different question in a mixed set a week after your first answer';
+          return 'Answer correctly in an eligible mock to earn the trophy';
+        }
+        if (due) return age + ' days since last independent answer';
+        if (!criteria[1]) return basis + ' · Build consistency';
+        if (!criteria[2]) return 'Check in a mixed set';
+        return 'Check again after a week';
+      }
       const facets = [...new Set(all.map((r) => facet(r.q)))].map((name) => {
         const part = recent.filter((r) => facet(r.q) === name);
         return { name, total: part.length, hits: part.filter((r) => r.correct).length };
@@ -204,7 +211,8 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number, b
         paper: all[0].a.paper,
         score,
         band,
-        why,
+        why: nextStep(),
+        recallDue,
         risk,
         checkMixed: mixedRisk > 0 && rate >= 80,
         rate,
@@ -293,18 +301,15 @@ export function evidence(attempts: Attempt[], subject: Subject, today: number, b
 export type Evidence = ReturnType<typeof evidence>;
 export function ranking(data: Evidence, paper: PaperKind, diagnostic = false) {
   const ids = catalogue(paper);
-  const weights = new Map(
-    data.levels.map((t, i) => [
-      t.id,
-      diagnostic
-        ? t.recent.length + Math.min(t.all.length, 999) / 1000
-        : t.band === 'mastered'
-          ? 3
-          : t.band === 'insufficient'
-            ? 2
-            : i / data.levels.length,
-    ]),
-  );
+  function weight(t: Evidence['levels'][number], index: number) {
+    if (diagnostic) return t.recent.length + Math.min(t.all.length, 999) / 1000;
+    if (t.band === 'weak' || (t.band === 'revision' && t.due)) return index / data.levels.length;
+    if (t.recallDue) return 1;
+    if (t.band === 'revision') return 1 + (index + 1) / (data.levels.length + 1);
+    if (t.band === 'insufficient') return 2;
+    return t.band === 'mastered' ? 3 : 4;
+  }
+  const weights = new Map(data.levels.map((t, i) => [t.id, weight(t, i)]));
   const fallback = diagnostic ? 0 : 2;
   return ids.slice().sort((a, b) => (weights.get(a) ?? fallback) - (weights.get(b) ?? fallback));
 }

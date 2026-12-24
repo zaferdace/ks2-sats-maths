@@ -46,7 +46,9 @@ for (const subject of ['English', 'Maths'] as const)
     await tap(/^See the report/);
     await page.getByLabel('Mastery subject').selectOption(subject.toLowerCase());
     const bands = page.getByRole('group', { name: 'Filter skills' });
-    await expect(bands.getByRole('button')).toHaveCount(4);
+    await expect(bands.getByRole('button')).toHaveCount(5);
+    await bands.getByRole('button', { name: /Fully Mastered/ }).tap();
+    await expect(bands.getByRole('button', { name: /Fully Mastered/ })).toHaveAttribute('aria-pressed', 'true');
     await bands.getByRole('button', { name: /Not enough data/ }).tap();
     await page.getByText(/Skills and milestones/).tap();
     await expect(page.locator('.band-chip').first()).toHaveText('Not enough data');
@@ -56,6 +58,7 @@ for (const subject of ['English', 'Maths'] as const)
     await tap(/^Parent report/);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByLabel('Mastery subject').selectOption(subject.toLowerCase());
+    await expect(page.getByRole('button', { name: /Fully Mastered/ })).toBeVisible();
     await page.getByText(/Set today’s .* plan/).tap();
     const code = await page.locator('.path-code').innerText();
     await page.getByText(/Trouble spots · last/).tap();
