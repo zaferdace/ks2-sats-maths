@@ -282,7 +282,10 @@ test('extra time keeps the at-limit result and labels late answers',async({page}
   await page.clock.install();
   await createProfile(page);
   const paper=await startPaper(page,'Paper 1: Arithmetic','Mock test');
-  for(let i=0;i<31;i++)await page.clock.fastForward(60000);
+  // Keep every 10-second save tick. Minute jumps can hit the tablet sleep guard.
+  for (let tick = 0; tick < 174; tick++) await page.clock.fastForward(10_000);
+  await expect(page.getByRole('button', { name: 'Keep going (over time)' })).toHaveCount(0);
+  for (let tick = 0; tick < 7; tick++) await page.clock.fastForward(10_000);
   await page.getByRole('button',{name:'Keep going (over time)'}).click();
   await answerArithmetic(page,arithmetic(paper.questions[0]));
   await finish(page,1,36);
