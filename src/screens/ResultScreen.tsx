@@ -50,6 +50,7 @@ interface Props {
   justFinished: boolean;
   fromParent?: boolean;
   reviewIndex?: number;
+  initialView?: 'all' | 'mistakes';
   onHome: () => void;
   onReport: () => void;
   onContinue?: () => void;
@@ -67,9 +68,9 @@ interface Props {
 /** At most this many question types in a "practise what went wrong" set. */
 const PRACTISE_TYPES = 6;
 
-export function ResultScreen({ history, attempt, at, justFinished, fromParent, reviewIndex, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise, onTogether,onReflect }: Props) {
+export function ResultScreen({ history, attempt, at, justFinished, fromParent, reviewIndex, initialView, onHome, onReport, onContinue, onSelfMark, onMethodMark, onAccept, onPractise, onTogether,onReflect }: Props) {
   const first = attempt.markedAt.indexOf(at);
-  const [all,setAll]=useState(reviewIndex!==undefined);
+  const [view,setView]=useState<'all'|'mistakes'|'revisit'>(initialView ?? (reviewIndex!==undefined?'all':'revisit'));
   if (first === -1) {
     return (
       <div className="page">
@@ -108,7 +109,8 @@ export function ResultScreen({ history, attempt, at, justFinished, fromParent, r
   const rightIds=indexes.filter(i=>attempt.marks[i]===maxMarks(attempt.questions[i])&&!awaitingMark(attempt.questions[i],attempt.answers[i]));
   const blanks=missed.filter(i=>isBlank(attempt.answers[i])).length;
   const revisit=indexes.filter(i=>helped(i)||attempt.late?.[i]||attempt.marks[i]!==maxMarks(attempt.questions[i]) || awaitingMark(attempt.questions[i],attempt.answers[i]));
-  const showAll=all || revisit.length===0;
+  const onlyMissed=view==='mistakes' && missed.length>0;
+  const showAll=view==='all' || revisit.length===0;
   const hints=indexes.filter(helped).length;
   const wrongTypes = [
     ...new Set(
@@ -285,10 +287,12 @@ export function ResultScreen({ history, attempt, at, justFinished, fromParent, r
       </details>
 
       <section className="blue-review">
+        {fromParent && initialView && <button className="p15-link" onClick={onReport}>← Back to results</button>}
         <div className="review-tabs">
         <h2>Review your answers</h2>
-        {revisit.length>0&&<button aria-pressed={!showAll} onClick={()=>setAll(false)}>To revisit ({revisit.length})</button>}
-        <button aria-pressed={showAll} onClick={()=>setAll(true)}>All ({indexes.length})</button>
+        {fromParent&&missed.length>0&&<button aria-pressed={onlyMissed} onClick={()=>setView('mistakes')}>Mistakes ({missed.length})</button>}
+        {revisit.length>0&&<button aria-pressed={!showAll&&!onlyMissed} onClick={()=>setView('revisit')}>To revisit ({revisit.length})</button>}
+        <button aria-pressed={showAll} onClick={()=>setView('all')}>All ({indexes.length})</button>
         </div>
         {texts.map((id) => (
           <details key={id} className="review-text">
@@ -309,7 +313,7 @@ export function ResultScreen({ history, attempt, at, justFinished, fromParent, r
             const note = right ? null : formNote(q, given);
             const acceptable = isItem(q) && q.input.kind === 'text' && attempt.paper === 'reading' && !isBlank(given);
             return (
-              <li key={i} hidden={!showAll&&!revisit.includes(i)&&reviewIndex!==i} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
+              <li key={i} hidden={onlyMissed?!missed.includes(i):!showAll&&!revisit.includes(i)} id={`review-${i}`} className={`review-item ${waiting ? 'is-waiting' : right ? 'is-right' : 'is-wrong'}`}>
                 <span className="q-number small-num">
                   {i + 1}
                   {attempt.flagged[i] && (

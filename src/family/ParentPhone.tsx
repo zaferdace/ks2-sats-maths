@@ -49,7 +49,7 @@ export default function ParentPhone({ close, children, linked }: { linked: boole
     finally { setBusy(false); }
   }
   return <div className="page family-phone">
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="p15-account flex flex-wrap items-center justify-between gap-2">
       <Button size="sm" onClick={close}><ArrowLeft aria-hidden />Back to practice</Button>
       {typeof session === 'object' && <Button size="sm" disabled={busy} onClick={() => run(logout)}>Sign out</Button>}
     </div>
@@ -66,6 +66,6 @@ export default function ParentPhone({ close, children, linked }: { linked: boole
     {(session === 'device' || session === 'guest') && children}
     {typeof session === 'object' && <FamilyHub key={session.uid} parent={session} />}
     {(session==='guest'||session==='device')&&<PhoneLink/>}
-    {typeof session==='object' && <details className="family-access"><summary>Open on another phone · QR code</summary><PhoneLink /></details>}
+    {typeof session==='object' && <details className="family-access p15-qr"><summary>Open on another phone · QR code</summary><p>{session.email}</p><PhoneLink /></details>}
   </div>;
 }

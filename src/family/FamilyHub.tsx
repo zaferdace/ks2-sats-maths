@@ -1,6 +1,6 @@
 import { scoreOf } from '../store/model';
 import { formatDateTime } from '../ui/time';
-import { Check, ChevronRight, Plus, ShieldCheck, Users } from 'lucide-react';
+import { Check, ChevronRight, Plus, Link2, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardDescription, CardTitle } from '../components/ui/card';
@@ -8,10 +8,12 @@ import {
   watchReport, cancelInvite, disconnect, invite, revokeDevice, watchDevices, type LinkedDevice, shareWith, watchChildren, watchLegacy, watchShares,
   type Child, type Parent, type Share,
 } from './cloud';
-import { House,ChartColumn,History } from 'lucide-react';
+import './parent.css';
+import { House,ChartColumn,ClipboardList } from 'lucide-react';
 import { SharedReport, type Section } from './SharedReport';
 
 function Parents({ parent }: { parent: Parent }) {
+  const [adding,setAdding]=useState(false);
   const [people, setPeople] = useState<Share[]>([]);
   const [email, setEmail] = useState('');
   const [pending, setPending] = useState<{ email: string; add: boolean }>();
@@ -39,10 +41,11 @@ function Parents({ parent }: { parent: Parent }) {
     finally { setBusy(false); }
   }
   return <Card>
-    <CardTitle className="flex items-center gap-2"><Users aria-hidden />Parent access</CardTitle>
-    <CardDescription>Only you can add children and manage access. Other parents can view every child in this family.</CardDescription>
+    <div className="family-line"><CardTitle>Parents</CardTitle><button className="p15-link" aria-expanded={adding} onClick={()=>setAdding(!adding)}>{adding?'Close':'+ Invite'}</button></div>
+    <div className="family-line"><span>{parent.email}<small>Owner</small></span></div>
+    {adding&&<CardDescription>Only you can add children and manage access. Other parents can view every child in this family.</CardDescription>}
     {people.map(p => <div key={p.email} className="family-line">
-      <span>{p.email}<small>View only</small></span>
+      <span>{p.email}<small>Parent · View only</small></span>
       <Button size="sm" disabled={busy} onClick={() => setPending({ email: p.email, add: false })}>Remove</Button>
     </div>)}
     {pending ? <div className="family-confirm">
@@ -52,7 +55,7 @@ function Parents({ parent }: { parent: Parent }) {
         <Button variant="primary" disabled={busy} onClick={confirm}>{pending.add ? 'Share reports' : 'Remove access'}</Button>
         <Button disabled={busy} onClick={() => setPending(undefined)}>Cancel</Button>
       </div>
-    </div> : <form onSubmit={e => { e.preventDefault(); check(); }} className="grid min-w-0 gap-3">
+    </div> : adding&&<form onSubmit={e => { e.preventDefault(); check(); }} className="grid min-w-0 gap-3">
       <label className="grid min-w-0 gap-2 font-bold">Other parent’s Google email
         <input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoCapitalize="none"
           maxLength={254} autoComplete="off" placeholder="parent@example.com" className="w-full min-w-0" />
@@ -98,8 +101,9 @@ function ChildSummary({child}:{child:Child}){
 
 function Household({ owner, parent, empty }: { owner: string; parent: Parent; empty?:()=>void }) {
   const pref='v11.child.'+parent.uid+'.'+owner;
-  const [section,setSection]=useState<Section>('Overview');
-  const change=(s:Section)=>{setSection(s);window.scrollTo(0,0)};
+  const [visit,setVisit]=useState(0);
+  const [section,setSection]=useState<Section>('Home');
+  const change=(s:Section)=>{setVisit(v=>v+1);setSection(s);window.scrollTo(0,0)};
   const own = parent.uid === owner;
   const [children, setChildren] = useState<Child[]>();
   const [legacy, setLegacy] = useState<Child | null>();
@@ -116,7 +120,7 @@ function Household({ owner, parent, empty }: { owner: string; parent: Parent; em
   useEffect(() => watchChildren(owner, rows => {
     setChildren(rows);
     if (ticket && rows.some(row => row.child === ticket.code)) {
-      select(ticket.code);remember(pref,ticket.code);setSection('Overview');
+      select(ticket.code);remember(pref,ticket.code);setSection('Home');
       setTicket(undefined);
     }
   }, () => {
@@ -143,21 +147,11 @@ function Household({ owner, parent, empty }: { owner: string; parent: Parent; em
     finally { setBusy(false); }
   }
 
-  return <>
-    {!current&&<h1>Family Hub</h1>}
-    {current&&<>
-      <div className="v-line"><h1 className="text-3xl font-black">{section==='Overview'?'Family Hub':section==='Analytics'?'Detailed analytics':section}</h1>
-        <select className="v-pill" aria-label="Select child" disabled={!!ticket||busy} value={current.child} onChange={e=>{remember(pref,e.target.value);select(e.target.value);setConfirm('')}}>
-          {all.map(c=><option key={c.child} value={c.child}>{c.name}</option>)}
-        </select>
-      </div>
-      <SharedReport key={current.child} child={current} section={section} change={change}/>
-    </>}
-    <div hidden={!!current&&section!=='Family'} className="v-content">
+  const family=<div className="v-content">
     <Card className="family-children">
       <div className="family-line">
-        <CardTitle>{own ? 'My children' : 'Shared with me'}</CardTitle>
-        {own && !ticket && <Button variant="primary" disabled={busy} onClick={() => run(async () => {
+        <CardTitle>{own ? 'Children' : 'Shared with me'}</CardTitle>
+        {own && !ticket && <Button variant="ghost" className="p15-link" disabled={busy} onClick={() => run(async () => {
           const code = await invite(owner);
           setTicket({ code, expires: Date.now() + 600000 });
         })}><Plus aria-hidden />Add child</Button>}
@@ -177,6 +171,22 @@ function Household({ owner, parent, empty }: { owner: string; parent: Parent; em
           {current === c ? <Check aria-hidden /> : <ChevronRight aria-hidden />}
         </button>)}
       </div>}
+    </Card>
+    {own && <Parents parent={parent}/>}
+    </div>;
+  return <>
+    {!current&&<h1>Family Hub</h1>}
+    {!current&&family}
+    {current&&<>
+      <SharedReport visit={visit} family={family} key={current.child} child={current} section={section} change={change} picker={
+        <label className="p15-picker"><b>{current.name.trim()[0]?.toUpperCase()}</b>
+        <select aria-label="Select child" disabled={!!ticket||busy} value={current.child} onChange={e=>{remember(pref,e.target.value);select(e.target.value);setConfirm('')}}>
+          {all.map(c=><option key={c.child} value={c.child}>{c.name}</option>)}
+        </select>
+        </label>}/>
+    </>}
+    {(!current||section==='Family')&&<>
+    <div className="p15-actions">
       {own && current?.connected && current.child !== 'legacy' && <>
         {!ticket && (confirm === 'link' ? <div className="family-confirm">
           <strong>Child sign-in · {current.name}</strong>
@@ -189,7 +199,7 @@ function Household({ owner, parent, empty }: { owner: string; parent: Parent; em
             })}>Create sign-in code</Button>
             <Button disabled={busy} onClick={() => setConfirm('')}>Cancel</Button>
           </div>
-        </div> : <Button className="self-start" disabled={busy} onClick={() => setConfirm('link')}><Plus aria-hidden />Link another device</Button>)}
+        </div> : <Button variant="primary" className="w-full" disabled={busy} onClick={() => setConfirm('link')}><Link2 aria-hidden />Link a device</Button>)}
         {devices.filter(d => d.child === current.child && d.connected).map(d =>
           <div key={d.source} className="family-line">
             <span>{d.name}<small>Linked {formatDateTime(d.at)}</small></span>
@@ -208,15 +218,11 @@ function Household({ owner, parent, empty }: { owner: string; parent: Parent; em
         </div>
       </div> : <Button variant="ghost" size="sm" className="self-start" onClick={() => setConfirm(current.child)}>Disconnect this profile</Button>)}
       {error && <p role="alert">{error}</p>}
-    </Card>
-    {own && <details className="family-access">
-      <summary><ShieldCheck aria-hidden />Manage parent access</summary>
-      <Parents parent={parent} />
-    </details>}
     </div>
+    </>}
     {current&&<nav aria-label="Parent pages" className="v-nav">
-      {(['Overview','Analytics','Activity','Family'] as const).map((s,i)=>{
-        const Icon=[House,ChartColumn,History,Users][i];
+      {(['Home','Results','Progress','Family'] as const).map((s,i)=>{
+        const Icon=[House,ClipboardList,ChartColumn,Users][i];
         return <button key={s} aria-current={section===s?'page':undefined} onClick={()=>change(s)}><Icon size={21}/>{s}</button>
       })}
     </nav>}
@@ -232,7 +238,7 @@ export function FamilyHub({ parent }: { parent: Parent }) {
   useEffect(() => watchShares(parent, true, setShared, () => { setShared([]); setError(true); }), [parent]);
   const owner = shared.find(s => s.owner === choice)?.owner ?? parent.uid;
   return <>
-    <small className="break-all">{parent.email}</small>
+
     {error && <p role="alert">Could not check for reports shared with you. Please reopen this page.</p>}
     {!!shared.length && <div className="family-homes" role="group" aria-label="Families">
       <button aria-pressed={owner === parent.uid} onClick={() => choose(parent.uid)}>My family</button>
